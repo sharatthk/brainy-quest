@@ -328,3 +328,33 @@ test('meaning quiz: missed words come first, and "only" asks just those', async 
   assert.deepEqual(only.map(q => q.word), ['rude']);
   assert.equal(only[0].choices.length, 4, 'wrong choices still come from all the words');
 });
+
+test('Scratch Studio: every block picture draws, and every block category is taught', async () => {
+  const { SCRATCH_UNITS, SCRATCH_SECTIONS } = await import('../js/scratch/content.js');
+  const { script, CATEGORIES } = await import('../js/scratch/blocks.js');
+  const used = new Set();
+  const all = SCRATCH_UNITS.flatMap(u => u.lessons.map(l => l.body)).join('');
+  for (const u of SCRATCH_UNITS) {
+    assert.ok(SCRATCH_SECTIONS.some(s => s.id === u.section), `${u.id}: section`);
+    for (const q of u.questions.filter(x => x.blocks)) {
+      assert.ok(Array.isArray(q.blocks) && q.blocks.length, `${u.id}: "${q.q}" blocks`);
+      assert.doesNotThrow(() => script(q.blocks), `${u.id}: "${q.q}"`);
+      q.blocks.forEach(l => used.add(l.trim().split(' ')[0]));
+    }
+  }
+  for (const cat of Object.keys(CATEGORIES)) assert.ok(all.includes(`sb-${cat}`) || used.has(cat), `no lesson shows ${cat} blocks`);
+  assert.throws(() => script(['motion move (10 steps']), /unclosed/);
+  assert.throws(() => script(['wiggle move (10) steps']), /unknown block category/);
+  assert.throws(() => script(['motion move (10) steps', '  motion turn right (15) degrees']), /C-blocks/);
+  const html = script(['control if <touching [edge v]? :: sensing> then', '  motion move (10) steps', 'control else', '  looks say [Hi]']);
+  assert.match(html, /sb-bool sb-sensing/);
+  assert.match(html, /sb-drop">edge ▾/);
+  assert.match(html, /sb-else/);
+});
+
+test('One Bee Champions words all have an example sentence that uses the word', async () => {
+  const { loadMeanings } = await import('../js/spelling/words.js');
+  const l = BUILTIN_LISTS.find(x => x.id === 'woc24-one-champions');
+  await loadMeanings(l);
+  for (const w of l.words) assert.ok(w.sent && w.sent.toLowerCase().includes(w.w.toLowerCase()), `${w.w}: ${w.sent}`);
+});

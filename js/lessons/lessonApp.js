@@ -1,5 +1,6 @@
 // Lesson subjects (English, Science, Coding): lesson cards, star-tier quizzes and mistake review.
 // One engine for every subject in js/lessons/subjects.js; each keeps its progress in p[subject.id].
+import { script } from '../scratch/blocks.js';
 import { h, onEnter, advanceDelay } from '../ui.js';
 import { lessonExamples } from './examples.js';
 import { suggestedUnit } from './grades.js';
@@ -16,6 +17,13 @@ import { shuffle } from '../shared/util.js';
 import { render as rerender } from '../router.js';
 
 // The words of a lesson card to read aloud, without the labels inside its pictures.
+// Optional Scratch blocks (Scratch Studio): a script drawn as Scratch-style blocks.
+function blocksEl(lines) {
+  const el = h('div', { class: 'q-blocks' });
+  el.innerHTML = script(lines);
+  return el;
+}
+
 function spokenText(el) {
   const c = el.cloneNode(true);
   c.querySelectorAll('svg, .lesson-pic').forEach(x => x.remove());
@@ -147,6 +155,7 @@ export function lessonViews(subj) {
       card.append(h('p', { class: 'q-prompt' }, q.q));
       // Optional code (Code Club): plain text in a monospace block that keeps indentation.
       if (q.code) card.append(h('pre', { class: 'code-block' }, h('code', {}, q.code)));
+      if (q.blocks) card.append(blocksEl(q.blocks));
       const fb = h('div', { class: 'feedback' });
       let advanced = false;
       const go = () => {
@@ -243,6 +252,7 @@ export function lessonViews(subj) {
           h('p', { class: 'ex-label' }, `Example ${k + 1}`),
           h('p', { class: 'ex-q' }, ex.prompt),
           ex.code ? h('pre', { class: 'code-block' }, h('code', {}, ex.code)) : null,
+          ex.blocks ? blocksEl(ex.blocks) : null,
           ex.sentence ? h('p', { class: 'ex-sentence' }, marked(ex.sentence)) : null,
           ex.sentence ? null : h('p', { class: 'ex-answer' }, 'Answer: ', h('b', { class: 'ex-ans' }, ex.answer)),
           ex.why ? h('p', { class: 'ex-why' }, ex.why) : null)));

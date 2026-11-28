@@ -4,14 +4,19 @@ Proposals from the end of each working session (see CLAUDE.md). Pick one with "d
 
 ## Pending
 
-1. **The last 85 Champions meanings.** Words like "abraum" or "Saoshyant" still look up online (and often find nothing). Check them in a real dictionary and add the ones that can be explained to a kid; `content-review --spelling` prints the count per list.
-   - Proposed: 2026-11-28, after the Champions meanings.
-2. **Sentences for the Champions lists.** Study lists and starter lists now show an example sentence; the 3,551 Champions words show one only when the online dictionary has it. Write sentences for One Bee Champions first (915 words).
+1. **Quiz Scratch scripts by building them.** Scratch Studio asks about scripts with pictures; a "put the blocks in order" question (tap blocks into a script) would practice building, not just reading.
+   - Proposed: 2026-11-28, after Scratch Studio.
+2. **Sentences for Two Bee and Three Bee Champions.** One Bee now has a sentence for all 915 words; Two Bee (1,683) and Three Bee (953) still rely on the online dictionary.
    - Proposed: 2026-11-28.
-3. **Tricky meanings on the spelling home.** Missed meanings show up only on the list's Learn tab. A small "🔁 N tricky meanings" chip on the spelling home (and in This week for grown-ups) would bring kids back to them.
+3. **A Scratch quest.** Daily quests cover math, English, spelling, science and coding but not Scratch Studio; add "Get N Scratch answers right" (check the quest oracle in the browser suite).
    - Proposed: 2026-11-28.
 
 ## Done
+
+- **Scratch Studio (user request)**: a new subject teaching every Scratch block category in 28 units and 10 sections (Getting Started, Motion, Looks & Sound, Events, Control, Sensing, Operators, Variables/Lists/My Blocks, Pen & Extensions, Making Projects), with Scratch-style block pictures drawn in HTML and CSS (`js/scratch/blocks.js`) in lessons and questions. Shipped in the "Scratch Studio, One Bee sentences, tricky meanings chip" commit.
+- **The last Champions meanings**: the 85 words were looked up in two online dictionaries; only 5 were found there. Those 5 and 23 more that could be explained with confidence were added (3,494 of 3,551 now); 57 very rare words still look up online. Same commit.
+- **Sentences for One Bee Champions**: all 915 words have an example sentence (`js/spelling/champOneSentences.js`, loaded with the list's meanings). Same commit.
+- **Tricky meanings on the spelling home**: a "🔁 N tricky meanings" chip per list on the spelling home, and a Tricky word meanings line in This week for grown-ups. Same commit.
 
 - **Meanings for the full Champions lists**: 3,466 of the 3,551 Words of the Champions now have meanings written for the app (`js/spelling/champOne.js`, `champTwo.js`, `champThree.js`), loaded only when that list opens; uncertain words are left to the online lookup. Content review now really checks that meanings do not use their own word (it read the wrong field before). Shipped in the "Champions meanings, tricky meanings, sentences in Learn words" commit.
 - **Missed meanings come back**: words missed in a meaning quiz are saved per list; up to 3 come first in the next quiz, with a "Missed before" tag, and "🔁 Tricky meanings (N)" on the Learn tab quizzes just those until they are right. Same commit.

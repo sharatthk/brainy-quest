@@ -25,6 +25,12 @@ export const UNIT_GRADE = {
   blocks: 2, decisions: 3, loops: 3, functions: 4,
   'py-print': 5, 'py-vars': 5, 'py-lists': 6, 'py-if': 6, 'py-loops': 6, 'py-func': 7,
   internet: 3, safety: 2, html: 5, css: 6,
+  // Scratch Studio
+  'sc-intro': 2, 'sc-sprites': 2, 'sc-stage': 4, 'sc-move': 3, 'sc-goto': 4, 'sc-bounce': 3,
+  'sc-say': 2, 'sc-costumes': 3, 'sc-size': 3, 'sc-sound': 3, 'sc-events': 3, 'sc-broadcast': 4,
+  'sc-loops': 3, 'sc-if': 4, 'sc-clones': 5, 'sc-touching': 4, 'sc-ask': 4, 'sc-math': 4,
+  'sc-logic': 5, 'sc-text': 5, 'sc-vars': 4, 'sc-lists': 5, 'sc-myblocks': 6, 'sc-pen': 4,
+  'sc-extensions': 4, 'sc-game': 5, 'sc-debug': 4, 'sc-share': 3,
 };
 
 export const unitGrade = u => UNIT_GRADE[u.id] ?? 1;

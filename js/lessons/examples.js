@@ -15,7 +15,7 @@ export function lessonExamples(unit, idx, skip = [], rng = Math.random, n = 2) {
 // sentence is plain text with the answer marked as [[word]] so the view can bold it safely.
 export function solved(q) {
   const ans = Array.isArray(q.a) ? q.a : [q.a];
-  const out = { prompt: q.q, code: q.code || null, answer: q.t === 'fill' ? ans[0] : ans.join(', '), why: q.e || '' };
+  const out = { prompt: q.q, code: q.code || null, blocks: q.blocks || null, answer: q.t === 'fill' ? ans[0] : ans.join(', '), why: q.e || '' };
   if (q.t === 'fill') out.sentence = q.s.replace('___', `[[${ans[0]}]]`);
   if (q.t === 'tap') {
     const want = new Set(ans.map(w => w.toLowerCase()));

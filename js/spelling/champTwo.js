@@ -1664,4 +1664,9 @@ export default {
   zurna: 'a loud wind instrument from Turkey',
   zydeco: 'lively dance music from Louisiana',
   zygote: 'the first cell of a new living thing',
+  adjugate: 'to yoke an animal to something',
+  agalma: 'a holy statue or an offering in ancient Greece',
+  agelicism: 'the idea that the group you belong to shapes how you act',
+  cribo: 'a large, harmless snake of the Americas, also called an indigo snake',
+  dromic: 'having to do with a racecourse',
 };

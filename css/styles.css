@@ -132,6 +132,7 @@ section + section, .card + .card { margin-top: 1rem; }
 .hub-card.spell { background: linear-gradient(140deg, #ffc93c, var(--spell)); color: #3a2a00; }
 .hub-card.sci { background: linear-gradient(140deg, #2fc59a, #12936b); }
 .hub-card.code { background: linear-gradient(140deg, #3d4a6b, #1f2740); }
+.hub-card.scratch { background: linear-gradient(140deg, #ffab19, #e0791a); }
 .hub-emoji { font-size: 3rem; }
 .hub-text { display: flex; flex-direction: column; flex: 1; }
 .hub-text b { font-size: 1.45rem; }
@@ -734,3 +735,30 @@ body:has(.speed-hud) #toasts { top: calc(9.5rem + env(safe-area-inset-top)); } /
 }
 .learn-actions { gap: 0.6rem; flex-wrap: wrap; }
 .meaning-q { font-size: 1.2rem; font-style: italic; max-width: 32em; }
+
+/* ---------- Scratch-style blocks (js/scratch/blocks.js) ---------- */
+.sb-script, .q-blocks .sb-script { display: inline-flex; flex-direction: column; align-items: flex-start; max-width: 100%; margin: 0.5rem 0; font: 700 0.88rem/1.25 system-ui, -apple-system, "Segoe UI", sans-serif; text-align: left; }
+.q-blocks { display: flex; justify-content: center; max-width: 100%; overflow-x: auto; }
+.sb-script > div, .sb-inner > div { display: flex; }
+.sb { --sb: #4c97ff; display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.3rem; min-height: 2rem; padding: 0.3rem 0.6rem; border-radius: 5px; background: var(--sb); color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25); box-shadow: inset 0 -2px rgba(0, 0, 0, 0.18); }
+.lesson-body .sb, .lesson-body .sb-script { font-size: 0.88rem; }
+.sb-hat { border-radius: 1.1rem 1.1rem 5px 5px; padding-top: 0.55rem; min-width: 7rem; }
+.sb-c { display: flex; flex-direction: column; align-items: flex-start; }
+.sb-c > .sb { border-bottom-left-radius: 0; }
+.sb-inner { --sb: #e6950f; border-left: 0.9rem solid var(--sb); min-height: 0.9rem; padding: 1px 0; display: flex; flex-direction: column; align-items: flex-start; }
+.sb-else, .sb-foot { border-radius: 0 5px 5px 0; min-height: 1.4rem; padding: 0.15rem 0.6rem; }
+.sb-foot { width: 4.5rem; border-radius: 0 0 5px 5px; min-height: 0.9rem; padding: 0; }
+.sb-num, .sb-text { background: #fff; color: #575e75; text-shadow: none; padding: 0.05rem 0.5rem; min-width: 1.5rem; text-align: center; font-weight: 600; white-space: pre; }
+.sb-num { border-radius: 999px; }
+.sb-text { border-radius: 4px; }
+.sb-drop { background: rgba(0, 0, 0, 0.16); border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 999px; padding: 0.02rem 0.5rem; white-space: nowrap; }
+.sb-rep, .sb-bool { --sb: #59c059; display: inline-flex; align-items: center; flex-wrap: wrap; gap: 0.25rem; background: var(--sb); border: 1px solid rgba(0, 0, 0, 0.18); padding: 0.1rem 0.5rem; }
+.sb-rep { border-radius: 999px; }
+.sb-bool { clip-path: polygon(0.55rem 0, calc(100% - 0.55rem) 0, 100% 50%, calc(100% - 0.55rem) 100%, 0.55rem 100%, 0 50%); padding: 0.15rem 0.85rem; border: 0; }
+.sb-motion { --sb: #4c97ff; } .sb-looks { --sb: #9966ff; } .sb-sound { --sb: #cf63cf; } .sb-events { --sb: #d99e00; }
+.sb-control { --sb: #e6950f; } .sb-sensing { --sb: #3fa6cf; } .sb-operators { --sb: #47ad47; } .sb-variables { --sb: #f07b0a; }
+.sb-lists { --sb: #ee5d14; } .sb-myblocks { --sb: #ff6680; } .sb-pen, .sb-music, .sb-extension { --sb: #0fbd8c; }
+
+/* Tricky meanings waiting on the spelling home */
+.tricky-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.4rem 0 0.8rem; }
+.tricky-chips .chip { display: inline-block; padding: 0.45rem 0.9rem; border-radius: 18px; background: var(--warn-bg); color: var(--ink); font-weight: 800; text-decoration: none; box-shadow: inset 0 0 0 2px #ffc93c; }

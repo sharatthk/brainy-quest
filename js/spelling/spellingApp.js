@@ -91,6 +91,9 @@ function noteMeaning(id, word, ok) {
   if (!ok && at < 0) list.push(word);
   if (!list.length) delete all[id];
 }
+// Lists with missed meanings waiting to come back: [{ list, count }] (for the spelling home and grown-ups).
+export const trickyMeanings = (p = profile()) => Object.entries(p.spelling.meaningMisses || {})
+  .map(([id, words]) => ({ list: listById(id), count: words.length })).filter(x => x.list && x.count);
 export const MISSED_BACK = 3; // missed words added to the front of a regular meaning quiz
 
 // ---------- Home ----------
@@ -103,6 +106,9 @@ export function viewSpellingHome() {
       h('div', {}, h('h2', {}, 'Become a spelling champion'), h('p', { class: 'muted' }, `Best Bee Challenge streak: ${p.spelling.bestChallenge} 🏆`)),
       h('a', { class: 'btn alt', href: '#/spelling/import' }, '➕ Import word list')));
   if (!speechSupported()) main.append(h('p', { class: 'warn' }, 'This browser cannot speak words out loud. Try Chrome, Edge or Safari.'));
+  const tricky = trickyMeanings(p);
+  if (tricky.length) main.append(h('div', { class: 'chips tricky-chips' }, tricky.map(({ list, count }) =>
+    h('a', { class: 'chip', href: `#/spelling/meanings/${list.id}/tricky` }, `🔁 ${count} tricky meaning${count === 1 ? '' : 's'} · ${list.name}`))));
   const groups = new Map();
   for (const list of allLists()) {
     const g = list.group || 'My lists';

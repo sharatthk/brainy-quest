@@ -22,7 +22,7 @@ Every stage has three star tiers (★ Easy, ★★ Medium, ★★★ Hard). Ever
 6. Presentation rules: + and − are written one number below the other (`stacked(a, b, op)`, also set `nums: [a, b], op` so wrong-sign mistakes are diagnosed); Big Numbers use K / M / B symbols (`shortBig`) with the `SYMBOLS` hint line. Steps explain why, not just the arithmetic: say what the idea means, do it, then check it. Steps are plain text (no HTML) and should end calculations with `= result`: the walk-through after a 2nd miss asks the kid for that number. When a step has no calculation, mark the number to ask as `[[4]]` (`genAt` strips the marks from shown steps). A wrong answer also shows 2 worked examples generated from the same tier (`js/math/examples.js`), so every tier must produce varied problems.
 7. Give the skill a grade in `js/math/grades.js` and a Learn it lesson in `js/math/learn.js` (idea, steps, tip; unit tests fail without either), and add its id to the matching topic in `tools/coverage.json`.
 
-## English, Science or Coding unit
+## English, Science, Coding or Scratch unit
 
 All three use the shared lesson engine (`js/lessons/lessonApp.js`, registry in `js/lessons/subjects.js`). Units live in `js/english/content.js`, `js/science/content.js` or `js/coding/content.js`: `U(id, section, title, emoji, [L(title, html), ...], questions)`. New section? Add it to `ENGLISH_SECTIONS` (order = page order).
 - At least 7 questions (Expert asks all, Warm-up asks 6, Quiz asks 8).
@@ -30,6 +30,7 @@ All three use the shared lesson engine (`js/lessons/lessonApp.js`, registry in `
 - `tap`: `{ t:'tap', q, s, a:[words], e }`. Each answer word must appear exactly once in `s`.
 - `fill`: `{ t:'fill', q, s:'... ___ ...', a:[accepted answers], e }`. Warm-up hints "It starts with x", so put the most natural answer first.
 - Original content only, short sentences, kid-friendly explanations in `e`.
+- Scratch Studio questions may add `blocks: ['events when green flag clicked', 'motion move (10) steps', ...]` (format in `js/scratch/blocks.js`: indent 2 spaces inside C-blocks, `(n)` round input, `[text]`, `[x v]` dropdown, `(x position :: motion)` reporter, `<touching [edge v]? :: sensing>` true/false); lesson HTML uses `S(...lines)`. Unit tests render every script.
 - Coding questions may add `code: '...'` (plain text, shown as an indented code block; keep lines at most 32 characters so they fit a phone). Run every Python snippet to confirm the stated output.
 - Source books (study guides) are only a topic checklist: write every lesson, example and question yourself, and never commit the books.
 - A new lesson subject is one entry in `js/lessons/subjects.js` plus its id in `js/lessons/ids.js`.

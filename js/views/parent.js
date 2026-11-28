@@ -13,7 +13,7 @@ import { book } from '../lessons/lessonApp.js';
 import { recentAccuracy, cardStatus } from '../shared/mastery.js';
 import { englishVoices, speak, speechSupported } from '../shared/speech.js';
 import { levelOf, currentStreak } from '../shared/rewards.js';
-import { allLists } from '../spelling/spellingApp.js';
+import { allLists, trickyMeanings } from '../spelling/spellingApp.js';
 import { normalizeSpelling } from '../spelling/logic.js';
 import { render as rerender, go } from '../router.js';
 import { syncCard } from './syncCard.js';
@@ -65,7 +65,13 @@ export function viewParent() {
       const ug = unitGaps(subj.units, book(p, subj).units, playerGrade(p)).slice(0, 4);
       return ug.length ? h('p', { class: 'lesson-gaps' }, h('b', {}, `${subj.emoji} ${subj.title} to review: `),
         ug.flatMap((u, i) => [i ? ', ' : '', h('a', { href: `#/${subj.id}/quiz/${u.id}/2` }, u.title)])) : null;
-    })));
+    }),
+    // Word meanings missed in a meaning quiz, waiting in Tricky meanings.
+    ...(() => {
+      const tm = trickyMeanings(p);
+      return tm.length ? [h('p', { class: 'lesson-gaps' }, h('b', {}, '🐝 Tricky word meanings: '),
+        tm.flatMap(({ list, count }, i) => [i ? ', ' : '', h('a', { href: `#/spelling/meanings/${list.id}/tricky` }, `${list.name} (${count})`)]))] : [];
+    })()));
 
   // Grade path: on grade, ahead or catching up, per subject
   const g = playerGrade(p);

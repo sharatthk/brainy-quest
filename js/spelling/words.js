@@ -221,12 +221,12 @@ export const BUILTIN_LISTS = [
   ...WOC_2024.map(l => ({ ...l, builtin: true, words: l.words.map(w => (WOC_MEANINGS[w.w] ? { ...w, def: WOC_MEANINGS[w.w], sent: WOC_SENTENCES[w.w] } : w)) })),
 ];
 
-// The big Words of the Champions lists keep their meanings in separate files, loaded the first time the list
+// The big Words of the Champions lists keep their meanings (and sentences, so far for One Bee) in separate files, loaded the first time the list
 // is opened (so the app does not download about 250 KB of meanings it may never show).
 const CHAMP_MEANINGS = {
-  'woc24-one-champions': () => import('./champOne.js'),
-  'woc24-two-champions': () => import('./champTwo.js'),
-  'woc24-three-champions': () => import('./champThree.js'),
+  'woc24-one-champions': [() => import('./champOne.js'), () => import('./champOneSentences.js')],
+  'woc24-two-champions': [() => import('./champTwo.js')],
+  'woc24-three-champions': [() => import('./champThree.js')],
 };
 const loaded = new Set();
 const extra = new Map(); // word -> meaning from a loaded Champions file
@@ -239,9 +239,10 @@ export const loadedMeaning = word => extra.get(word);
 export async function loadMeanings(list) {
   if (meaningsReady(list)) return list;
   try {
-    const meanings = (await CHAMP_MEANINGS[list.id]()).default;
+    const [meanings, sentences = {}] = (await Promise.all(CHAMP_MEANINGS[list.id].map(load => load()))).map(m => m.default);
     for (const w of BUILTIN_LISTS.find(l => l.id === list.id).words) {
       if (!w.def && meanings[w.w]) w.def = meanings[w.w];
+      if (!w.sent && sentences[w.w]) w.sent = sentences[w.w];
       if (w.def) extra.set(w.w, w.def);
     }
   } catch { /* fall back to online lookups */ }

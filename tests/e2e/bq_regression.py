@@ -1020,7 +1020,11 @@ def t_spelling(f):
             f.wait_good()
         f.wait_next()
     f.check('9' in results_text(f), 'the meaning quiz results do not show 9 right')
-    # ---- The missed meaning comes back in Tricky meanings, and leaves once it is right
+    # ---- The missed meaning comes back in Tricky meanings (chip on the spelling home too), and leaves once it is right
+    f.goto('/spelling')
+    chip = f.page.locator('.tricky-chips .chip')
+    f.check(chip.count() == 1 and '1 tricky meaning' in chip.inner_text(), 'the spelling home has no tricky meanings chip')
+    f.shot('tricky-chip', full=False)
     f.goto('/spelling/words/woc24-one-study')
     f.page.get_by_role('link', name='🔁 Tricky meanings (1)').click()
     card = f.page.locator('.stage .q-card').last
@@ -1033,6 +1037,11 @@ def t_spelling(f):
     f.check('1' in results_text(f), 'the tricky quiz results do not show 1 right')
     f.goto('/spelling/words/woc24-one-study')
     f.check(f.page.get_by_role('link', name=re.compile('Tricky meanings')).count() == 0, 'Tricky meanings still shows after the word was right')
+    f.goto('/spelling')
+    f.check(f.page.locator('.tricky-chips').count() == 0, 'the tricky chip still shows after the word was right')
+    # ---- One Bee Champions rows show built-in example sentences
+    f.goto('/spelling/words/woc24-one-champions')
+    f.check('The sailors stored the ropes abaft the mast.' in f.page.locator('.lw-row', has_text='abaft').first.inner_text(), 'the sentence for "abaft" is missing')
     # ---- Word hive
     f.goto('/spelling/words/starter-1/hive')
     f.shot('hive')
@@ -1133,14 +1142,14 @@ def t_shop_trophies_parent(f):
     f.page.get_by_label('answer').fill(str(int(m[1]) * int(m[2])))
     f.page.get_by_role('button', name='Enter').click()
     f.wait_text("Max's progress")
-    for s in ['Grade path', 'Trouble spots', 'Math skills', 'Word Wizard units', 'Science Lab units', 'Code Club units', 'Spelling lists', 'Settings', 'Download backup']:
+    for s in ['Grade path', 'Trouble spots', 'Math skills', 'Word Wizard units', 'Science Lab units', 'Code Club units', 'Scratch Studio units', 'Spelling lists', 'Settings', 'Download backup']:
         f.check(s in f.text(), f'grown-ups page lacks "{s}"')
     f.check('Pick a grade in Settings' in f.page.locator('.grade-report').inner_text(), 'grade report without a grade does not ask for one')
     f.page.get_by_label('Grade', exact=True).select_option('3')
     f.page.wait_for_selector('.grade-report .grade-rows')
     rows = f.page.locator('.grade-report .grade-rows li')
-    f.check(rows.count() == 4, f'grade report has {rows.count()} subject rows, expected 4')
-    f.check(f.page.locator('.grade-report .grade-chip').count() == 4, 'grade report rows lack a status')
+    f.check(rows.count() == 5, f'grade report has {rows.count()} subject rows, expected 5 (math + 4 lesson subjects)')
+    f.check(f.page.locator('.grade-report .grade-chip').count() == 5, 'grade report rows lack a status')
     f.shot('parent-grade')
     f.page.get_by_label('Grade', exact=True).select_option('0')
     f.check('This week' in f.text(), 'grown-ups page lacks the This week card')
@@ -1585,7 +1594,7 @@ def t_lesson_subjects(f):
     f.check(want in nxt and f.page.locator('.skill.suggested').inner_text().find(want) >= 0, f'Next up {nxt!r} / badge is not the 6th grade unit {want!r}')
     f.shot('english-grade6')
     set_profile_fields(f, settings={**p['settings'], 'grade': 0})
-    for subj, title in (('science', 'Science Lab'), ('coding', 'Code Club')):
+    for subj, title in (('science', 'Science Lab'), ('coding', 'Code Club'), ('scratch', 'Scratch Studio')):
         f.goto('/')
         card = f.page.locator('.hub-card', has_text=title)
         f.check(card.count() == 1, f'home has no {title} card')
@@ -1625,6 +1634,30 @@ def t_lesson_subjects(f):
             nxt.click()
         f.wait_next()
     f.check(seen_code, 'no code block shown in the Python loops Expert quiz')
+    # Scratch Studio draws Scratch-style blocks in lessons and questions, never wider than the page
+    f.goto('/scratch/unit/sc-if', wait='.lesson')
+    f.check(f.page.locator('.lesson .sb-script .sb-c').count() >= 1, 'the If, Then, Else lesson has no C-block picture')
+    f.check(f.page.locator('.lesson .sb-bool').count() >= 1, 'the If lesson has no true/false block')
+    f.shot('scratch-blocks-lesson')
+    f.goto('/scratch/quiz/sc-if/3', wait='.stage .q-card')
+    seen_blocks = False
+    for _ in range(12):
+        if f.done():
+            break
+        blk = f.page.locator('.stage .q-card .q-blocks')
+        if blk.count():
+            seen_blocks = True
+            box = blk.bounding_box()
+            f.check(box['x'] >= 0 and box['x'] + box['width'] <= f.page.viewport_size['width'] + 1, f'Scratch blocks overflow the page: {box}')
+            f.shot('scratch-blocks-question')
+        f.mark()
+        eng_answer(f, unit='sc-if', subject='scratch')
+        f.page.wait_for_timeout(300)
+        nxt = f.page.locator('.stage .q-card').last.get_by_role('button', name='Got it ›')
+        if nxt.count():
+            nxt.click()
+        f.wait_next()
+    f.check(seen_blocks, 'no block picture shown in the If, Then, Else Expert quiz')
 
 
 TESTS = [
@@ -1662,7 +1695,7 @@ AFFECTS = [
     (r'^js/math/walk\.js$', ['walk_through']),
     (r'^js/math/grades\.js$', ['math_map', 'math_coach_mix_gym', 'shop_trophies_parent', 'quests_stickers']),
     (r'^js/math/', MATH),
-    (r'^js/(english|lessons|science|coding)/', LESSONS),
+    (r'^js/(english|lessons|science|coding|scratch)/', LESSONS),
     (r'^js/spelling/', ['spelling']),
     (r'^js/shared/(quests|stickers)\.js$', ['quests_stickers']),
     (r'^js/(shared/(buddy|chest)|views/(buddy|chest))\.js$', ['buddy_gear_chest']),
