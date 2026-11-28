@@ -968,8 +968,27 @@ def t_spelling(f):
     f.goto('/spelling')
     f.check(f.page.locator('.list-card', has_text='Level 1 - Busy Bee').locator('.star.on').count() == 1, 'list card does not show 1 star')
     f.check('★ ✅' in f.page.locator('.list-card', has_text='Level 1 - Busy Bee').locator('.tier-pick').inner_text(), 'tier picker does not tick ★')
-    # ---- Word hive
+    # ---- Learn words: one row per word with its meaning and 🔊 buttons, 100 rows, then "Show 100 more"
     f.goto('/spelling/words/starter-1')
+    f.check(f.page.locator('.tab.on').inner_text().strip() == '📖 Learn', 'the word list does not open on the Learn tab')
+    first = f.page.locator('.lw-row').first
+    word = first.locator('.lw-word b').inner_text()
+    first.get_by_role('button', name=f'Hear {word}').click()
+    f.check(word in f.page.evaluate('window.__said'), 'the word 🔊 did not say the word')
+    meaning = first.locator('.lw-def').inner_text()
+    first.get_by_role('button', name=f'Hear the meaning of {word}').click()
+    said = f.page.evaluate('window.__said')[-1]
+    f.check(word in said and meaning in said, f'the meaning 🔊 said {said!r}')
+    f.shot('learn-words')
+    f.goto('/spelling/words/woc24-one-champions')
+    f.check(f.page.locator('.lw-row').count() == 100, f'a 915-word list shows {f.page.locator(".lw-row").count()} rows, expected 100')
+    f.check('Showing 100 of 915' in f.text(), 'the Learn tab does not say how many words are shown')
+    f.page.get_by_role('button', name='Show 100 more ›').click()
+    f.check(f.page.locator('.lw-row').count() == 200, 'Show 100 more did not add 100 rows')
+    f.page.locator('.lw-row').nth(150).locator('.lw-def', has_text='a word used by the regression suite').wait_for(timeout=8000)  # meanings looked up online
+    f.shot('learn-words-more')
+    # ---- Word hive
+    f.goto('/spelling/words/starter-1/hive')
     f.shot('hive')
     total = f.page.locator('.hex').count()
     f.page.get_by_label('Search words').fill('caug')
@@ -1003,9 +1022,8 @@ def t_spelling(f):
     card.scroll_into_view_if_needed()
     f.shot('imported')
     card.locator('.words-link').click()
-    f.page.locator('.hex', has_text='apple').click()
-    f.page.locator('.modal-card p', has_text='a word used by the regression suite').wait_for(timeout=4000)
-    f.page.keyboard.press('Escape')
+    f.page.locator('.lw-row', has_text='apple').locator('.lw-def', has_text='a word used by the regression suite').wait_for(timeout=4000)
+    f.check('a long yellow fruit' in f.page.locator('.lw-row', has_text='banana').inner_text(), 'the imported meaning of banana is missing')
     f.goto('/spelling')
     f.page.locator('.list-card', has_text='Regression list').get_by_role('button', name='Delete list').click()
     f.page.wait_for_timeout(300)
@@ -1413,6 +1431,7 @@ def t_learn_and_families(f):
     f.page.wait_for_selector('.learn')
     f.check(f.hash() == '#/math/learn/num-round', f'Learn it opened {f.hash()}')
     f.check('round' in f.text('.learn').lower(), 'the rounding lesson does not talk about rounding')
+    f.check(f.page.locator('.learn .learn-pic svg').count() == 1, 'the rounding lesson has no number line picture')
     f.shot('learn-idea')
     for _ in range(4):
         nxt = f.page.locator('.learn').get_by_role('button', name='Next ›')
@@ -1434,6 +1453,10 @@ def t_learn_and_families(f):
     f.goto('/math/play/practice/fam-add/1', wait='.stage .q-card')
     f.check(f.page.locator('.stage .q-card svg[aria-label^="number family"]').count() == 1, 'a number family question has no family house picture')
     f.shot('family-house')
+    # Pictures on lesson cards (Science: Sound & Light starts with a wave)
+    f.goto('/science/unit/waves', wait='.lesson')
+    f.check(f.page.locator('.lesson .lesson-pic svg').count() == 1, 'the Waves lesson card has no wave picture')
+    f.shot('lesson-wave')
     # The cheat sheet: linked from the map, every whole 1 to 20, and a picked number's families with their facts
     f.goto('/math')
     f.page.get_by_role('link', name=re.compile('Cheat sheet')).click()

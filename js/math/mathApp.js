@@ -15,6 +15,7 @@ import { render as rerender } from '../router.js';
 import { pick, seeded } from '../shared/util.js';
 import { workedExamples, givenText } from './examples.js';
 import { learnFor } from './learn.js';
+import { learnPic } from './learnviz.js';
 import { speak, speechSupported, stopSpeaking } from '../shared/speech.js';
 
 const rec = id => (profile().math.skills[id] ||= emptyRec());
@@ -117,7 +118,7 @@ export function viewLearn({ skill: skillId }) {
   const L = learnFor(s);
   const exs = workedExamples(s, 1, { kind: 'none' }, seeded((Date.now() >>> 0) || 1));
   const cards = [
-    { title: `${s.emoji} The big idea`, body: [h('p', {}, L.idea), L.tip ? h('p', { class: 'tip' }, L.tip) : null], say: `${L.idea} ${L.tip}` },
+    { title: `${s.emoji} The big idea`, body: [h('p', {}, L.idea), learnPic(s.id) ? h('div', { class: 'viz-wrap learn-pic', html: learnPic(s.id) }) : null, L.tip ? h('p', { class: 'tip' }, L.tip) : null], say: `${L.idea} ${L.tip}` },
     ...(L.steps.length ? [{ title: '🪜 How to do it', body: [h('ol', {}, L.steps.map(st => h('li', {}, st)))], say: L.steps.join(' ') }] : []),
     { title: '👀 Watch me do it', body: [h('div', { class: 'worked' }, exs.map(workedExampleEl))], say: '' },
   ];

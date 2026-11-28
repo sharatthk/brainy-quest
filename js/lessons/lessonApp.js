@@ -15,6 +15,13 @@ import { speak, speechSupported, stopSpeaking } from '../shared/speech.js';
 import { shuffle } from '../shared/util.js';
 import { render as rerender } from '../router.js';
 
+// The words of a lesson card to read aloud, without the labels inside its pictures.
+function spokenText(el) {
+  const c = el.cloneNode(true);
+  c.querySelectorAll('svg, .lesson-pic').forEach(x => x.remove());
+  return c.textContent.replace(/\s+/g, ' ').trim();
+}
+
 // Progress for one subject; older profiles and other devices may not have it yet.
 export const book = (p, subj) => (p[subj.id] ||= { units: {}, review: {} });
 
@@ -87,7 +94,7 @@ export function lessonViews(subj) {
       body.replaceChildren(
         h('div', { class: 'lesson-top' }, h('span', { class: 'lesson-count' }, `${u.emoji} Card ${i + 1} of ${u.lessons.length}`),
           r?.lessonSeen && i < last ? h('button', { class: 'link-btn', onclick: () => { i = last; stopSpeaking(); show(); } }, 'Skip to quiz ›') : null,
-          speechSupported() ? h('button', { class: 'icon-btn', title: 'Read aloud', 'aria-label': 'Read aloud', onclick: () => speak(`${l.title}. ${content.innerText}`, { rate: 0.95 }) }, '🔊') : null),
+          speechSupported() ? h('button', { class: 'icon-btn', title: 'Read aloud', 'aria-label': 'Read aloud', onclick: () => speak(`${l.title}. ${spokenText(content)}`, { rate: 0.95 }) }, '🔊') : null),
         h('h2', {}, l.title), content,
         h('div', { class: 'row spread' },
           h('button', { class: 'btn alt', disabled: i === 0, onclick: () => { i--; stopSpeaking(); show(); } }, '‹ Back'),

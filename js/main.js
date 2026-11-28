@@ -49,6 +49,7 @@ route('/spelling/practice/:list/:tier', needProfile(viewPractice));
 route('/spelling/challenge/:list', needProfile(viewChallenge));
 route('/spelling/challenge/:list/:tier', needProfile(viewChallenge));
 route('/spelling/words/:list', needProfile(viewWords));
+route('/spelling/words/:list/hive', needProfile(params => viewWords({ ...params, tab: 'hive' })));
 route('/spelling/import', needProfile(viewImport));
 route('/shop', needProfile(viewShop));
 route('/trophies', needProfile(viewTrophies));

@@ -4,17 +4,20 @@ Proposals from the end of each working session (see CLAUDE.md). Pick one with "d
 
 ## Pending
 
-1. **Science against its own book.** Science Lab now covers every topic on the checklist, but that list was written from the usual middle school science outline, not from the Science study guide. When the book is available, compare its chapter list with `tools/coverage.json` and add any missing topics.
+1. **Science against its own book.** Science Lab covers every topic on the checklist, but that list was written from the usual middle school science outline, not from the Science study guide. When the book is available, compare its chapter list with `tools/coverage.json`.
    - Proposed: 2026-11-28.
-2. **Drawings for more geometry.** Angles, area, circles and 3D figures still have no pictures. Reuse `js/math/geoviz.js` for an angle with a protractor-style arc, shapes with labeled sides for area, and simple 3D sketches for faces, edges and vertices.
-   - Proposed: 2026-11-28, after the first geometry drawings.
-3. **Lesson cards with pictures.** Lesson cards for math-like science topics (waves, the spectrum, food webs) are text only. A small SVG per card, in the same style as the math drawings, would help kids who learn by seeing.
+2. **Learn words offline.** Word meanings for the Words of the Champions lists are looked up online the first time a page shows them. Ship the meanings of the 450 School Study List words with the app so Learn words works fully offline.
+   - Proposed: 2026-11-28, after adding Learn words.
+3. **Word quiz from the Learn list.** After reading 100 words, a short "which word means...?" quiz on exactly those rows would check the meanings stuck before moving to the next 100.
    - Proposed: 2026-11-28.
-4. **Pictures in Learn it.** Math lessons are words plus worked examples. Concepts like halves, place value, fractions and rounding on a number line would be clearer with a small drawing on the big-idea card.
-   - Proposed: 2026-11-28, after adding Learn it lessons.
 
 ## Done
 
+- **Number families cheat sheet (user request)**: every family from 1 to 20 at `#/math/families`, with family houses and facts per number; printable. Shipped in the "Number families cheat sheet for 1 to 20" commit.
+- **Learn words for spelling (user request)**: a Learn tab on every word list with word, meaning and 🔊 for each, 100 rows at a time. Shipped in the "Learn words, more drawings, lesson pictures" commit.
+- **Drawings for more geometry**: angle pairs, triangle angles, area shapes with measurements, circles with radius or diameter, and 3D solids, used in Angles, Area, Circles, Volume, 3D figures and Pyramids, cones & spheres. Same commit.
+- **Lesson cards with pictures**: a wave, the spectrum, a food chain, binary place values, a flowchart and the plot roller coaster on their lesson cards (`js/lessons/pics.js`); read aloud skips picture labels. Same commit.
+- **Pictures in Learn it**: place value chart, rounding number line, halves and doubles, fraction bars, a percent grid, number lines, family houses and geometry on the big-idea card (`js/math/learnviz.js`). Same commit.
 - **Concept teaching before practice (user request)**: every math skill has a Learn it lesson (`js/math/learn.js`): the idea, steps, a tip and 2 generated worked examples; the skill sheet offers it first on a new skill. Shipped in the "Learn it lessons, Doubles & Halves, Number Families" commit.
 - **Doubles & Halves and Number Families units (user request)**: 6 new skills in `js/math/early.js`, with a family-house picture for fact families. Same commit.
 - **Science book check**: no Science book was available, so Science Lab was checked against a topic list; the one gap (the electromagnetic spectrum) is now a unit. Proposed 2026-11-28. Shipped in the "Geometry drawings, topic checklist, spectrum unit" commit.

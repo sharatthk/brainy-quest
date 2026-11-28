@@ -2,6 +2,7 @@
 // percents with money, exponents and roots, more algebra, geometry, statistics and probability, graphs.
 // Pure module (no DOM), unit tested. Each skill has three star tiers (MIDDLE_TIERS); `gen` is the ★★ tier.
 import { randInt, pick, shuffle, gcd } from '../shared/util.js';
+import { anglePair, triangleAngles, areaShape, circleFig, solid, linePair } from './geoviz.js';
 
 function until(make, ok, tries = 5000) {
   for (let i = 0; i < tries; i++) {
@@ -355,48 +356,48 @@ export function genInequality(rng, level = 1) {
 export function genAngles(rng, level = 1) {
   if (level === 1) {
     const a = randInt(rng, 10, 80);
-    return num(`Two angles are <b>complementary</b> (they add to 90°). One is <b>${a}°</b>. What is the other?`, 90 - a, [`Complementary angles make a right angle: together they are 90°.`, `So take away the angle you know: 90 − ${a} = ${90 - a}.`, `Check: ${a} + ${90 - a} = 90.`], { suffix: '°' });
+    return num(`Two angles are <b>complementary</b> (they add to 90°). One is <b>${a}°</b>. What is the other?`, 90 - a, [`Complementary angles make a right angle: together they are 90°.`, `So take away the angle you know: 90 − ${a} = ${90 - a}.`, `Check: ${a} + ${90 - a} = 90.`], { suffix: '°', visual: anglePair(a, 90) });
   }
   if (level === 2) {
     const a = randInt(rng, 20, 160);
-    return num(`Two angles are <b>supplementary</b> (they add to 180°). One is <b>${a}°</b>. What is the other?`, 180 - a, [`Supplementary angles make a straight line: together they are 180°.`, `So take away the angle you know: 180 − ${a} = ${180 - a}.`, `Check: ${a} + ${180 - a} = 180.`], { suffix: '°' });
+    return num(`Two angles are <b>supplementary</b> (they add to 180°). One is <b>${a}°</b>. What is the other?`, 180 - a, [`Supplementary angles make a straight line: together they are 180°.`, `So take away the angle you know: 180 − ${a} = ${180 - a}.`, `Check: ${a} + ${180 - a} = 180.`], { suffix: '°', visual: anglePair(a, 180) });
   }
   if (rng() < 0.5) {
     const [a, b] = until(() => [randInt(rng, 20, 100), randInt(rng, 20, 100)], ([p, q]) => p + q < 165);
-    return num(`A triangle has angles of <b>${a}°</b> and <b>${b}°</b>. What is the third angle?`, 180 - a - b, ['The angles of a triangle add up to 180°.', `180 − ${a} − ${b} = ${180 - a - b}.`], { suffix: '°' });
+    return num(`A triangle has angles of <b>${a}°</b> and <b>${b}°</b>. What is the third angle?`, 180 - a - b, ['The angles of a triangle add up to 180°.', `180 − ${a} − ${b} = ${180 - a - b}.`], { suffix: '°', visual: triangleAngles(a, b) });
   }
   const a = randInt(rng, 25, 155);
-  return num(`Two lines cross. One angle is <b>${a}°</b>. What is the angle <b>vertical</b> (opposite) to it?`, a, ['Vertical angles are opposite each other where two lines cross, and they are always equal.', `So it is also [[${a}]]°.`], { suffix: '°' });
+  return num(`Two lines cross. One angle is <b>${a}°</b>. What is the angle <b>vertical</b> (opposite) to it?`, a, ['Vertical angles are opposite each other where two lines cross, and they are always equal.', `So it is also [[${a}]]°.`], { suffix: '°', visual: linePair('intersecting', 0) });
 }
 
 export function genArea(rng, level = 1) {
   const a = randInt(rng, 3, 15), b = randInt(rng, 3, 15);
-  if (level === 1) return num(`A rectangle is <b>${a} cm</b> long and <b>${b} cm</b> wide. What is its <b>area</b>?`, a * b, [`Area is how many 1 cm squares cover the shape.`, `A rectangle is ${b} rows of ${a} squares, so area = length × width.`, `${a} × ${b} = ${a * b} square cm.`], { suffix: 'cm²' });
+  if (level === 1) return num(`A rectangle is <b>${a} cm</b> long and <b>${b} cm</b> wide. What is its <b>area</b>?`, a * b, [`Area is how many 1 cm squares cover the shape.`, `A rectangle is ${b} rows of ${a} squares, so area = length × width.`, `${a} × ${b} = ${a * b} square cm.`], { suffix: 'cm²', visual: areaShape('rectangle', { l: a, w: b }, 'cm') });
   if (level === 2) {
-    if (rng() < 0.5) { const h = randInt(rng, 2, 10) * 2; return num(`A triangle has a base of <b>${a} m</b> and a height of <b>${h} m</b>. What is its area?`, (a * h) / 2, [`Area of a triangle = base × height ÷ 2.`, `${a} × ${h} ÷ 2 = ${(a * h) / 2}.`], { suffix: 'm²' }); }
-    return num(`A parallelogram has a base of <b>${a} ft</b> and a height of <b>${b} ft</b>. What is its area?`, a * b, [`Area of a parallelogram = base × height = ${a} × ${b} = ${a * b}.`], { suffix: 'ft²' });
+    if (rng() < 0.5) { const h = randInt(rng, 2, 10) * 2; return num(`A triangle has a base of <b>${a} m</b> and a height of <b>${h} m</b>. What is its area?`, (a * h) / 2, [`Area of a triangle = base × height ÷ 2.`, `${a} × ${h} ÷ 2 = ${(a * h) / 2}.`], { suffix: 'm²', visual: areaShape('triangle', { b: a, h }, 'm') }); }
+    return num(`A parallelogram has a base of <b>${a} ft</b> and a height of <b>${b} ft</b>. What is its area?`, a * b, [`Area of a parallelogram = base × height = ${a} × ${b} = ${a * b}.`], { suffix: 'ft²', visual: areaShape('parallelogram', { b: a, h: b }, 'ft') });
   }
   const t = randInt(rng, 2, 10), bt = t + randInt(rng, 2, 8), h = randInt(rng, 1, 6) * 2;
   return num(`A trapezoid has parallel sides of <b>${t} in</b> and <b>${bt} in</b> and a height of <b>${h} in</b>. What is its area?`, ((t + bt) * h) / 2,
-    ['Area of a trapezoid = (top + bottom) × height ÷ 2.', `(${t} + ${bt}) × ${h} ÷ 2 = ${((t + bt) * h) / 2}.`], { suffix: 'in²' });
+    ['Area of a trapezoid = (top + bottom) × height ÷ 2.', `(${t} + ${bt}) × ${h} ÷ 2 = ${((t + bt) * h) / 2}.`], { suffix: 'in²', visual: areaShape('trapezoid', { top: t, bottom: bt, h }, 'in') });
 }
 
 export function genCircle(rng, level = 1) {
   const r = randInt(rng, 2, 20);
-  if (level === 1) return dec(`A circle has a <b>diameter of ${2 * r} cm</b>. What is its <b>circumference</b>? (Use π = 3.14)`, 3.14 * 2 * r, ['Circumference is the distance around the circle. It is always a bit more than 3 diameters: π × diameter.', `3.14 × ${2 * r} = ${round2(3.14 * 2 * r)}.`], { suffix: 'cm' });
-  if (level === 2) return dec(`A circle has a <b>radius of ${r} m</b>. What is its <b>area</b>? (Use π = 3.14)`, 3.14 * r * r, ['Area = π × radius × radius.', `3.14 × ${r} × ${r} = ${round2(3.14 * r * r)}.`], { suffix: 'm²' });
-  return dec(`A round table is <b>${2 * r} feet across</b>. What is the area of its top? (Use π = 3.14)`, 3.14 * r * r, [`The radius is half of ${2 * r}: ${r}.`, `Area = 3.14 × ${r} × ${r} = ${round2(3.14 * r * r)}.`], { suffix: 'ft²' });
+  if (level === 1) return dec(`A circle has a <b>diameter of ${2 * r} cm</b>. What is its <b>circumference</b>? (Use π = 3.14)`, 3.14 * 2 * r, ['Circumference is the distance around the circle. It is always a bit more than 3 diameters: π × diameter.', `3.14 × ${2 * r} = ${round2(3.14 * 2 * r)}.`], { suffix: 'cm', visual: circleFig('diameter', 2 * r, 'cm') });
+  if (level === 2) return dec(`A circle has a <b>radius of ${r} m</b>. What is its <b>area</b>? (Use π = 3.14)`, 3.14 * r * r, ['Area = π × radius × radius.', `3.14 × ${r} × ${r} = ${round2(3.14 * r * r)}.`], { suffix: 'm²', visual: circleFig('radius', r, 'm') });
+  return dec(`A round table is <b>${2 * r} feet across</b>. What is the area of its top? (Use π = 3.14)`, 3.14 * r * r, [`The radius is half of ${2 * r}: ${r}.`, `Area = 3.14 × ${r} × ${r} = ${round2(3.14 * r * r)}.`], { suffix: 'ft²', visual: circleFig('diameter', 2 * r, 'ft') });
 }
 
 export function genVolume(rng, level = 1) {
   const l = randInt(rng, 2, 10), w = randInt(rng, 2, 8), h = randInt(rng, 2, 9);
-  if (level === 1) return num(`A box is <b>${l} cm</b> long, <b>${w} cm</b> wide and <b>${h} cm</b> tall. What is its <b>volume</b>?`, l * w * h, ['Volume of a box = length × width × height.', `${l} × ${w} × ${h} = ${l * w * h}.`], { suffix: 'cm³' });
+  if (level === 1) return num(`A box is <b>${l} cm</b> long, <b>${w} cm</b> wide and <b>${h} cm</b> tall. What is its <b>volume</b>?`, l * w * h, ['Volume of a box = length × width × height.', `${l} × ${w} × ${h} = ${l * w * h}.`], { suffix: 'cm³', visual: solid('box', { l: `${l} cm`, w: `${w} cm`, h: `${h} cm` }) });
   if (level === 2) {
     const sa = 2 * (l * w + l * h + w * h);
-    return num(`A box is <b>${l} in</b> × <b>${w} in</b> × <b>${h} in</b>. What is its <b>surface area</b>?`, sa, ['A box has 3 pairs of faces.', `2 × (${l}×${w} + ${l}×${h} + ${w}×${h}) = 2 × ${l * w + l * h + w * h} = ${sa}.`], { suffix: 'in²' });
+    return num(`A box is <b>${l} in</b> × <b>${w} in</b> × <b>${h} in</b>. What is its <b>surface area</b>?`, sa, ['A box has 3 pairs of faces.', `2 × (${l}×${w} + ${l}×${h} + ${w}×${h}) = 2 × ${l * w + l * h + w * h} = ${sa}.`], { suffix: 'in²', visual: solid('box', { l: `${l} in`, w: `${w} in`, h: `${h} in` }) });
   }
   const r = randInt(rng, 1, 6);
-  return dec(`A can has a <b>radius of ${r} cm</b> and a <b>height of ${h} cm</b>. What is its volume? (Use π = 3.14)`, 3.14 * r * r * h, ['Volume of a cylinder = π × r × r × height.', `3.14 × ${r} × ${r} × ${h} = ${round2(3.14 * r * r * h)}.`], { suffix: 'cm³' });
+  return dec(`A can has a <b>radius of ${r} cm</b> and a <b>height of ${h} cm</b>. What is its volume? (Use π = 3.14)`, 3.14 * r * r * h, ['Volume of a cylinder = π × r × r × height.', `3.14 × ${r} × ${r} × ${h} = ${round2(3.14 * r * r * h)}.`], { suffix: 'cm³', visual: solid('cylinder', { r: `${r} cm`, h: `${h} cm` }) });
 }
 
 // Whole-number right triangles: the basic triples and their multiples (hypotenuse up to 65).

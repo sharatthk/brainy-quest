@@ -5,7 +5,7 @@
 // Pure module (no DOM), unit tested. Skills join existing units; each has three star tiers.
 import { randInt, pick, shuffle } from '../shared/util.js';
 import { until, frac, big, neg, paren, money, round2, fmt, nz, int, num, dec, choice, X } from './middle.js';
-import { figure, linePair, quad, transversal, angleRelation, ACUTE_ANGLES } from './geoviz.js';
+import { figure, linePair, quad, transversal, angleRelation, ACUTE_ANGLES, solid } from './geoviz.js';
 
 const T = (label, gen) => ({ label, gen });
 const M = (id, unit, title, emoji, requires, desc, tiers) => ({ id, unit, title, emoji, requires, desc, tiers });
@@ -272,7 +272,8 @@ export function gen3D(rng, level = 1) {
     const [name, f, e, v] = pick([['cube', 6, 12, 8], ['rectangular prism', 6, 12, 8], ['triangular prism', 5, 9, 6], ['square pyramid', 5, 8, 5], ['triangular pyramid', 4, 6, 4]], rng);
     const [what, ans] = pick([['faces', f], ['edges', e], ['vertices (corners)', v]], rng);
     return num(`How many <b>${what}</b> does a <b>${name}</b> have?`, ans,
-      ['Faces are the flat sides, edges are where two faces meet, vertices are the corners.', `A ${name} has ${f} faces, ${e} edges and ${v} vertices, so the answer is [[${ans}]].`]);
+      ['Faces are the flat sides, edges are where two faces meet, vertices are the corners.', `A ${name} has ${f} faces, ${e} edges and ${v} vertices, so the answer is [[${ans}]].`],
+      { visual: solid(name === 'rectangular prism' ? 'box' : name) });
   }
   if (level === 2) {
     const n = pick([3, 5, 6, 8], rng), prism = rng() < 0.5;
@@ -309,12 +310,12 @@ export function genVolume2(rng, level = 1) {
   if (level === 1) {
     const [l, w, h] = until(() => [randInt(rng, 2, 10), randInt(rng, 2, 10), randInt(rng, 3, 12)], ([a, b, c]) => (a * b * c) % 3 === 0);
     return num(`A pyramid has a rectangle base <b>${l} cm</b> by <b>${w} cm</b> and is <b>${h} cm</b> tall. What is its volume?`, (l * w * h) / 3,
-      ['A pyramid holds 1/3 of the box with the same base and height: V = (1/3) × base area × height.', `Base area = ${l} × ${w} = ${l * w}.`, `V = ${l * w} × ${h} ÷ 3 = ${(l * w * h) / 3}.`], { suffix: 'cm³' });
+      ['A pyramid holds 1/3 of the box with the same base and height: V = (1/3) × base area × height.', `Base area = ${l} × ${w} = ${l * w}.`, `V = ${l * w} × ${h} ÷ 3 = ${(l * w * h) / 3}.`], { suffix: 'cm³', visual: solid('square pyramid', { h: `${h} cm` }) });
   }
   if (level === 2) {
     const [r, h] = until(() => [randInt(rng, 1, 6), randInt(rng, 2, 12)], ([a, b]) => (a * a * b) % 3 === 0);
     return dec(`A cone has a radius of <b>${r} in</b> and a height of <b>${h} in</b>. What is its volume? (Use π = 3.14)`, (3.14 * r * r * h) / 3,
-      ['A cone holds 1/3 of the cylinder with the same base and height: V = (1/3) × π × r × r × h.', `r × r × h = ${r} × ${r} × ${h} = ${r * r * h}, and ${r * r * h} ÷ 3 = ${(r * r * h) / 3}.`, `V = 3.14 × ${(r * r * h) / 3} = ${round2((3.14 * r * r * h) / 3)}.`], { suffix: 'in³' });
+      ['A cone holds 1/3 of the cylinder with the same base and height: V = (1/3) × π × r × r × h.', `r × r × h = ${r} × ${r} × ${h} = ${r * r * h}, and ${r * r * h} ÷ 3 = ${(r * r * h) / 3}.`, `V = 3.14 × ${(r * r * h) / 3} = ${round2((3.14 * r * r * h) / 3)}.`], { suffix: 'in³', visual: solid('cone', { r: `${r} in`, h: `${h} in` }) });
   }
   const r = pick([3, 6, 9, 12], rng), across = rng() < 0.5;
   if (rng() < 0.3) {

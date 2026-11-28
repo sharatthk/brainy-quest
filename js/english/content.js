@@ -3,6 +3,7 @@
 //   mc:   { t:'mc', q, c:[choices], a:'answer', e:'why', p?:'passage' }
 //   tap:  { t:'tap', q, s:'sentence', a:['words to tap'], e }
 //   fill: { t:'fill', q, s:'sentence with ___', a:['accepted answers'], e }
+import { PLOT } from '../lessons/pics.js';
 
 export const ENGLISH_SECTIONS = [
   { id: 'basics', title: 'English Basics', emoji: '🧸' },
@@ -637,7 +638,7 @@ export const ENGLISH_UNITS = [
 
   // ---------------- Reading Literature ----------------
   U('plot', 'lit', 'Plot & Conflict', '🎢', [
-    L('The plot roller coaster', '<p>The <b>plot</b> is the chain of events in a story.</p><ol><li><b>Exposition</b>: meet the characters and the setting.</li><li><b>Rising action</b>: problems build and tension grows.</li><li><b>Climax</b>: the turning point, the most intense moment.</li><li><b>Falling action</b>: events wind down after the climax.</li><li><b>Resolution</b>: the problem is settled.</li></ol>'),
+    L('The plot roller coaster', '<p>The <b>plot</b> is the chain of events in a story.</p><ol><li><b>Exposition</b>: meet the characters and the setting.</li><li><b>Rising action</b>: problems build and tension grows.</li><li><b>Climax</b>: the turning point, the most intense moment.</li><li><b>Falling action</b>: events wind down after the climax.</li><li><b>Resolution</b>: the problem is settled.</li></ol>' + PLOT),
     L('Conflict drives the story', '<p>A <b>conflict</b> is a struggle the main character faces.</p><ul><li><b>Character vs. character</b>: two people clash.</li><li><b>Character vs. self</b>: a struggle inside, like fear or a hard choice.</li><li><b>Character vs. nature</b>: storms, wild animals, a mountain.</li><li><b>Character vs. society</b>: a rule, a law or a whole group.</li></ul><p class="tip">An <b>internal</b> conflict happens in a character\'s mind. An <b>external</b> conflict happens outside.</p>'),
   ], [
     { t: 'mc', p: 'Rosa had practiced her violin solo for months. All week, her hands shook whenever she pictured the crowd. On concert night, a string snapped halfway through her solo. The hall went silent. Rosa took a breath, shifted her fingers, and finished on three strings. The crowd jumped up and cheered. Afterward, her teacher hugged her and said she had never been prouder.', q: 'What is the climax?', c: ['A string snaps and Rosa keeps playing.', 'Rosa practices for months.', 'Her teacher hugs her.', 'Her hands shake all week.'], a: 'A string snaps and Rosa keeps playing.', e: 'This is the turning point, the most intense moment.' },

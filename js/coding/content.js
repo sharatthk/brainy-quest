@@ -1,6 +1,7 @@
 // Code Club: original lessons and quizzes covering middle school computer science and coding.
 // Same unit format as js/english/content.js (see the add-content skill), plus an optional
 // `code` field on any question: plain text shown as a monospace block under the prompt.
+import { BINARY, FLOWCHART } from '../lessons/pics.js';
 
 export const CODING_SECTIONS = [
   { id: 'computers', title: 'Computing Systems', emoji: '🖥️' },
@@ -60,7 +61,7 @@ export const CODING_UNITS = [
   // ---------------- Data & Information ----------------
   U('binary', 'data', 'Bits, Bytes & Binary', '🔢', [
     L('Bits', `<p>Inside a computer, everything is stored with tiny switches that are <b>off</b> or <b>on</b>. We write them as <b>0</b> and <b>1</b>.</p><p>One 0 or 1 is called a <b>bit</b>. Eight bits make a <b>byte</b>.</p><p class="tip">Pictures, songs, words and games are all just lots and lots of bits.</p>`),
-    L('Counting in binary', `<p>We count with ten digits (0 to 9). That is <b>decimal</b>. Computers count with two digits (0 and 1). That is <b>binary</b>.</p><p>In binary, each place is worth <b>double</b> the place to its right: 8, 4, 2, 1.</p>${PRE('8 4 2 1', '0 1 0 1  =  4 + 1  =  5', '1 1 0 0  =  8 + 4  = 12')}<p class="tip">Add up the place values that have a 1.</p>`),
+    L('Counting in binary', `<p>We count with ten digits (0 to 9). That is <b>decimal</b>. Computers count with two digits (0 and 1). That is <b>binary</b>.</p><p>In binary, each place is worth <b>double</b> the place to its right: 8, 4, 2, 1.</p>${PRE('8 4 2 1', '0 1 0 1  =  4 + 1  =  5', '1 1 0 0  =  8 + 4  = 12')}<p class="tip">Add up the place values that have a 1.</p>` + BINARY),
     L('Bigger sizes', `<p>Bytes add up fast:</p><ul><li>1 <b>kilobyte</b> (KB) is about a thousand bytes: a page of plain text</li><li>1 <b>megabyte</b> (MB) is about a million bytes. A photo or a song is a few MB.</li><li>1 <b>gigabyte</b> (GB) is about a billion bytes. A movie is a few GB.</li><li>1 <b>terabyte</b> (TB) is about a trillion bytes: hundreds of movies</li></ul><p>Letters are stored as numbers too. A code called <b>Unicode</b> gives every letter a number, like <b>A = 65</b>.</p>`),
   ], [
     { t: 'mc', q: 'What two digits does binary use?', c: ['0 and 1', '1 and 2', '0 to 9', 'A and B'], a: '0 and 1', e: 'Binary only has 0 (off) and 1 (on).' },
@@ -97,7 +98,7 @@ export const CODING_UNITS = [
   U('design', 'engineering', 'Planning Programs', '📝', [
     L('Know the problem', `<p>Before coding, programmers ask: <b>What should this program do?</b> <b>Who will use it?</b></p><p>A list of everything the program must do is called the <b>requirements</b>.</p><p class="tip">A good plan saves a lot of fixing later.</p>`),
     L('Pseudocode', `<p><b>Pseudocode</b> is a plan written in plain words that looks a bit like code.</p>${PRE("ask for the player's name", 'say hello to the player', 'repeat 3 times:', '    roll a dice', '    show the number')}<p>It is not a real programming language, so you can focus on the steps.</p>`),
-    L('Flowcharts and prototypes', `<p>A <b>flowchart</b> draws the steps as shapes joined by arrows:</p><ul><li><b>Oval</b>: start or end</li><li><b>Rectangle</b>: a step to do</li><li><b>Diamond</b>: a yes or no question</li><li><b>Parallelogram</b>: input or output</li></ul><p>Designers also sketch the screens and build a simple first version, called a <b>prototype</b>, to try out ideas.</p>`),
+    L('Flowcharts and prototypes', `<p>A <b>flowchart</b> draws the steps as shapes joined by arrows:</p><ul><li><b>Oval</b>: start or end</li><li><b>Rectangle</b>: a step to do</li><li><b>Diamond</b>: a yes or no question</li><li><b>Parallelogram</b>: input or output</li></ul><p>Designers also sketch the screens and build a simple first version, called a <b>prototype</b>, to try out ideas.</p>` + FLOWCHART),
   ], [
     { t: 'mc', q: 'What should you do first when making a program?', c: ['understand the problem', 'start typing code right away', 'pick the colors', 'share it online'], a: 'understand the problem', e: 'You need to know what to build before you build it.' },
     { t: 'mc', q: 'What is pseudocode?', c: ['a plan in plain words that looks like code', 'a secret password', 'a broken program', 'a kind of computer virus'], a: 'a plan in plain words that looks like code', e: 'Pseudocode lets you plan steps without worrying about exact rules.' },

@@ -51,7 +51,8 @@ function listStats(list) {
 // Built-in meanings win; anything missing (often the example sentence) is looked up once and cached.
 const withInfo = (word, info) => ({ ...word, ...info, def: word.def || info.def, pos: word.pos || info.pos, sent: word.sent || info.sent });
 
-async function wordInfo(word) {
+// persist: false lets a caller looking up many words save once at the end instead of after each word.
+async function wordInfo(word, { persist = true } = {}) {
   if (word.def && word.sent) return word;
   const defs = getState().defs;
   const k = keyOf(word.w);
@@ -65,7 +66,7 @@ async function wordInfo(word) {
     const d = m?.definitions?.find(x => x.definition) || {};
     const info = { def: d.definition || '', pos: m?.partOfSpeech || '', sent: d.example || '', origin: e?.origin || '' };
     defs[k] = info;
-    save();
+    if (persist) save();
     return withInfo(word, info);
   } catch {
     return word.def ? word : { ...word, def: '', missing: true };
@@ -115,7 +116,7 @@ export function viewSpellingHome() {
     }));
     drawActions();
     groups.get(g).append(h('div', { class: 'list-card card' },
-      h('div', { class: 'list-head' }, h('span', { class: 'list-emoji' }, list.emoji || '📝'), h('div', {}, h('h3', {}, list.name), h('p', { class: 'muted small' }, `${list.words.length} words · `, h('a', { class: 'words-link', href: `#/spelling/words/${list.id}` }, '🍯 See all'))), stars(got)),
+      h('div', { class: 'list-head' }, h('span', { class: 'list-emoji' }, list.emoji || '📝'), h('div', {}, h('h3', {}, list.name), h('p', { class: 'muted small' }, `${list.words.length} words · `, h('a', { class: 'words-link', href: `#/spelling/words/${list.id}` }, '📖 Learn words'))), stars(got)),
       h('div', { class: 'meter', title: `${s.mastered} mastered, ${s.learning} learning, ${s.new} new` },
         h('span', { class: 'm-mastered', style: { width: `${(s.mastered / total) * 100}%` } }),
         h('span', { class: 'm-learning', style: { width: `${(s.learning / total) * 100}%` } })),
@@ -401,16 +402,29 @@ export function viewChallenge({ list: listId, tier: tierParam }) {
   return stopSpeaking;
 }
 
-// ---------- Word hive ----------
+// ---------- Word list: Learn (word, meaning, read aloud) and Hive (progress at a glance) ----------
 
-export function viewWords({ list: listId }) {
+export const LEARN_PAGE = 100; // rows shown at first, and added by "Show more"
+
+export function viewWords({ list: listId, tab = 'learn' }) {
   const list = listById(listId);
   if (!list) {
     location.hash = '/spelling';
     return;
   }
   const main = screen({ title: list.name, back: '#/spelling' });
+  const hive = tab === 'hive';
+  const tabs = h('div', { class: 'tabs', role: 'tablist' },
+    h('a', { class: `tab ${hive ? '' : 'on'}`, role: 'tab', 'aria-selected': String(!hive), href: `#/spelling/words/${list.id}` }, '📖 Learn'),
+    h('a', { class: `tab ${hive ? 'on' : ''}`, role: 'tab', 'aria-selected': String(hive), href: `#/spelling/words/${list.id}/hive` }, '🍯 Hive'));
   const search = h('input', { class: 'search', type: 'search', placeholder: 'Search words…', 'aria-label': 'Search words' });
+  main.append(tabs, search);
+  if (hive) drawHive(main, list, search);
+  else drawLearn(main, list, search);
+  return stopSpeaking;
+}
+
+function drawHive(main, list, search) {
   const grid = h('div', { class: 'hive' });
   const draw = () => {
     const q = search.value.trim().toLowerCase();
@@ -420,9 +434,66 @@ export function viewWords({ list: listId }) {
     }));
   };
   search.addEventListener('input', draw);
-  main.append(h('p', { class: 'small legend' }, h('span', { class: 'dot mastered' }), 'mastered ', h('span', { class: 'dot learning' }), 'learning ', h('span', { class: 'dot new' }), 'new'), search, grid);
+  main.append(h('p', { class: 'small legend' }, h('span', { class: 'dot mastered' }), 'mastered ', h('span', { class: 'dot learning' }), 'learning ', h('span', { class: 'dot new' }), 'new'), grid);
   draw();
-  return stopSpeaking;
+}
+
+// One row per word: the word with 🔊, its meaning with 🔊. 100 rows, then "Show 100 more".
+function drawLearn(main, list, search) {
+  let shown = LEARN_PAGE;
+  const rows = h('ol', { class: 'learn-words' });
+  const more = h('button', { class: 'btn alt', onclick: () => { shown += LEARN_PAGE; draw(); } });
+  const count = h('p', { class: 'muted small' });
+  const queue = [];
+  let running = 0, saveTimer = 0;
+  const saveSoon = () => { clearTimeout(saveTimer); saveTimer = setTimeout(save, 800); };
+  // Meanings missing from the list are looked up online a few at a time and cached.
+  const pump = () => {
+    while (running < 6 && queue.length) {
+      const { w, cell } = queue.shift();
+      running++;
+      wordInfo(w, { persist: false }).then(info => {
+        saveSoon();
+        if (cell.text.isConnected) setMeaning(cell, info.def);
+      }).finally(() => { running--; pump(); });
+    }
+  };
+  const setMeaning = (cell, def) => {
+    cell.def = def;
+    cell.text.textContent = def || 'No meaning found yet.';
+    cell.text.classList.toggle('muted', !def);
+    cell.say.disabled = !def;
+  };
+  const row = (w, n) => {
+    const st = cardStatus(cardOf(w.w));
+    const text = h('span', { class: 'lw-def' }, w.def || 'Looking up the meaning…');
+    const cell = { text, def: w.def };
+    cell.say = h('button', { class: 'icon-btn say', title: 'Hear the meaning', 'aria-label': `Hear the meaning of ${w.w}`, disabled: w.def ? null : true, onclick: () => speak(`${w.w}. ${cell.def}`) }, '🔊');
+    if (!w.def) {
+      const k = keyOf(w.w), cached = getState().defs[k];
+      if (cached?.def) { cell.def = cached.def; text.textContent = cached.def; cell.say.disabled = false; } else queue.push({ w, cell });
+    }
+    return h('li', { class: `lw-row ${st}` },
+      h('span', { class: 'lw-n' }, String(n)),
+      h('span', { class: 'lw-word' }, h('b', {}, w.w), h('button', { class: 'icon-btn say', title: 'Hear the word', 'aria-label': `Hear ${w.w}`, onclick: () => speak(w.w) }, '🔊')),
+      h('span', { class: 'lw-meaning' }, text, cell.say));
+  };
+  const draw = () => {
+    const q = search.value.trim().toLowerCase();
+    const words = list.words.filter(w => !q || w.w.toLowerCase().includes(q));
+    const page = words.slice(0, shown);
+    queue.length = 0;
+    rows.replaceChildren(...page.map((w, i) => row(w, i + 1)));
+    pump();
+    count.textContent = `Showing ${page.length} of ${words.length} words. Tap 🔊 to hear a word or its meaning.`;
+    const left = words.length - page.length;
+    more.textContent = `Show ${Math.min(LEARN_PAGE, left)} more ›`;
+    more.style.display = left > 0 ? '' : 'none';
+  };
+  search.addEventListener('input', () => { shown = LEARN_PAGE; draw(); });
+  main.append(count, rows, h('div', { class: 'row center' }, more),
+    h('div', { class: 'row center' }, h('a', { class: 'btn', href: `#/spelling/practice/${list.id}` }, '🐝 Practice these words ›')));
+  draw();
 }
 
 async function showWord(w) {

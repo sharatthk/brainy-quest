@@ -136,3 +136,114 @@ export function angleRelation(a, b) {
   return names[pair] || null;
 }
 export const ACUTE_ANGLES = [2, 3, 6, 7];
+
+// ---------------- Angles, area, circles, solids ----------------
+
+const thin = 'stroke:var(--ink);stroke-width:2;fill:none';
+const dash = 'stroke:var(--ink);stroke-width:2;fill:none;stroke-dasharray:5 4';
+const fillShape = 'fill:color-mix(in srgb, var(--brand) 18%, transparent);stroke:var(--ink);stroke-width:3';
+const polar = (cx, cy, r, deg) => [cx + r * Math.cos((deg * Math.PI) / 180), cy - r * Math.sin((deg * Math.PI) / 180)];
+const arc = (cx, cy, r, from, to) => {
+  const [x1, y1] = polar(cx, cy, r, from), [x2, y2] = polar(cx, cy, r, to);
+  return `<path d="M ${x1} ${y1} A ${r} ${r} 0 ${to - from > 180 ? 1 : 0} 0 ${x2} ${y2}" style="${thin}"/>`;
+};
+
+// Two angles side by side that make a right angle (total 90) or a straight line (total 180).
+// `known` is drawn and labeled with its degrees, the other gets "?".
+export function anglePair(known, total) {
+  const W = 260, H = total === 90 ? 190 : 150, cx = total === 90 ? 50 : 130, cy = H - 30;
+  const R = total === 90 ? 150 : 110;
+  let body = '';
+  const ray = deg => { const [x, y] = polar(cx, cy, R, deg); return seg(cx, cy, x, y) + arrow(x, y, x - cx, y - cy); };
+  body += ray(0) + ray(total) + ray(known);
+  if (total === 180) body = seg(cx - R, cy, cx + R, cy) + arrow(cx + R, cy, 1, 0) + arrow(cx - R, cy, -1, 0) + ray(known);
+  body += arc(cx, cy, 34, 0, known) + arc(cx, cy, 46, known, total);
+  const [lx, ly] = polar(cx, cy, 62, known / 2), [qx, qy] = polar(cx, cy, 70, (known + total) / 2);
+  body += label(lx + 4, ly + 5, `${known}°`, 14) + label(qx, qy + 5, '?', 16);
+  if (total === 90) body += label(cx + R * 0.55, cy + 20, 'together: 90°', 12);
+  else body += label(cx, cy + 22, 'a straight line: 180°', 12);
+  return svg(W, H, total === 90 ? 'a right angle split into two angles' : 'a straight line split into two angles', body);
+}
+
+// A triangle with its angles labeled; one is "?".
+export function triangleAngles(a, b) {
+  const W = 240, H = 160;
+  const pts = [[30, 135], [210, 135], [95, 25]];
+  let body = `<polygon points="${pts.map(p => p.join(',')).join(' ')}" style="${fillShape}"/>`;
+  body += label(62, 125, `${a}°`, 13) + label(178, 125, `${b}°`, 13) + label(98, 55, '?', 16);
+  return svg(W, H, 'a triangle with two angles labeled', body);
+}
+
+// Rectangle, triangle (with dashed height), parallelogram or trapezoid with labeled measurements.
+export function areaShape(kind, dims, unit = '') {
+  const W = 250, H = 170;
+  const u = v => `${v}${unit ? ` ${unit}` : ''}`;
+  let body = '';
+  if (kind === 'rectangle') {
+    body = `<rect x="45" y="35" width="160" height="95" style="${fillShape}"/>` + label(125, 152, u(dims.l), 14) + label(25, 88, u(dims.w), 14);
+  }
+  if (kind === 'triangle') {
+    body = `<polygon points="35,135 215,135 140,30" style="${fillShape}"/>` + seg(140, 30, 140, 135, dash) + `<polyline points="140,123 152,123 152,135" style="${thin}"/>` + label(125, 156, u(dims.b), 14) + label(118, 100, u(dims.h), 14);
+  }
+  if (kind === 'parallelogram') {
+    body = `<polygon points="70,35 225,35 180,130 25,130" style="${fillShape}"/>` + seg(70, 35, 70, 130, dash) + `<polyline points="70,118 82,118 82,130" style="${thin}"/>` + label(102, 152, u(dims.b), 14) + label(96, 92, u(dims.h), 14);
+  }
+  if (kind === 'trapezoid') {
+    body = `<polygon points="80,40 170,40 220,130 30,130" style="${fillShape}"/>` + seg(80, 40, 80, 130, dash) + `<polyline points="80,118 92,118 92,130" style="${thin}"/>` + label(125, 30, u(dims.top), 14) + label(125, 152, u(dims.bottom), 14) + label(106, 94, u(dims.h), 14);
+  }
+  return svg(W, H, `a ${kind} with its measurements`, body);
+}
+
+// A circle with its radius or diameter drawn and labeled.
+export function circleFig(show, value, unit = '') {
+  const W = 200, H = 180, cx = 100, cy = 90, r = 70;
+  let body = `<circle cx="${cx}" cy="${cy}" r="${r}" style="${fillShape}"/>` + `<circle cx="${cx}" cy="${cy}" r="3.5" style="fill:var(--ink)"/>`;
+  if (show === 'radius') body += seg(cx, cy, cx + r, cy) + label(cx + r / 2, cy - 8, `r = ${value}${unit ? ` ${unit}` : ''}`, 13);
+  else body += seg(cx - r, cy, cx + r, cy) + label(cx, cy - 8, `d = ${value}${unit ? ` ${unit}` : ''}`, 13);
+  return svg(W, H, `a circle with its ${show} labeled`, body);
+}
+
+// Simple 3D sketches (front face plus a slanted back): box, cube, triangular prism, square pyramid,
+// triangular pyramid, cylinder, cone. Optional labels for length, width, height or radius.
+export function solid(kind, dims = {}) {
+  const W = 230, H = 195, dx = 36, dy = -26;
+  const back = 'stroke:var(--ink);stroke-width:2;fill:none;stroke-dasharray:4 4';
+  const face = 'fill:color-mix(in srgb, var(--brand) 18%, transparent);stroke:var(--ink);stroke-width:2.5';
+  let body = '';
+  if (kind === 'box' || kind === 'cube') {
+    const w = kind === 'cube' ? 95 : 120, h = 95, x = 48, y = 60;
+    body += `<polygon points="${x},${y} ${x + dx},${y + dy} ${x + w + dx},${y + dy} ${x + w},${y}" style="${face}"/>`;
+    body += `<polygon points="${x + w},${y} ${x + w + dx},${y + dy} ${x + w + dx},${y + h + dy} ${x + w},${y + h}" style="${face}"/>`;
+    body += `<rect x="${x}" y="${y}" width="${w}" height="${h}" style="${face}"/>`;
+    body += seg(x, y + h, x + dx, y + h + dy, back) + seg(x + dx, y + h + dy, x + w + dx, y + h + dy, back) + seg(x + dx, y + dy, x + dx, y + h + dy, back);
+    if (dims.l) body += label(x + w / 2, y + h + 20, dims.l, 13);
+    if (dims.h) body += label(x - 24, y + h / 2 + 4, dims.h, 13);
+    if (dims.w) body += label(x + w + dx / 2 + 16, y + h + dy / 2 + 6, dims.w, 13);
+  }
+  if (kind === 'triangular prism') {
+    // front triangle A B C, back triangle shifted up and to the right
+    const A = [30, 150], B = [110, 150], C = [70, 80], o = [90, -40], P = q => [q[0] + o[0], q[1] + o[1]];
+    const [A2, B2, C2] = [P(A), P(B), P(C)];
+    body += `<polygon points="${C.join(',')} ${C2.join(',')} ${B2.join(',')} ${B.join(',')}" style="${face}"/>`;
+    body += `<polygon points="${A.join(',')} ${B.join(',')} ${C.join(',')}" style="${face}"/>`;
+    body += seg(...A, ...A2, back) + seg(...A2, ...B2, back) + seg(...A2, ...C2, back);
+  }
+  if (kind === 'square pyramid' || kind === 'triangular pyramid') {
+    const top = [115, 25];
+    const base = kind === 'square pyramid' ? [[40, 140], [160, 140], [195, 112], [75, 112]] : [[45, 145], [175, 145], [120, 112]];
+    body += `<polygon points="${top.join(',')} ${base[0].join(',')} ${base[1].join(',')}" style="${face}"/>`;
+    body += `<polygon points="${top.join(',')} ${base[1].join(',')} ${base[2].join(',')}" style="${face}"/>`;
+    for (let i = 2; i < base.length; i++) body += seg(...top, ...base[i], back);
+    body += seg(...base[base.length - 1], ...base[0], back) + (base.length === 4 ? seg(...base[2], ...base[3], back) : '');
+    if (dims.h) body += seg(top[0], top[1], top[0], 128, back) + label(178, 62, `h = ${dims.h}`, 13);
+  }
+  if (kind === 'cylinder' || kind === 'cone') {
+    const cx = 115, top = 35, bot = 140, rx = 65, ry = 17;
+    body += `<ellipse cx="${cx}" cy="${bot}" rx="${rx}" ry="${ry}" style="${face}"/>`;
+    if (kind === 'cylinder') body += `<rect x="${cx - rx}" y="${top}" width="${2 * rx}" height="${bot - top}" style="fill:color-mix(in srgb, var(--brand) 18%, transparent);stroke:none"/>` + seg(cx - rx, top, cx - rx, bot) + seg(cx + rx, top, cx + rx, bot) + `<ellipse cx="${cx}" cy="${top}" rx="${rx}" ry="${ry}" style="${face}"/>`;
+    else body += `<polygon points="${cx},${top - 10} ${cx - rx},${bot} ${cx + rx},${bot}" style="fill:color-mix(in srgb, var(--brand) 18%, transparent);stroke:var(--ink);stroke-width:2.5"/>` + seg(cx, top - 10, cx, bot, back);
+    if (dims.r) body += seg(cx, bot, cx + rx, bot, 'stroke:var(--ink);stroke-width:2') + label(cx + rx / 2, bot + ry + 15, `r = ${dims.r}`, 13);
+    if (dims.h) body += label(cx + rx + 18, (top + bot) / 2 + 4, dims.h, 13);
+  }
+  return svg(W, H, `a ${kind}`, body);
+}

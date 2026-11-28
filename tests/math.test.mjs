@@ -376,3 +376,13 @@ test('number families cheat sheet: every family of 1 to 20 adds up', async () =>
   }
   assert.deepEqual(familyFacts([5, 4, 1]), ['4 + 1 = 5', '1 + 4 = 5', '5 − 4 = 1', '5 − 1 = 4']);
 });
+
+test('lesson and Learn it pictures render as SVG', async () => {
+  const { learnPic } = await import('../js/math/learnviz.js');
+  const P = await import('../js/lessons/pics.js');
+  for (const id of ['num-place', 'num-round', 'dbl-halves', 'fam-add', 'frac-equiv', 'pct-intro', 'int-line', 'geo-area', 'geo-3d']) assert.match(learnPic(id), /<svg[^]*<\/svg>/, id);
+  assert.equal(learnPic('alg-one'), null);
+  for (const [k, v] of Object.entries(P)) assert.match(v, /<svg[^]*<\/svg>/, k);
+  const G = await import('../js/math/geoviz.js');
+  for (const k of ['box', 'cube', 'triangular prism', 'square pyramid', 'triangular pyramid', 'cylinder', 'cone']) assert.match(G.solid(k, { h: '5 cm', r: '2 cm' }), /<svg/, k);
+});
