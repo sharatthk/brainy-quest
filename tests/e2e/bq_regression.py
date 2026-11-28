@@ -1394,6 +1394,48 @@ def t_book_topics(f):
     f.check('★' in results_text(f), 'em-spectrum: Warm-up did not reach results')
 
 
+EARLY_MATH = ['dbl-facts', 'dbl-near', 'dbl-halves', 'dbl-big', 'fam-add', 'fam-mul']
+
+
+def t_learn_and_families(f):
+    """Learn it lessons (offered first on a new skill, then cards, worked examples, practice), and the Doubles & Halves
+    and Number Families units at every tier."""
+    new_player(f, 'Rio')
+    f.goto('/math')
+    units = ' '.join(f.page.locator('.unit-title').all_inner_texts())
+    f.check('Doubles & Halves' in units and 'Number Families' in units, f'map lacks the new units: {units}')
+    f.page.locator('button.skill', has_text='Rounding').click()
+    sheet = f.page.locator('.modal-card')
+    sheet.wait_for()
+    f.check(sheet.get_by_role('button', name='📖 Learn it first').count() == 1, 'a new skill does not offer "Learn it first"')
+    f.shot('sheet-learn-first', full=False)
+    sheet.get_by_role('button', name='📖 Learn it first').click()
+    f.page.wait_for_selector('.learn')
+    f.check(f.hash() == '#/math/learn/num-round', f'Learn it opened {f.hash()}')
+    f.check('round' in f.text('.learn').lower(), 'the rounding lesson does not talk about rounding')
+    f.shot('learn-idea')
+    for _ in range(4):
+        nxt = f.page.locator('.learn').get_by_role('button', name='Next ›')
+        if not nxt.count():
+            break
+        nxt.click()
+    f.check(f.page.locator('.learn .worked-ex').count() == 2, f'the last card shows {f.page.locator(".learn .worked-ex").count()} worked examples, expected 2')
+    f.shot('learn-examples')
+    f.page.locator('.learn').get_by_role('link', name=re.compile('Practice')).click()
+    f.page.wait_for_selector('.stage .q-card')
+    f.check(f.hash() == '#/math/play/practice/num-round/1', f'Practice from the lesson opened {f.hash()}')
+    # After a lesson, the sheet offers it again instead of first
+    f.goto('/math')
+    f.page.locator('button.skill', has_text='Rounding').click()
+    f.page.locator('.modal-card').wait_for()
+    f.check(f.page.locator('.modal-card').get_by_role('button', name='📖 Learn it again').count() == 1, 'the sheet does not offer "Learn it again" after the lesson')
+    f.page.keyboard.press('Escape')
+    play_skill_tiers(f, EARLY_MATH)
+    f.goto('/math/play/practice/fam-add/1', wait='.stage .q-card')
+    f.check(f.page.locator('.stage .q-card svg[aria-label^="number family"]').count() == 1, 'a number family question has no family house picture')
+    f.shot('family-house')
+
+
 def t_middle_math(f):
     """Middle school math (integers, ratios, money, exponents, geometry, statistics, graphs): every tier, a miss each, negative answers."""
     new_player(f, 'Mia')
@@ -1523,11 +1565,12 @@ TESTS = [
     ('walk_through', t_walk_through),
     ('smoke', t_smoke),
     ('book_topics', t_book_topics),
+    ('learn_and_families', t_learn_and_families),
 ]
 
 
 # Which flows cover which files, for --changed. First match wins; a file matching nothing runs everything.
-MATH = ['math_map', 'math_practice_tiers', 'math_non_column', 'math_coach_mix_gym', 'speed', 'new_math', 'middle_math', 'walk_through', 'book_topics']
+MATH = ['math_map', 'math_practice_tiers', 'math_non_column', 'math_coach_mix_gym', 'speed', 'new_math', 'middle_math', 'walk_through', 'book_topics', 'learn_and_families']
 LESSONS = ['english', 'lesson_subjects', 'book_topics']
 AFFECTS = [
     (r'^(README\.md|IMPROVEMENTS\.md|CLAUDE\.md|\.claude/|tools/|tests/[^/]+\.test\.mjs$|tests/e2e/(README\.md|shots/))', []),

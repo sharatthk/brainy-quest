@@ -4,6 +4,7 @@ import { randInt, pick, shuffle, gcd } from '../shared/util.js';
 
 import { MIDDLE_UNITS, MIDDLE_SKILLS } from './middle.js';
 import { MIDDLE2_SKILLS } from './middle2.js';
+import { EARLY_UNITS, EARLY_SKILLS } from './early.js';
 import { gradeOf, playerGrade, belowGrade } from './grades.js';
 import { recentAccuracy } from '../shared/mastery.js';
 
@@ -994,6 +995,7 @@ export function genRule(rng, level = 1) {
 
 export const UNITS = [
   { id: 'basic', title: 'Math Basics', emoji: '🧸' },
+  ...EARLY_UNITS,
   { id: 'num', title: 'Number Sense', emoji: '🔢' },
   { id: 'add', title: 'Addition', emoji: '➕' },
   { id: 'sub', title: 'Subtraction', emoji: '➖' },
@@ -1091,6 +1093,7 @@ export const SKILLS = [
   S('alg-rule', 'alg', 'Find the rule', '🔁', ['alg-missing'], 'In → Out tables', rng => genRule(rng, 1)),
   ...MIDDLE_SKILLS,
   ...MIDDLE2_SKILLS,
+  ...EARLY_SKILLS,
 ];
 
 export const skillById = id => SKILLS.find(s => s.id === id);

@@ -395,6 +395,8 @@ section + section, .card + .card { margin-top: 1rem; }
 .lesson-body { font-size: 1.1rem; }
 .lesson-body ul { padding-left: 1.3rem; }
 .lesson-body li { margin: 0.3rem 0; }
+.learn-first { width: 100%; }
+.learn .worked { margin-top: 0; }
 .lesson-body .tip { background: var(--warn-bg); border-radius: 12px; padding: 0.6rem 0.9rem; margin-top: 0.8rem; }
 .lesson-body .tip::before { content: "💡 "; }
 .passage { background: var(--bg2); border-radius: 14px; padding: 0.8rem 1rem; margin: 0; text-align: left; font-size: 1.05rem; border-left: 5px solid var(--eng); }

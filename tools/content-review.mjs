@@ -96,7 +96,7 @@ function reviewMath() {
       if (longBig) warn(where, `${longBig} × or ÷ problems show millions as digits: use K / M / B symbols (shortBig)`);
       // Tiers whose topic only has a handful of problems (sums to 5, halves and thirds, √ of small squares, 2³).
       // ... and vocabulary tiers (name the shape, the line, the kind of question), where the choices vary but the wording repeats.
-      const SMALL_BY_NATURE = ['basic-add 1', 'basic-sub 1', 'basic-bonds 1', 'frac-id 1', 'frac-equiv 1', 'expo-pow 1', 'expo-roots 1', 'geo-basics 1', 'geo-basics 2', 'geo-shapes 3', 'stats-sample 1', 'geo-volume2 3'];
+      const SMALL_BY_NATURE = ['basic-add 1', 'basic-sub 1', 'basic-bonds 1', 'frac-id 1', 'frac-equiv 1', 'expo-pow 1', 'expo-roots 1', 'geo-basics 1', 'geo-basics 2', 'geo-shapes 3', 'stats-sample 1', 'geo-volume2 3', 'dbl-facts 1', 'dbl-facts 2', 'dbl-near 1', 'dbl-near 2', 'dbl-near 3', 'dbl-halves 1'];
       if (seen.size < Math.min(15, SAMPLES / 4)) {
         if (SMALL_BY_NATURE.includes(`${s.id} ${t}`)) console.log(`INFO  ${where}: ${seen.size} different problems (a small topic by nature)`);
         else warn(where, `only ${seen.size} different problems in ${SAMPLES}: too repetitive`);

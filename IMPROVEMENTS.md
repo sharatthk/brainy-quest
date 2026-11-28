@@ -10,9 +10,13 @@ Proposals from the end of each working session (see CLAUDE.md). Pick one with "d
    - Proposed: 2026-11-28, after the first geometry drawings.
 3. **Lesson cards with pictures.** Lesson cards for math-like science topics (waves, the spectrum, food webs) are text only. A small SVG per card, in the same style as the math drawings, would help kids who learn by seeing.
    - Proposed: 2026-11-28.
+4. **Pictures in Learn it.** Math lessons are words plus worked examples. Concepts like halves, place value, fractions and rounding on a number line would be clearer with a small drawing on the big-idea card.
+   - Proposed: 2026-11-28, after adding Learn it lessons.
 
 ## Done
 
+- **Concept teaching before practice (user request)**: every math skill has a Learn it lesson (`js/math/learn.js`): the idea, steps, a tip and 2 generated worked examples; the skill sheet offers it first on a new skill. Shipped in the "Learn it lessons, Doubles & Halves, Number Families" commit.
+- **Doubles & Halves and Number Families units (user request)**: 6 new skills in `js/math/early.js`, with a family-house picture for fact families. Same commit.
 - **Science book check**: no Science book was available, so Science Lab was checked against a topic list; the one gap (the electromagnetic spectrum) is now a unit. Proposed 2026-11-28. Shipped in the "Geometry drawings, topic checklist, spectrum unit" commit.
 - **Coverage check as a tool**: `tools/coverage.json` (topic names only) maps 144 checklist topics to the skills and units that teach them; `content-review --coverage` and a unit test flag gaps and stale ids. Same commit.
 - **Pictures for geometry words**: `js/math/geoviz.js` draws points, segments, rays, lines, planes, line pairs, quadrilaterals with tick and right-angle marks, and transversals with numbered angles; used in Points, lines & angles, Triangles & quadrilaterals and Parallel lines & transversals. Same commit.

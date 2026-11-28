@@ -14,6 +14,8 @@ import { sfx } from '../shared/sound.js';
 import { render as rerender } from '../router.js';
 import { pick, seeded } from '../shared/util.js';
 import { workedExamples, givenText } from './examples.js';
+import { learnFor } from './learn.js';
+import { speak, speechSupported, stopSpeaking } from '../shared/speech.js';
 
 const rec = id => (profile().math.skills[id] ||= emptyRec());
 
@@ -71,17 +73,69 @@ function skillSheet(s) {
     close();
     location.hash = path;
   };
+  const fresh = !r?.attempts && !r?.learnSeen;
+  const learn = h('button', { class: fresh ? 'btn learn-first' : 'link-btn', onclick: () => goTo(`/math/learn/${s.id}`) }, fresh ? '📖 Learn it first' : '📖 Learn it again');
   close = modal(
     h('div', { class: 'sheet-emoji' }, s.emoji),
     h('h2', {}, s.title),
     h('p', { class: 'muted' }, s.desc),
     stars(got),
     acc != null ? h('p', { class: 'muted small' }, `Recent accuracy: ${Math.round(acc * 100)}%`) : null,
+    fresh ? learn : null,
     h('div', { class: 'stack' },
         tierList({ tiers: tiersOf(s), got, onPick: tier => goTo(`/math/play/practice/${s.id}/${tier}`) }),
         h('p', { class: 'muted small' }, `Get ${needToPass(10)} of 10 right on the first try to earn a star.`),
-        s.guided ? h('button', { class: 'btn alt', onclick: () => goTo(`/math/play/coach/${s.id}`) }, '🦉 Coach me step by step') : null),
+        s.guided ? h('button', { class: 'btn alt', onclick: () => goTo(`/math/play/coach/${s.id}`) }, '🦉 Coach me step by step') : null,
+        fresh ? null : learn),
     h('button', { class: 'link-btn', onclick: () => close() }, 'Close'));
+}
+
+// One solved example: the problem with its answer filled in, the picture or choices, and the steps.
+function workedExampleEl(ex, i) {
+  return h('div', { class: 'worked-ex' },
+    h('p', { class: 'ex-label' }, `Example ${i + 1}`),
+    h('div', { class: 'ex-prompt', html: ex.html }),
+    ex.problem.visual ? h('div', { class: 'viz-wrap small', html: ex.problem.visual }) : null,
+    ex.problem.kind === 'choice' ? h('p', { class: 'ex-choices' }, ex.problem.choices.map(c => h('span', { class: `ex-chip ${c === ex.problem.answer ? 'ok' : ''}` }, c))) : null,
+    ex.filled && ex.problem.kind !== 'choice' ? null : h('p', { class: 'ex-answer' }, 'Answer: ', h('b', {}, ex.answer)),
+    h('ol', { class: 'ex-steps' }, ex.steps.map(st => h('li', {}, st))));
+}
+
+// ---------------- Learn it: the idea, how to do it, two worked examples ----------------
+
+export function viewLearn({ skill: skillId }) {
+  const s = skillById(skillId);
+  if (!s) {
+    location.hash = '/math';
+    return;
+  }
+  const r = rec(s.id);
+  r.learnSeen = true;
+  save();
+  const L = learnFor(s);
+  const exs = workedExamples(s, 1, { kind: 'none' }, seeded((Date.now() >>> 0) || 1));
+  const cards = [
+    { title: `${s.emoji} The big idea`, body: [h('p', {}, L.idea), L.tip ? h('p', { class: 'tip' }, L.tip) : null], say: `${L.idea} ${L.tip}` },
+    ...(L.steps.length ? [{ title: '🪜 How to do it', body: [h('ol', {}, L.steps.map(st => h('li', {}, st)))], say: L.steps.join(' ') }] : []),
+    { title: '👀 Watch me do it', body: [h('div', { class: 'worked' }, exs.map(workedExampleEl))], say: '' },
+  ];
+  let i = 0;
+  const main = screen({ title: `Learn: ${s.title}`, back: '#/math' });
+  const body = h('div', { class: 'lesson card learn' });
+  main.append(body);
+  const show = () => {
+    const c = cards[i], last = i === cards.length - 1;
+    body.replaceChildren(
+      h('div', { class: 'lesson-top' }, h('span', { class: 'lesson-count' }, `Card ${i + 1} of ${cards.length}`),
+        speechSupported() && c.say ? h('button', { class: 'icon-btn', title: 'Read aloud', 'aria-label': 'Read aloud', onclick: () => speak(c.say, { rate: 0.95 }) }, '🔊') : null),
+      h('h2', {}, c.title),
+      h('div', { class: 'lesson-body' }, c.body),
+      h('div', { class: 'row spread' },
+        h('button', { class: 'btn alt', disabled: i === 0, onclick: () => { i--; stopSpeaking(); show(); } }, '‹ Back'),
+        last ? h('a', { class: 'btn', href: `#/math/play/practice/${s.id}/1` }, `Practice ${starText(1)} ›`) : h('button', { class: 'btn', onclick: () => { i++; stopSpeaking(); show(); } }, 'Next ›')));
+  };
+  show();
+  return stopSpeaking;
 }
 
 // ---------------- Sessions ----------------
@@ -243,13 +297,7 @@ export function viewPlay({ mode, skill: skillId, tier: tierParam }) {
     if (!exs.length) return null;
     return h('div', { class: 'worked' },
       h('p', { class: 'ex-title' }, `👀 ${exs.length === 1 ? 'One more example' : `${exs.length} more examples`} like this one`),
-      exs.map((ex, i) => h('div', { class: 'worked-ex' },
-        h('p', { class: 'ex-label' }, `Example ${i + 1}`),
-        h('div', { class: 'ex-prompt', html: ex.html }),
-        ex.problem.visual ? h('div', { class: 'viz-wrap small', html: ex.problem.visual }) : null,
-        ex.problem.kind === 'choice' ? h('p', { class: 'ex-choices' }, ex.problem.choices.map(c => h('span', { class: `ex-chip ${c === ex.problem.answer ? 'ok' : ''}` }, c))) : null,
-        ex.filled && ex.problem.kind !== 'choice' ? null : h('p', { class: 'ex-answer' }, 'Answer: ', h('b', {}, ex.answer)),
-        h('ol', { class: 'ex-steps' }, ex.steps.map(st => h('li', {}, st))))));
+      exs.map(workedExampleEl));
   }
 
   function settle(item, ok, diag, wasGuided, anchor) {

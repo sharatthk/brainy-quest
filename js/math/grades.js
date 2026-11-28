@@ -28,6 +28,7 @@ export const SKILL_GRADE = {
   'geo-basics': 4, 'geo-shapes': 5, 'geo-3d': 6, 'geo-volume2': 8, 'geo-transversal': 8,
   'stats-sample': 7, 'stats-spread': 6, 'stats-displays': 6, 'stats-compound': 7,
   'graph-functions': 8, 'graph-systems': 8, 'graph-nonlinear': 8, 'graph-polygons': 6, 'graph-transform': 8,
+  'dbl-facts': 1, 'dbl-near': 1, 'dbl-halves': 2, 'dbl-big': 3, 'fam-add': 1, 'fam-mul': 3,
 };
 
 export const gradeOf = skill => SKILL_GRADE[skill.id] ?? 1;

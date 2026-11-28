@@ -332,3 +332,32 @@ test('transversal drawing: angle names match the angle values', async () => {
   const svg = transversal(55, [2, 6]);
   for (let k = 1; k <= 8; k++) assert.ok(svg.includes(`>${k}</text>`), `angle ${k} is labeled`);
 });
+
+test('every math skill has a Learn it lesson with an idea and steps', async () => {
+  const { LEARN } = await import('../js/math/learn.js');
+  for (const s of SKILLS) {
+    const l = LEARN[s.id];
+    assert.ok(l && l.idea.length > 30 && l.steps.length >= 1, `${s.id} has a lesson`);
+    assert.ok(![l.idea, l.tip, ...l.steps].some(t => /—/.test(t)), `${s.id} lesson has no em dash`);
+  }
+  assert.equal(Object.keys(LEARN).length, SKILLS.length, 'no lessons for skills that do not exist');
+});
+
+test('number families: the facts shown really belong to the family', async () => {
+  const r = seeded(17);
+  for (const [id, t] of [['fam-add', 1], ['fam-add', 2], ['fam-add', 3], ['fam-mul', 1], ['fam-mul', 2], ['fam-mul', 3]]) {
+    for (let i = 0; i < 200; i++) {
+      const p = genAt(skillById(id), t, r);
+      assert.ok(p.visual.includes('<svg'), `${id}★${t} shows the family house`);
+      const plain = p.prompt.replace(/<span class="qbox">\?<\/span>/, String(p.answer)).replace(/<[^>]+>/g, '');
+      const eq = plain.match(/(\d+) ([+−×÷]) (\d+) = (\d+)/);
+      if (p.kind === 'input' && eq) {
+        const [, x, op, y, z] = eq, [a, b, c] = [x, y, z].map(Number);
+        const ok = { '+': a + b === c, '−': a - b === c, '×': a * b === c, '÷': a / b === c }[op];
+        assert.ok(ok, `${id}★${t}: ${eq[0]} is true`);
+      }
+      if (p.kind === 'choice') assert.ok(p.choices.includes(p.answer) && new Set(p.choices).size === p.choices.length);
+    }
+  }
+  for (const t of [1, 2, 3]) for (let i = 0; i < 100; i++) { const p = genAt(skillById('dbl-halves'), t, r); assert.ok(Number.isInteger(p.answer) && p.answer > 0); }
+});
