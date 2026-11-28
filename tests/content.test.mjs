@@ -272,3 +272,26 @@ test('the topic checklist (tools/coverage.json) only names real skills and units
     }
   }
 });
+
+test('meaning quiz: one right word, three other words from the block, all with meanings', async () => {
+  const { meaningQuiz } = await import('../js/spelling/logic.js');
+  const words = [{ w: 'sky', def: 'up above' }, { w: 'hug', def: 'hold close' }, { w: 'nest', def: 'bird home' }, { w: 'vase', def: 'holds flowers' }, { w: 'tide', def: 'sea rises' }, { w: 'odd' }];
+  const qs = meaningQuiz(words, seeded(4), 10);
+  assert.equal(qs.length, 5, 'only words with meanings are asked');
+  for (const q of qs) {
+    assert.equal(q.choices.length, 4);
+    assert.equal(new Set(q.choices).size, 4);
+    assert.ok(q.choices.includes(q.word) && !q.choices.includes('odd'));
+    assert.equal(words.find(w => w.w === q.word).def, q.def);
+  }
+  assert.deepEqual(meaningQuiz(words.slice(0, 3)), [], 'fewer than 4 words: no quiz');
+});
+
+test('every School Study List word has a meaning (Learn words works offline)', () => {
+  for (const l of BUILTIN_LISTS.filter(x => x.id.endsWith('-study'))) {
+    for (const w of l.words) {
+      assert.ok(w.def && w.def.length > 4, `${l.id}: ${w.w} has a meaning`);
+      assert.ok(!new RegExp(`\\b${w.w}\\b`, 'i').test(w.def), `${w.w}: the meaning does not use the word`);
+    }
+  }
+});

@@ -1,5 +1,6 @@
 // Spelling lists: the official 2024 Words of the Champions (generated) plus original starter lists.
 import { WOC_2024 } from './woc2024.js';
+import { WOC_MEANINGS } from './wocMeanings.js';
 
 // Format per word: [word, part of speech, definition, example sentence]
 
@@ -215,5 +216,6 @@ export const BUILTIN_LISTS = [
   { id: 'starter-1', name: 'Level 1 - Busy Bee', emoji: '🐝', group: STARTER, builtin: true, words: toWords(L1) },
   { id: 'starter-2', name: 'Level 2 - Honey Maker', emoji: '🍯', group: STARTER, builtin: true, words: toWords(L2) },
   { id: 'starter-3', name: 'Level 3 - Queen Bee', emoji: '👑', group: STARTER, builtin: true, words: toWords(L3) },
-  ...WOC_2024.map(l => ({ ...l, builtin: true })),
+  // School Study List words get their meanings from wocMeanings.js (so Learn words works offline).
+  ...WOC_2024.map(l => ({ ...l, builtin: true, words: l.words.map(w => (WOC_MEANINGS[w.w] ? { ...w, def: WOC_MEANINGS[w.w] } : w)) })),
 ];

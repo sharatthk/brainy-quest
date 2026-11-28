@@ -4,15 +4,18 @@ Proposals from the end of each working session (see CLAUDE.md). Pick one with "d
 
 ## Pending
 
-1. **Science against its own book.** Science Lab covers every topic on the checklist, but that list was written from the usual middle school science outline, not from the Science study guide. When the book is available, compare its chapter list with `tools/coverage.json`.
+1. **Meanings for the full Champions lists.** The 450 School Study List words now ship with meanings, but the other 3,551 Words of the Champions are still looked up online. Write meanings for them in batches (One Bee first), checked by `content-review` like the study lists.
+   - Proposed: 2026-11-28, after the study list meanings.
+2. **Missed meanings come back.** Words missed in the meaning quiz are not remembered. Add them to the spelling review cards (or a "Tricky meanings" list) so they show up again in later quizzes.
    - Proposed: 2026-11-28.
-2. **Learn words offline.** Word meanings for the Words of the Champions lists are looked up online the first time a page shows them. Ship the meanings of the 450 School Study List words with the app so Learn words works fully offline.
-   - Proposed: 2026-11-28, after adding Learn words.
-3. **Word quiz from the Learn list.** After reading 100 words, a short "which word means...?" quiz on exactly those rows would check the meanings stuck before moving to the next 100.
+3. **Sentences in Learn words.** Each row shows the word and its meaning; an example sentence (built-in for starter lists, written for the study lists) under the meaning, read by the same 🔊, would show how the word is used.
    - Proposed: 2026-11-28.
 
 ## Done
 
+- **Science against its own book**: dropped, no Science study guide is available (2026-11-28).
+- **Learn words offline**: kid-friendly meanings for all 450 School Study List words in `js/spelling/wocMeanings.js` (written for the app, unit tested: none uses its own word). Shipped in the "Offline study meanings, meaning quiz" commit.
+- **Word quiz from the Learn list**: "Quiz me on words 1 to 100" (then 101 to 200, ...) asks 10 "which word means...?" questions on the block on screen, with coins and a Got it on misses. Same commit.
 - **Number families cheat sheet (user request)**: every family from 1 to 20 at `#/math/families`, with family houses and facts per number; printable. Shipped in the "Number families cheat sheet for 1 to 20" commit.
 - **Learn words for spelling (user request)**: a Learn tab on every word list with word, meaning and 🔊 for each, 100 rows at a time. Shipped in the "Learn words, more drawings, lesson pictures" commit.
 - **Drawings for more geometry**: angle pairs, triangle angles, area shapes with measurements, circles with radius or diameter, and 3D solids, used in Angles, Area, Circles, Volume, 3D figures and Pyramids, cones & spheres. Same commit.

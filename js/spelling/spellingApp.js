@@ -3,7 +3,7 @@ import { h, modal, toast, onEnter, advanceDelay } from '../ui.js';
 import { screen, sessionFrame, resultsView, cheer, praise, stars, starText, TIER_NAMES } from '../views/common.js';
 import { profile, save, getState } from '../store.js';
 import { BUILTIN_LISTS } from './words.js';
-import { matchesWord, diffSpelling, parseWordList, blankWord, normalizeSpelling, splitTiers, challengeGoal } from './logic.js';
+import { matchesWord, diffSpelling, parseWordList, blankWord, normalizeSpelling, splitTiers, challengeGoal, meaningQuiz } from './logic.js';
 import { newCard, grade, isDue, cardStatus, currentTier } from '../shared/mastery.js';
 import { award, recordAnswer, finishSession, starUp } from '../shared/rewards.js';
 import { sfx } from '../shared/sound.js';
@@ -402,6 +402,88 @@ export function viewChallenge({ list: listId, tier: tierParam }) {
   return stopSpeaking;
 }
 
+// ---------- Meaning quiz: "Which word means ...?" on one block of 100 Learn rows ----------
+
+export function viewMeaningQuiz({ list: listId, start }) {
+  const list = listById(listId);
+  const from = Math.max(0, Number(start) || 0);
+  if (!list) {
+    location.hash = '/spelling';
+    return;
+  }
+  const defs = getState().defs;
+  const block = list.words.slice(from, from + LEARN_PAGE).map(w => ({ ...w, def: w.def || defs[keyOf(w.w)]?.def || '' }));
+  const items = meaningQuiz(block);
+  if (!items.length) {
+    toast('Open the Learn list first so the meanings can load', '📖');
+    location.hash = `/spelling/words/${list.id}`;
+    return;
+  }
+  const f = sessionFrame({ title: `Meanings: words ${from + 1} to ${from + block.length}`, back: `#/spelling/words/${list.id}` });
+  let i = 0, correct = 0, combo = 0, coins = 0, xp = 0, onKey = null;
+  const next = () => {
+    onKey = null;
+    f.setProgress(i, items.length);
+    if (i >= items.length) return finish();
+    ask(items[i]);
+  };
+  const ask = it => {
+    const card = h('div', { class: 'q-card card' }, h('div', { class: 'q-tag' }, `📖 ${list.name}`));
+    const fb = h('div', { class: 'feedback' });
+    let answered = false;
+    const go = () => { i++; next(); };
+    const box = h('div', { class: 'choices' });
+    it.choices.forEach((c, k) => {
+      const b = h('button', { class: 'choice', 'data-key': String(k + 1), onclick: () => {
+        if (answered) return;
+        answered = true;
+        const ok = c === it.word;
+        box.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.textContent === it.word) x.classList.add('ok'); });
+        if (!ok) b.classList.add('bad');
+        recordAnswer(ok, ok ? combo + 1 : 0);
+        if (ok) {
+          correct++; combo++;
+          const got = 1 + (combo % 5 === 0 ? 2 : 0);
+          coins += got; xp += 2;
+          award({ coins: got, xp: 2 });
+          cheer(b, got, combo);
+          fb.replaceChildren(h('div', { class: 'fb good' }, `✅ ${praise()}`));
+          setTimeout(go, advanceDelay(1200));
+        } else {
+          combo = 0;
+          sfx.wrong();
+          const btn = h('button', { class: 'btn big', onclick: go }, 'Got it ›');
+          fb.replaceChildren(h('div', { class: 'fb bad' }, h('p', { class: 'fb-title' }, `It is "${it.word}".`), h('p', { class: 'fb-hint' }, `💡 ${it.word}: ${it.def}`),
+            h('div', { class: 'row center' }, h('button', { class: 'btn alt', onclick: () => speak(`${it.word}. ${it.def}`) }, '🔊 Hear it'), btn)));
+          btn.focus();
+          onKey = e => e.key === 'Enter' && go();
+        }
+        f.setCombo(combo);
+        f.react(ok, combo);
+      } }, c);
+      box.append(b);
+    });
+    card.append(h('p', { class: 'q-prompt' }, 'Which word means...'), h('p', { class: 'meaning-q' }, `"${it.def}"`), box, fb);
+    f.stage.replaceChildren(card);
+    onKey = e => box.querySelector(`[data-key="${e.key}"]:not([disabled])`)?.click();
+  };
+  const keyHandler = e => {
+    if (!onKey || e.target instanceof HTMLInputElement) return;
+    if (e.key === 'Enter' && e.target instanceof HTMLButtonElement) return;
+    onKey(e);
+  };
+  document.addEventListener('keydown', keyHandler);
+  const finish = () => {
+    const res = finishSession({ subject: 'spelling', correct, total: items.length });
+    resultsView(f.stage, {
+      correct, total: items.length, coins: coins + res.bonusCoins, xp: xp + res.bonusXp, perfect: res.perfect, unlocked: res.unlocked,
+      again: () => rerender(), backHref: `#/spelling/words/${list.id}`, backLabel: 'Learn words',
+    });
+  };
+  next();
+  return () => { document.removeEventListener('keydown', keyHandler); stopSpeaking(); };
+}
+
 // ---------- Word list: Learn (word, meaning, read aloud) and Hive (progress at a glance) ----------
 
 export const LEARN_PAGE = 100; // rows shown at first, and added by "Show more"
@@ -489,10 +571,16 @@ function drawLearn(main, list, search) {
     const left = words.length - page.length;
     more.textContent = `Show ${Math.min(LEARN_PAGE, left)} more ›`;
     more.style.display = left > 0 ? '' : 'none';
+    // Quiz the newest block of up to 100 rows on screen (words 1 to 100, then 101 to 200, ...).
+    const from = q ? 0 : Math.max(0, Math.floor((page.length - 1) / LEARN_PAGE) * LEARN_PAGE);
+    quizBtn.textContent = q ? '🧠 Quiz me on the meanings' : `🧠 Quiz me on words ${from + 1} to ${page.length}`;
+    quizBtn.href = `#/spelling/meanings/${list.id}/${from}`;
+    quizBtn.style.display = page.length >= 4 && !q ? '' : 'none';
   };
   search.addEventListener('input', () => { shown = LEARN_PAGE; draw(); });
+  const quizBtn = h('a', { class: 'btn alt' });
   main.append(count, rows, h('div', { class: 'row center' }, more),
-    h('div', { class: 'row center' }, h('a', { class: 'btn', href: `#/spelling/practice/${list.id}` }, '🐝 Practice these words ›')));
+    h('div', { class: 'row center learn-actions' }, quizBtn, h('a', { class: 'btn', href: `#/spelling/practice/${list.id}` }, '🐝 Practice spelling ›')));
   draw();
 }
 

@@ -111,3 +111,15 @@ export function splitTiers(words) {
 
 // Bee Challenge goal for a tier: 10 right, or fewer for a tiny tier (3 lives allow 2 misses).
 export const challengeGoal = n => Math.max(1, Math.min(10, n - 2));
+
+// "Which word means ...?" questions from a block of words that have meanings: each asks for one word,
+// with 3 other words from the same block as wrong choices. words: [{ w, def }].
+export function meaningQuiz(words, rng = Math.random, n = 10) {
+  const usable = words.filter(w => w.def);
+  if (usable.length < 4) return [];
+  const pickFrom = arr => arr.map(x => [rng(), x]).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
+  return pickFrom(usable).slice(0, n).map(w => {
+    const wrong = pickFrom(usable.filter(o => o.w.toLowerCase() !== w.w.toLowerCase())).slice(0, 3).map(o => o.w);
+    return { word: w.w, def: w.def, choices: pickFrom([w.w, ...wrong]) };
+  });
+}

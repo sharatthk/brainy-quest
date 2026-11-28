@@ -11,7 +11,7 @@ import { viewSpeedPicker, viewSpeedPlay } from './math/speed.js';
 import { lessonViews } from './lessons/lessonApp.js';
 import { SUBJECTS } from './lessons/subjects.js';
 import { initSync } from './sync/sync.js';
-import { viewSpellingHome, viewPractice, viewChallenge, viewWords, viewImport } from './spelling/spellingApp.js';
+import { viewSpellingHome, viewPractice, viewChallenge, viewWords, viewImport, viewMeaningQuiz } from './spelling/spellingApp.js';
 
 const needProfile = fn => params => {
   if (!profile()) {
@@ -51,6 +51,7 @@ route('/spelling/challenge/:list/:tier', needProfile(viewChallenge));
 route('/spelling/words/:list', needProfile(viewWords));
 route('/spelling/words/:list/hive', needProfile(params => viewWords({ ...params, tab: 'hive' })));
 route('/spelling/import', needProfile(viewImport));
+route('/spelling/meanings/:list/:start', needProfile(viewMeaningQuiz));
 route('/shop', needProfile(viewShop));
 route('/trophies', needProfile(viewTrophies));
 route('/stickers', needProfile(viewStickers));
