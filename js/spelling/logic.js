@@ -114,11 +114,15 @@ export const challengeGoal = n => Math.max(1, Math.min(10, n - 2));
 
 // "Which word means ...?" questions from a block of words that have meanings: each asks for one word,
 // with 3 other words from the same block as wrong choices. words: [{ w, def }].
-export function meaningQuiz(words, rng = Math.random, n = 10) {
+// first: words to ask before the others (missed meanings coming back); only: ask just those.
+export function meaningQuiz(words, rng = Math.random, n = 10, { first = [], only = false } = {}) {
   const usable = words.filter(w => w.def);
   if (usable.length < 4) return [];
   const pickFrom = arr => arr.map(x => [rng(), x]).sort((a, b) => a[0] - b[0]).map(([, x]) => x);
-  return pickFrom(usable).slice(0, n).map(w => {
+  const want = new Set(first.map(x => x.toLowerCase()));
+  const isFirst = w => want.has(w.w.toLowerCase());
+  const order = [...pickFrom(usable.filter(isFirst)), ...(only ? [] : pickFrom(usable.filter(w => !isFirst(w))))];
+  return order.slice(0, n).map(w => {
     const wrong = pickFrom(usable.filter(o => o.w.toLowerCase() !== w.w.toLowerCase())).slice(0, 3).map(o => o.w);
     return { word: w.w, def: w.def, choices: pickFrom([w.w, ...wrong]) };
   });

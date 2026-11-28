@@ -295,3 +295,36 @@ test('every School Study List word has a meaning (Learn words works offline)', (
     }
   }
 });
+
+test('Champions lists load their meanings: nearly every word, none uses its own word, no stray keys', async () => {
+  const { loadMeanings, meaningsReady } = await import('../js/spelling/words.js');
+  for (const [id, file] of [['woc24-one-champions', 'champOne'], ['woc24-two-champions', 'champTwo'], ['woc24-three-champions', 'champThree']]) {
+    const l = BUILTIN_LISTS.find(x => x.id === id);
+    assert.ok(!meaningsReady(l) || l.words.every(w => w.def), `${id} loads lazily`);
+    await loadMeanings(l);
+    assert.ok(meaningsReady(l));
+    const have = l.words.filter(w => w.def).length;
+    assert.ok(have / l.words.length > 0.9, `${id}: ${have} of ${l.words.length} have meanings`);
+    for (const w of l.words.filter(x => x.def)) assert.ok(!new RegExp(`\\b${w.w}\\b`, 'i').test(w.def), `${w.w}: the meaning does not use the word`);
+    const words = new Set(l.words.map(w => w.w));
+    const meanings = (await import(`../js/spelling/${file}.js`)).default;
+    for (const k of Object.keys(meanings)) assert.ok(words.has(k), `${file}: "${k}" is not in ${id}`);
+  }
+});
+
+test('every School Study List word has an example sentence that uses it', () => {
+  for (const l of BUILTIN_LISTS.filter(x => x.id.endsWith('-study'))) {
+    for (const w of l.words) assert.ok(w.sent && w.sent.toLowerCase().includes(w.w.toLowerCase()), `${l.id}: ${w.w} sentence`);
+  }
+});
+
+test('meaning quiz: missed words come first, and "only" asks just those', async () => {
+  const { meaningQuiz } = await import('../js/spelling/logic.js');
+  const words = 'sky hug nest vase tide park bike rude'.split(' ').map(w => ({ w, def: `meaning of ${w.length}${w}`.replace(w, '') }));
+  const qs = meaningQuiz(words, seeded(2), 5, { first: ['rude', 'Tide'] });
+  assert.deepEqual(new Set(qs.slice(0, 2).map(q => q.word)), new Set(['rude', 'tide']));
+  assert.equal(qs.length, 5);
+  const only = meaningQuiz(words, seeded(2), 10, { first: ['rude'], only: true });
+  assert.deepEqual(only.map(q => q.word), ['rude']);
+  assert.equal(only[0].choices.length, 4, 'wrong choices still come from all the words');
+});

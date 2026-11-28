@@ -1,6 +1,7 @@
 // Spelling lists: the official 2024 Words of the Champions (generated) plus original starter lists.
 import { WOC_2024 } from './woc2024.js';
 import { WOC_MEANINGS } from './wocMeanings.js';
+import { WOC_SENTENCES } from './wocSentences.js';
 
 // Format per word: [word, part of speech, definition, example sentence]
 
@@ -216,6 +217,34 @@ export const BUILTIN_LISTS = [
   { id: 'starter-1', name: 'Level 1 - Busy Bee', emoji: '🐝', group: STARTER, builtin: true, words: toWords(L1) },
   { id: 'starter-2', name: 'Level 2 - Honey Maker', emoji: '🍯', group: STARTER, builtin: true, words: toWords(L2) },
   { id: 'starter-3', name: 'Level 3 - Queen Bee', emoji: '👑', group: STARTER, builtin: true, words: toWords(L3) },
-  // School Study List words get their meanings from wocMeanings.js (so Learn words works offline).
-  ...WOC_2024.map(l => ({ ...l, builtin: true, words: l.words.map(w => (WOC_MEANINGS[w.w] ? { ...w, def: WOC_MEANINGS[w.w] } : w)) })),
+  // School Study List words get their meanings and sentences from wocMeanings.js and wocSentences.js (offline).
+  ...WOC_2024.map(l => ({ ...l, builtin: true, words: l.words.map(w => (WOC_MEANINGS[w.w] ? { ...w, def: WOC_MEANINGS[w.w], sent: WOC_SENTENCES[w.w] } : w)) })),
 ];
+
+// The big Words of the Champions lists keep their meanings in separate files, loaded the first time the list
+// is opened (so the app does not download about 250 KB of meanings it may never show).
+const CHAMP_MEANINGS = {
+  'woc24-one-champions': () => import('./champOne.js'),
+  'woc24-two-champions': () => import('./champTwo.js'),
+  'woc24-three-champions': () => import('./champThree.js'),
+};
+const loaded = new Set();
+const extra = new Map(); // word -> meaning from a loaded Champions file
+
+export const meaningsReady = list => !CHAMP_MEANINGS[list.id] || loaded.has(list.id);
+export const loadedMeaning = word => extra.get(word);
+
+// Fills in the list's meanings. If the file cannot load (offline before the first visit), the list still works
+// and meanings are looked up online as before.
+export async function loadMeanings(list) {
+  if (meaningsReady(list)) return list;
+  try {
+    const meanings = (await CHAMP_MEANINGS[list.id]()).default;
+    for (const w of BUILTIN_LISTS.find(l => l.id === list.id).words) {
+      if (!w.def && meanings[w.w]) w.def = meanings[w.w];
+      if (w.def) extra.set(w.w, w.def);
+    }
+  } catch { /* fall back to online lookups */ }
+  loaded.add(list.id);
+  return list;
+}

@@ -15,7 +15,7 @@ import { answerText } from '../js/math/skills.js';
 import { seeded } from '../js/shared/util.js';
 import { stepBlank, givenNumbers } from '../js/math/walk.js';
 import { SUBJECTS } from '../js/lessons/subjects.js';
-import { BUILTIN_LISTS } from '../js/spelling/words.js';
+import { BUILTIN_LISTS, loadMeanings } from '../js/spelling/words.js';
 
 const args = process.argv.slice(2);
 const opt = (name, dflt = null) => {
@@ -168,16 +168,21 @@ function reviewLessons() {
 }
 
 // ---- Spelling lists ----
-function reviewSpelling() {
+async function reviewSpelling() {
   for (const l of BUILTIN_LISTS) {
+    await loadMeanings(l); // Champions lists keep their meanings in separate files
     const seen = new Set();
+    let withDef = 0;
     for (const w of l.words) {
       const where = `spelling ${l.id} "${w.w}"`;
       if (seen.has(w.w.toLowerCase())) err(where, 'duplicate word');
       seen.add(w.w.toLowerCase());
-      if (w.d && new RegExp(`\\b${w.w}\\b`, 'i').test(w.d)) err(where, 'definition contains the word');
+      if (w.def) withDef++;
+      if (w.def && new RegExp(`\\b${w.w}\\b`, 'i').test(w.def)) err(where, 'meaning contains the word');
+      if (w.sent && !w.sent.toLowerCase().includes(w.w.toLowerCase())) err(where, 'example sentence does not use the word');
       if (JSON.stringify(w).match(EMDASH)) err(where, 'em dash');
     }
+    if (withDef < l.words.length) console.log(`INFO  spelling ${l.id}: ${withDef} of ${l.words.length} words have a built-in meaning (the rest are looked up online).`);
   }
 }
 
@@ -206,6 +211,6 @@ function reviewCoverage() {
 if (everything || coverageOnly) reviewCoverage();
 if (everything || onlySkills) reviewMath();
 if (everything || onlyUnits) reviewLessons();
-if (everything || spellingOnly) reviewSpelling();
+if (everything || spellingOnly) await reviewSpelling();
 console.log(`\n${errors} error(s), ${warns} warning(s).`);
 process.exit(errors ? 1 : 0);

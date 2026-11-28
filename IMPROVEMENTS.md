@@ -4,14 +4,18 @@ Proposals from the end of each working session (see CLAUDE.md). Pick one with "d
 
 ## Pending
 
-1. **Meanings for the full Champions lists.** The 450 School Study List words now ship with meanings, but the other 3,551 Words of the Champions are still looked up online. Write meanings for them in batches (One Bee first), checked by `content-review` like the study lists.
-   - Proposed: 2026-11-28, after the study list meanings.
-2. **Missed meanings come back.** Words missed in the meaning quiz are not remembered. Add them to the spelling review cards (or a "Tricky meanings" list) so they show up again in later quizzes.
+1. **The last 85 Champions meanings.** Words like "abraum" or "Saoshyant" still look up online (and often find nothing). Check them in a real dictionary and add the ones that can be explained to a kid; `content-review --spelling` prints the count per list.
+   - Proposed: 2026-11-28, after the Champions meanings.
+2. **Sentences for the Champions lists.** Study lists and starter lists now show an example sentence; the 3,551 Champions words show one only when the online dictionary has it. Write sentences for One Bee Champions first (915 words).
    - Proposed: 2026-11-28.
-3. **Sentences in Learn words.** Each row shows the word and its meaning; an example sentence (built-in for starter lists, written for the study lists) under the meaning, read by the same 🔊, would show how the word is used.
+3. **Tricky meanings on the spelling home.** Missed meanings show up only on the list's Learn tab. A small "🔁 N tricky meanings" chip on the spelling home (and in This week for grown-ups) would bring kids back to them.
    - Proposed: 2026-11-28.
 
 ## Done
+
+- **Meanings for the full Champions lists**: 3,466 of the 3,551 Words of the Champions now have meanings written for the app (`js/spelling/champOne.js`, `champTwo.js`, `champThree.js`), loaded only when that list opens; uncertain words are left to the online lookup. Content review now really checks that meanings do not use their own word (it read the wrong field before). Shipped in the "Champions meanings, tricky meanings, sentences in Learn words" commit.
+- **Missed meanings come back**: words missed in a meaning quiz are saved per list; up to 3 come first in the next quiz, with a "Missed before" tag, and "🔁 Tricky meanings (N)" on the Learn tab quizzes just those until they are right. Same commit.
+- **Sentences in Learn words**: example sentences for all 450 School Study List words (`js/spelling/wocSentences.js`), shown under each meaning (starter lists and looked-up words too) and read by the meaning 🔊. Same commit.
 
 - **Science against its own book**: dropped, no Science study guide is available (2026-11-28).
 - **Learn words offline**: kid-friendly meanings for all 450 School Study List words in `js/spelling/wocMeanings.js` (written for the app, unit tested: none uses its own word). Shipped in the "Offline study meanings, meaning quiz" commit.

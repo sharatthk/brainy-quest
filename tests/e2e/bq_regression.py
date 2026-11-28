@@ -985,12 +985,20 @@ def t_spelling(f):
     f.check('Showing 100 of 915' in f.text(), 'the Learn tab does not say how many words are shown')
     f.page.get_by_role('button', name='Show 100 more ›').click()
     f.check(f.page.locator('.lw-row').count() == 200, 'Show 100 more did not add 100 rows')
-    f.page.locator('.lw-row').nth(150).locator('.lw-def', has_text='a word used by the regression suite').wait_for(timeout=8000)  # meanings looked up online
+    f.check('Looking up' not in f.text(), 'One Bee Champions meanings did not load from the app')
+    f.check('toward the back end of a ship' in f.page.locator('.lw-row', has_text='abaft').first.inner_text(), 'the meaning of "abaft" is missing')
     f.shot('learn-words-more')
+    f.goto('/spelling/words/woc24-three-champions')
+    f.page.locator('.lw-row', has_text='abraum').locator('.lw-def', has_text='a word used by the regression suite').wait_for(timeout=8000)  # no built-in meaning: looked up online
     # ---- School Study List meanings ship with the app, and the "Quiz me" meaning quiz on a block of rows
     f.goto('/spelling/words/woc24-one-study')
     f.check('Looking up' not in f.text(), 'School Study List meanings were not shipped with the app')
-    f.check('the space above the earth' in f.page.locator('.lw-row', has_text='sky').first.inner_text(), 'the meaning of "sky" is missing')
+    sky = f.page.locator('.lw-row', has_text='sky').first
+    f.check('the space above the earth' in sky.inner_text(), 'the meaning of "sky" is missing')
+    f.check('The sky turned pink at sunset.' in sky.locator('.lw-sent').inner_text(), 'the example sentence for "sky" is missing')
+    sky.get_by_role('button', name='Hear the meaning of sky').click()
+    f.check('turned pink' in f.page.evaluate('window.__said')[-1], 'the meaning 🔊 does not read the sentence')
+    f.check(f.page.get_by_role('link', name=re.compile('Tricky meanings')).count() == 0, 'Tricky meanings shows before any miss')
     f.page.get_by_role('link', name='🧠 Quiz me on words 1 to 100').click()
     f.page.wait_for_selector('.meaning-q')
     for k in range(10):
@@ -1001,6 +1009,7 @@ def t_spelling(f):
         word = f.page.evaluate("async m => { const W = await import(new URL('js/spelling/wocMeanings.js', location.href.split('#')[0])); return Object.keys(W.WOC_MEANINGS).find(k => W.WOC_MEANINGS[k] === m); }", meaning)
         f.check(word, f'quiz meaning {meaning!r} matches no word')
         if k == 2:
+            missed = word
             card.locator('.choice').filter(has_not_text=re.compile(f'^{re.escape(word)}$')).first.click()
             card.locator('.fb.bad').wait_for(timeout=3000)
             f.check(f'It is "{word}"' in card.inner_text(), 'the quiz miss does not show the right word')
@@ -1011,6 +1020,19 @@ def t_spelling(f):
             f.wait_good()
         f.wait_next()
     f.check('9' in results_text(f), 'the meaning quiz results do not show 9 right')
+    # ---- The missed meaning comes back in Tricky meanings, and leaves once it is right
+    f.goto('/spelling/words/woc24-one-study')
+    f.page.get_by_role('link', name='🔁 Tricky meanings (1)').click()
+    card = f.page.locator('.stage .q-card').last
+    card.locator('.meaning-q').wait_for()
+    f.check('Missed before' in card.inner_text(), 'the tricky question is not marked as missed before')
+    f.check(card.locator('.meaning-q').inner_text().strip().strip('"') == f.page.evaluate("async w => (await import(new URL('js/spelling/wocMeanings.js', location.href.split('#')[0]))).WOC_MEANINGS[w]", missed), 'Tricky meanings did not ask the missed word')
+    f.shot('meaning-tricky')
+    card.locator('.choice', has_text=re.compile(f'^{re.escape(missed)}$')).click()
+    f.wait_good()
+    f.check('1' in results_text(f), 'the tricky quiz results do not show 1 right')
+    f.goto('/spelling/words/woc24-one-study')
+    f.check(f.page.get_by_role('link', name=re.compile('Tricky meanings')).count() == 0, 'Tricky meanings still shows after the word was right')
     # ---- Word hive
     f.goto('/spelling/words/starter-1/hive')
     f.shot('hive')

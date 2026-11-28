@@ -2,7 +2,7 @@
 import { h, modal, toast, onEnter, advanceDelay } from '../ui.js';
 import { screen, sessionFrame, resultsView, cheer, praise, stars, starText, TIER_NAMES } from '../views/common.js';
 import { profile, save, getState } from '../store.js';
-import { BUILTIN_LISTS } from './words.js';
+import { BUILTIN_LISTS, meaningsReady, loadMeanings, loadedMeaning } from './words.js';
 import { matchesWord, diffSpelling, parseWordList, blankWord, normalizeSpelling, splitTiers, challengeGoal, meaningQuiz } from './logic.js';
 import { newCard, grade, isDue, cardStatus, currentTier } from '../shared/mastery.js';
 import { award, recordAnswer, finishSession, starUp } from '../shared/rewards.js';
@@ -53,6 +53,7 @@ const withInfo = (word, info) => ({ ...word, ...info, def: word.def || info.def,
 
 // persist: false lets a caller looking up many words save once at the end instead of after each word.
 async function wordInfo(word, { persist = true } = {}) {
+  if (!word.def && loadedMeaning(word.w)) word = { ...word, def: loadedMeaning(word.w) };
   if (word.def && word.sent) return word;
   const defs = getState().defs;
   const k = keyOf(word.w);
@@ -72,6 +73,25 @@ async function wordInfo(word, { persist = true } = {}) {
     return word.def ? word : { ...word, def: '', missing: true };
   }
 }
+
+// Champions lists load their meanings file the first time they open; draw the screen again once it arrives.
+function whenMeanings(list, main) {
+  if (meaningsReady(list)) return true;
+  const hash = location.hash;
+  main.append(h('p', { class: 'muted center' }, 'Loading meanings…'));
+  loadMeanings(list).then(() => { if (location.hash === hash) rerender(); });
+  return false;
+}
+
+// Words missed in a meaning quiz come back first in the next quiz on that list, and in Tricky meanings.
+const meaningMisses = id => profile().spelling.meaningMisses?.[id] || [];
+function noteMeaning(id, word, ok) {
+  const all = (profile().spelling.meaningMisses ||= {}), list = (all[id] ||= []), at = list.indexOf(word);
+  if (ok && at >= 0) list.splice(at, 1);
+  if (!ok && at < 0) list.push(word);
+  if (!list.length) delete all[id];
+}
+export const MISSED_BACK = 3; // missed words added to the front of a regular meaning quiz
 
 // ---------- Home ----------
 
@@ -210,6 +230,7 @@ const spellOut = w => speak(`${w}. ${[...w].filter(ch => ch !== ' ').join(', ')}
 
 export function viewPractice({ list: listId, tier: tierParam }) {
   const list = listById(listId);
+  if (list) loadMeanings(list); // hints use built-in meanings once the file is here
   const tier = list && tierFor(list, tierParam);
   if (!tier) {
     location.hash = '/spelling';
@@ -406,20 +427,30 @@ export function viewChallenge({ list: listId, tier: tierParam }) {
 
 export function viewMeaningQuiz({ list: listId, start }) {
   const list = listById(listId);
-  const from = Math.max(0, Number(start) || 0);
+  const tricky = start === 'tricky';
+  const from = tricky ? 0 : Math.max(0, Number(start) || 0);
   if (!list) {
     location.hash = '/spelling';
     return;
   }
+  if (!meaningsReady(list) && !whenMeanings(list, screen({ title: 'Meanings', back: `#/spelling/words/${list.id}` }))) return;
   const defs = getState().defs;
-  const block = list.words.slice(from, from + LEARN_PAGE).map(w => ({ ...w, def: w.def || defs[keyOf(w.w)]?.def || '' }));
-  const items = meaningQuiz(block);
+  const withDef = w => ({ ...w, def: w.def || defs[keyOf(w.w)]?.def || '' });
+  const missed = meaningMisses(list.id).slice();
+  const isMissed = w => missed.includes(w.w);
+  // Tricky meanings: only missed words, with wrong choices from the whole list. Otherwise one block of 100,
+  // with up to 3 missed words from the list asked first.
+  const block = tricky ? list.words.map(withDef) : list.words.slice(from, from + LEARN_PAGE).map(withDef);
+  const back = tricky ? [] : list.words.filter(w => isMissed(w) && !block.some(b => b.w === w.w)).map(withDef);
+  const comeBack = tricky ? missed : [...missed.filter(m => block.some(b => b.w === m)), ...back.map(w => w.w)].slice(0, MISSED_BACK);
+  const items = meaningQuiz([...back.filter(w => comeBack.includes(w.w)), ...block], Math.random, 10, { first: comeBack, only: tricky });
   if (!items.length) {
-    toast('Open the Learn list first so the meanings can load', '📖');
+    toast(tricky ? 'No tricky meanings right now. Nice!' : 'Open the Learn list first so the meanings can load', '📖');
     location.hash = `/spelling/words/${list.id}`;
     return;
   }
-  const f = sessionFrame({ title: `Meanings: words ${from + 1} to ${from + block.length}`, back: `#/spelling/words/${list.id}` });
+  const title = tricky ? 'Tricky meanings' : `Meanings: words ${from + 1} to ${from + Math.min(LEARN_PAGE, list.words.length - from)}`;
+  const f = sessionFrame({ title, back: `#/spelling/words/${list.id}` });
   let i = 0, correct = 0, combo = 0, coins = 0, xp = 0, onKey = null;
   const next = () => {
     onKey = null;
@@ -438,6 +469,7 @@ export function viewMeaningQuiz({ list: listId, start }) {
         if (answered) return;
         answered = true;
         const ok = c === it.word;
+        noteMeaning(list.id, it.word, ok);
         box.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.textContent === it.word) x.classList.add('ok'); });
         if (!ok) b.classList.add('bad');
         recordAnswer(ok, ok ? combo + 1 : 0);
@@ -463,6 +495,7 @@ export function viewMeaningQuiz({ list: listId, start }) {
       } }, c);
       box.append(b);
     });
+    if (missed.includes(it.word)) card.append(h('div', { class: 'q-tag' }, '🔁 Missed before'));
     card.append(h('p', { class: 'q-prompt' }, 'Which word means...'), h('p', { class: 'meaning-q' }, `"${it.def}"`), box, fb);
     f.stage.replaceChildren(card);
     onKey = e => box.querySelector(`[data-key="${e.key}"]:not([disabled])`)?.click();
@@ -502,7 +535,7 @@ export function viewWords({ list: listId, tab = 'learn' }) {
   const search = h('input', { class: 'search', type: 'search', placeholder: 'Search words…', 'aria-label': 'Search words' });
   main.append(tabs, search);
   if (hive) drawHive(main, list, search);
-  else drawLearn(main, list, search);
+  else if (whenMeanings(list, main)) drawLearn(main, list, search);
   return stopSpeaking;
 }
 
@@ -536,29 +569,38 @@ function drawLearn(main, list, search) {
       running++;
       wordInfo(w, { persist: false }).then(info => {
         saveSoon();
-        if (cell.text.isConnected) setMeaning(cell, info.def);
+        if (cell.text.isConnected) setMeaning(cell, info.def, info.sent);
       }).finally(() => { running--; pump(); });
     }
   };
-  const setMeaning = (cell, def) => {
+  const setMeaning = (cell, def, sent) => {
     cell.def = def;
     cell.text.textContent = def || 'No meaning found yet.';
     cell.text.classList.toggle('muted', !def);
     cell.say.disabled = !def;
+    setSentence(cell, sent);
   };
+  const setSentence = (cell, sent) => {
+    cell.sent = sent || '';
+    cell.ex.textContent = sent ? `“${sent}”` : '';
+    cell.ex.hidden = !sent;
+  };
+  // The meaning 🔊 reads the word, its meaning and the example sentence.
+  const sayAll = (w, cell) => speak([w.w, cell.def, cell.sent].filter(Boolean).join('. '));
   const row = (w, n) => {
     const st = cardStatus(cardOf(w.w));
     const text = h('span', { class: 'lw-def' }, w.def || 'Looking up the meaning…');
-    const cell = { text, def: w.def };
-    cell.say = h('button', { class: 'icon-btn say', title: 'Hear the meaning', 'aria-label': `Hear the meaning of ${w.w}`, disabled: w.def ? null : true, onclick: () => speak(`${w.w}. ${cell.def}`) }, '🔊');
+    const cell = { text, def: w.def, ex: h('span', { class: 'lw-sent' }) };
+    cell.say = h('button', { class: 'icon-btn say', title: 'Hear the meaning', 'aria-label': `Hear the meaning of ${w.w}`, disabled: w.def ? null : true, onclick: () => sayAll(w, cell) }, '🔊');
+    const cached = getState().defs[keyOf(w.w)];
+    setSentence(cell, w.sent || cached?.sent);
     if (!w.def) {
-      const k = keyOf(w.w), cached = getState().defs[k];
-      if (cached?.def) { cell.def = cached.def; text.textContent = cached.def; cell.say.disabled = false; } else queue.push({ w, cell });
+      if (cached?.def) setMeaning(cell, cached.def, cached.sent); else queue.push({ w, cell });
     }
     return h('li', { class: `lw-row ${st}` },
       h('span', { class: 'lw-n' }, String(n)),
       h('span', { class: 'lw-word' }, h('b', {}, w.w), h('button', { class: 'icon-btn say', title: 'Hear the word', 'aria-label': `Hear ${w.w}`, onclick: () => speak(w.w) }, '🔊')),
-      h('span', { class: 'lw-meaning' }, text, cell.say));
+      h('span', { class: 'lw-meaning' }, h('span', { class: 'lw-text' }, text, cell.ex), cell.say));
   };
   const draw = () => {
     const q = search.value.trim().toLowerCase();
@@ -579,8 +621,10 @@ function drawLearn(main, list, search) {
   };
   search.addEventListener('input', () => { shown = LEARN_PAGE; draw(); });
   const quizBtn = h('a', { class: 'btn alt' });
+  const missed = meaningMisses(list.id).length;
+  const trickyBtn = missed ? h('a', { class: 'btn alt', href: `#/spelling/meanings/${list.id}/tricky` }, `🔁 Tricky meanings (${missed})`) : null;
   main.append(count, rows, h('div', { class: 'row center' }, more),
-    h('div', { class: 'row center learn-actions' }, quizBtn, h('a', { class: 'btn', href: `#/spelling/practice/${list.id}` }, '🐝 Practice spelling ›')));
+    h('div', { class: 'row center learn-actions' }, ...[quizBtn, trickyBtn, h('a', { class: 'btn', href: `#/spelling/practice/${list.id}` }, '🐝 Practice spelling ›')].filter(Boolean)));
   draw();
 }
 
