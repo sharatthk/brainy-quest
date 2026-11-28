@@ -149,3 +149,14 @@ const DEFS = [
 ];
 export const EARLY_SKILLS = DEFS.map(({ tiers, ...s }) => ({ ...s, gen: tiers[1].gen }));
 export const EARLY_TIERS = Object.fromEntries(DEFS.map(d => [d.id, d.tiers]));
+
+// ---------------- Number families cheat sheet (1 to 20) ----------------
+
+// Every + and − family of the whole n: [n, big part, small part], big part first, from n + 0 down.
+export function familiesOf(n) {
+  return Array.from({ length: Math.floor(n / 2) + 1 }, (_, small) => [n, n - small, small]);
+}
+// The facts of one family (2 when the parts are the same, 4 otherwise).
+export function familyFacts([w, a, b]) {
+  return a === b ? [`${a} + ${b} = ${w}`, `${w} − ${a} = ${b}`] : [`${a} + ${b} = ${w}`, `${b} + ${a} = ${w}`, `${w} − ${a} = ${b}`, `${w} − ${b} = ${a}`];
+}

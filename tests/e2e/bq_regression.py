@@ -1434,6 +1434,18 @@ def t_learn_and_families(f):
     f.goto('/math/play/practice/fam-add/1', wait='.stage .q-card')
     f.check(f.page.locator('.stage .q-card svg[aria-label^="number family"]').count() == 1, 'a number family question has no family house picture')
     f.shot('family-house')
+    # The cheat sheet: linked from the map, every whole 1 to 20, and a picked number's families with their facts
+    f.goto('/math')
+    f.page.get_by_role('link', name=re.compile('Cheat sheet')).click()
+    f.page.wait_for_selector('.fam-table')
+    f.check(f.page.locator('.fam-table tbody tr').count() == 20, 'the cheat sheet does not list 1 to 20')
+    f.page.locator('.fam-picker a', has_text=re.compile('^5$')).click()
+    f.page.wait_for_function("location.hash === '#/math/families/5'")
+    f.wait_text('Families of 5')
+    cards = f.page.locator('.fam-card')
+    f.check(cards.count() == 3, f'5 should have 3 families, the sheet shows {cards.count()}')
+    f.check('4 + 1 = 5' in f.text() and '5 − 1 = 4' in f.text(), 'the 5, 4, 1 family facts are missing')
+    f.shot('families-cheat-sheet')
 
 
 def t_middle_math(f):

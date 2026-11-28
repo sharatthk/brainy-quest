@@ -41,6 +41,7 @@ export function viewMap() {
     const next = suggestedSkill(list, p);
     main.append(h('section', { class: 'unit' },
       h('h3', { class: 'unit-title' }, `${u.emoji} ${u.title}`, h('span', { class: 'unit-stars' }, `${got}/${list.length * 3} ★`)),
+      u.id === 'fam' ? h('a', { class: 'unit-link', href: '#/math/families' }, '📋 Cheat sheet: families from 1 to 20 ›') : null,
       h('div', { class: 'skill-grid' }, list.map(s => skillNode(s, p, s === next)))));
   }
 }
@@ -86,6 +87,7 @@ function skillSheet(s) {
         tierList({ tiers: tiersOf(s), got, onPick: tier => goTo(`/math/play/practice/${s.id}/${tier}`) }),
         h('p', { class: 'muted small' }, `Get ${needToPass(10)} of 10 right on the first try to earn a star.`),
         s.guided ? h('button', { class: 'btn alt', onclick: () => goTo(`/math/play/coach/${s.id}`) }, '🦉 Coach me step by step') : null,
+        s.unit === 'fam' ? h('button', { class: 'link-btn', onclick: () => goTo('/math/families') }, '📋 Families cheat sheet') : null,
         fresh ? null : learn),
     h('button', { class: 'link-btn', onclick: () => close() }, 'Close'));
 }

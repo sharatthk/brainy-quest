@@ -686,3 +686,25 @@ body:has(.speed-hud) #toasts { top: calc(9.5rem + env(safe-area-inset-top)); } /
 .sticker { display: grid; place-items: center; aspect-ratio: 1; font-size: 2rem; border-radius: 16px; background: var(--bg2); box-shadow: 0 2px 0 var(--line); }
 .sticker.missing { font-size: 1.2rem; font-weight: 800; color: var(--muted); background: transparent; border: 2px dashed var(--line); box-shadow: none; }
 @media (max-width: 520px) { .sticker-grid { grid-template-columns: repeat(4, 1fr); } }
+
+/* ---------- Number families cheat sheet ---------- */
+.unit-link { display: inline-block; margin: -0.2rem 0 0.6rem; font-weight: 700; color: var(--brand); }
+.fam-actions { gap: 0.6rem; flex-wrap: wrap; }
+.fam-picker { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.fam-num { min-width: 2.4rem; padding: 0.35rem 0.5rem; text-align: center; border-radius: 12px; border: 2px solid var(--line); background: var(--card); color: var(--ink); font-weight: 800; text-decoration: none; }
+.fam-num.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.fam-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.6rem; }
+.fam-card { border-radius: 14px; box-shadow: inset 0 0 0 2px var(--line); padding: 0.5rem; display: flex; flex-direction: column; align-items: center; }
+.fam-card .viz { width: 130px; height: auto; }
+.fam-facts { list-style: none; padding: 0; margin: 0.2rem 0 0; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.fam-facts li { margin: 0.1rem 0; }
+.fam-table { width: 100%; }
+.fam-table th { width: 3.5rem; text-align: center; }
+.fam-table th a { font-weight: 800; }
+.fam-table tr.on th, .fam-table tr.on td { background: color-mix(in srgb, var(--brand) 12%, transparent); }
+.fam-pair { display: inline-block; margin: 0.15rem 0.3rem 0.15rem 0; padding: 0.05rem 0.5rem; border-radius: 999px; background: var(--bg2); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media print {
+  .topbar, .no-print, .pal, .fam-actions { display: none !important; }
+  .fam-sheet .card { box-shadow: none; break-inside: avoid; }
+  body { background: #fff; }
+}

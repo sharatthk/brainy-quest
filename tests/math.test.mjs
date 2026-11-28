@@ -361,3 +361,18 @@ test('number families: the facts shown really belong to the family', async () =>
   }
   for (const t of [1, 2, 3]) for (let i = 0; i < 100; i++) { const p = genAt(skillById('dbl-halves'), t, r); assert.ok(Number.isInteger(p.answer) && p.answer > 0); }
 });
+
+test('number families cheat sheet: every family of 1 to 20 adds up', async () => {
+  const { familiesOf, familyFacts } = await import('../js/math/early.js');
+  assert.deepEqual(familiesOf(5), [[5, 5, 0], [5, 4, 1], [5, 3, 2]]);
+  assert.deepEqual(familiesOf(1), [[1, 1, 0]]);
+  assert.equal(familiesOf(20).length, 11);
+  for (let n = 1; n <= 20; n++) for (const f of familiesOf(n)) {
+    assert.equal(f[1] + f[2], n);
+    for (const t of familyFacts(f)) {
+      const [, x, op, y, z] = t.match(/(\d+) ([+−]) (\d+) = (\d+)/).map((v, i) => (i === 2 ? v : Number(v)));
+      assert.equal(op === '+' ? x + y : x - y, z, t);
+    }
+  }
+  assert.deepEqual(familyFacts([5, 4, 1]), ['4 + 1 = 5', '1 + 4 = 5', '5 − 4 = 1', '5 − 1 = 4']);
+});
