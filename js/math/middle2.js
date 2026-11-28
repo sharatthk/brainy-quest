@@ -5,6 +5,7 @@
 // Pure module (no DOM), unit tested. Skills join existing units; each has three star tiers.
 import { randInt, pick, shuffle } from '../shared/util.js';
 import { until, frac, big, neg, paren, money, round2, fmt, nz, int, num, dec, choice, X } from './middle.js';
+import { figure, linePair, quad, transversal, angleRelation, ACUTE_ANGLES } from './geoviz.js';
 
 const T = (label, gen) => ({ label, gen });
 const M = (id, unit, title, emoji, requires, desc, tiers) => ({ id, unit, title, emoji, requires, desc, tiers });
@@ -163,7 +164,25 @@ export function genEqWords(rng, level = 1) {
 
 // ---------------- Geometry basics ----------------
 
+const FIG_WHY = {
+  point: 'A point is one exact spot, shown as a dot',
+  segment: 'It has two endpoints, so it stops at both ends',
+  ray: 'It has one endpoint and an arrow at the other end',
+  line: 'It has arrows at both ends, so it goes on forever both ways',
+  plane: 'It is a flat surface that goes on forever',
+};
 export function genGeoBasics(rng, level = 1) {
+  if (level === 1 && rng() < 0.5) {
+    const kind = pick(['point', 'segment', 'ray', 'line', 'plane'], rng), name = kind === 'segment' ? 'line segment' : kind;
+    return choice('What is this figure called?', shuffle([name, ...shuffle(['line segment', 'ray', 'line', 'point', 'plane'].filter(x => x !== name), rng).slice(0, 3)], rng), name,
+      ['Look at the ends: a dot is an endpoint, an arrow means it keeps going.', `${FIG_WHY[kind]}, so it is a ${name}.`], { visual: figure(kind, randInt(rng, -20, 20)) });
+  }
+  if (level === 2 && rng() < 0.5) {
+    const kind = pick(['parallel', 'perpendicular', 'intersecting'], rng);
+    return choice('How are these two lines related?', ['parallel', 'perpendicular', 'intersecting'], kind,
+      ['Parallel lines never meet. Perpendicular lines meet at a right angle (the small square). Intersecting lines cross at another angle.', `These lines ${kind === 'parallel' ? 'never meet' : kind === 'perpendicular' ? 'meet at a right angle' : 'cross without a right angle'}, so they are ${kind}.`],
+      { visual: linePair(kind, randInt(rng, -35, 35)) });
+  }
   if (level === 1) {
     const [q, ans, why] = pick([
       ['A part of a line with <b>two endpoints</b> is a...', 'line segment', 'It starts and stops at two points'],
@@ -222,6 +241,12 @@ export function genShapes(rng, level = 1) {
     const angs = shuffle([a, b, 180 - a - b], rng);
     return choice(`A triangle has angles of ${big(angs.map(v => `${v}°`).join(', '))}. What kind is it?`, ['acute', 'right', 'obtuse'], kind,
       ['Look at the biggest angle. Less than 90°: acute. Exactly 90°: right. More than 90°: obtuse.', `The biggest angle is [[${Math.max(...angs)}]]°, so it is ${kind}.`]);
+  }
+  if (rng() < 0.5) {
+    const kind = pick(['square', 'rectangle', 'rhombus', 'trapezoid', 'parallelogram'], rng);
+    const why = { square: 'all 4 sides have the same tick mark and every corner is a right angle', rectangle: 'every corner is a right angle and opposite sides match', rhombus: 'all 4 sides have the same tick mark but there are no right angles', trapezoid: 'only the top and bottom are parallel', parallelogram: 'opposite sides are parallel and match, with no right angles' }[kind];
+    return choice('What is the best name for this shape?', shuffle([kind, ...shuffle(['square', 'rectangle', 'rhombus', 'trapezoid', 'parallelogram'].filter(x => x !== kind), rng).slice(0, 3)], rng), kind,
+      ['Tick marks show equal sides. A small square in a corner shows a right angle.', `Here ${why}, so it is a ${kind}.`], { visual: quad(kind, [randInt(rng, 80, 120), randInt(rng, 45, 70)]) });
   }
   const [desc, ans] = pick([
     ['4 equal sides and 4 right angles', 'square'],
@@ -302,35 +327,32 @@ export function genVolume2(rng, level = 1) {
 
 // ---------------- Parallel lines and transversals ----------------
 
+const PAIRS = {
+  1: [[2, 6], [3, 7], [1, 5], [4, 8], [1, 4], [2, 3], [5, 8], [6, 7], [1, 2], [3, 4], [5, 7]], // corresponding, vertical, linear pair
+  2: [[3, 6], [4, 5], [1, 8], [2, 7], [3, 5], [4, 6]], // alternate interior and exterior, same-side interior
+};
+const RULE = {
+  corresponding: 'Corresponding angles sit in the same spot at each crossing, so they are equal',
+  vertical: 'Vertical angles are opposite each other at one crossing, so they are equal',
+  'a linear pair': 'Angles that make a straight line (a linear pair) add to 180°',
+  'alternate interior': 'Alternate interior angles are between the parallel lines on opposite sides of the transversal, so they are equal',
+  'alternate exterior': 'Alternate exterior angles are outside the parallel lines on opposite sides, so they are equal',
+  'same-side interior': 'Same-side interior angles are between the lines on the same side, so they add to 180°',
+};
 export function genTransversal(rng, level = 1) {
-  const a = randInt(rng, 35, 145);
-  const intro = 'Two parallel lines are crossed by a third line (a transversal).';
-  if (level === 1) {
-    const [rel, same, why] = pick([
-      ['corresponding', true, 'Corresponding angles sit in the same spot at each crossing, so they are equal'],
-      ['vertical', true, 'Vertical angles are opposite each other at one crossing, so they are equal'],
-      ['a linear pair with', false, 'A linear pair makes a straight line, so the two angles add to 180°'],
-    ], rng);
-    return num(`${intro} One angle is <b>${a}°</b>. What is the angle that is <b>${rel}</b> it?`, same ? a : 180 - a,
-      [`${why}.`, same ? `So it is also [[${a}]]°.` : `180 − ${a} = ${180 - a}.`], { suffix: '°' });
+  const theta = randInt(rng, 40, 75);
+  const val = k => (ACUTE_ANGLES.includes(k) ? theta : 180 - theta);
+  if (level < 3) {
+    const [a, b] = shuffle(pick(PAIRS[level], rng), rng);
+    const rel = angleRelation(a, b), same = val(a) === val(b);
+    return num(`Two parallel lines are crossed by a transversal. <b>Angle ${a}</b> is <b>${val(a)}°</b>. What is <b>angle ${b}</b>?`, val(b),
+      [`Angles ${a} and ${b} are ${rel}. ${RULE[rel]}.`, same ? `So angle ${b} is also [[${val(b)}]]°.` : `180 − ${val(a)} = ${val(b)}.`], { suffix: '°', visual: transversal(theta, [a, b]) });
   }
-  if (level === 2) {
-    const [rel, same, why] = pick([
-      ['alternate interior to', true, 'Alternate interior angles are between the parallel lines on opposite sides of the transversal, so they are equal'],
-      ['alternate exterior to', true, 'Alternate exterior angles are outside the parallel lines on opposite sides, so they are equal'],
-      ['same-side interior with', false, 'Same-side interior angles are between the lines on the same side, so they add to 180°'],
-    ], rng);
-    return num(`${intro} One angle is <b>${a}°</b>. What is the angle <b>${rel}</b> it?`, same ? a : 180 - a,
-      [`${why}.`, same ? `So it is also [[${a}]]°.` : `180 − ${a} = ${180 - a}.`], { suffix: '°' });
-  }
-  if (rng() < 0.5) {
-    const x = randInt(rng, 5, 30), k = randInt(rng, 2, 4), c = until(() => randInt(rng, 5, 40), v => k * x + v < 170);
-    return num(`${intro} Two corresponding angles measure <b>(${k}x + ${c})°</b> and <b>${k * x + c}°</b>. What is x?`, x,
-      ['Corresponding angles are equal.', `${k}x + ${c} = ${k * x + c}, so ${k}x = ${k * x + c} − ${c} = ${k * x}.`, `x = ${k * x} ÷ ${k} = ${x}.`]);
-  }
-  const x = randInt(rng, 20, 50), c = 180 - 3 * x;
-  return num(`${intro} Two same-side interior angles measure <b>(2x)°</b> and <b>(x + ${c})°</b>. What is x?`, x,
-    ['Same-side interior angles add to 180°.', `2x + x + ${c} = 180, so 3x = 180 − ${c} = ${3 * x}.`, `x = ${3 * x} ÷ 3 = ${x}.`]);
+  const [a, b] = shuffle(pick([[2, 6], [3, 6], [3, 5], [4, 6], [1, 5]], rng), rng);
+  const rel = angleRelation(a, b), same = val(a) === val(b), k = randInt(rng, 2, 4);
+  const x = until(() => randInt(rng, 5, 30), v => k * v < val(a) - 4), c = val(a) - k * x;
+  return num(`Two parallel lines are crossed by a transversal. <b>Angle ${a}</b> is <b>(${k}x + ${c})°</b> and <b>angle ${b}</b> is <b>${val(b)}°</b>. What is x?`, x,
+    [`Angles ${a} and ${b} are ${rel}. ${RULE[rel]}.`, same ? `So ${k}x + ${c} = ${val(b)}.` : `So ${k}x + ${c} = 180 − ${val(b)} = ${val(a)}.`, `${k}x = ${val(a)} − ${c} = ${k * x}, so x = ${k * x} ÷ ${k} = ${x}.`], { visual: transversal(theta, [a, b]) });
 }
 
 // ---------------- Statistical questions and samples ----------------

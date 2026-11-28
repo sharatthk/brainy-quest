@@ -257,3 +257,18 @@ test('lesson gaps follow the grade, or low quiz scores without one', async () =>
   assert.deepEqual(unitGaps(eng, recs, 5).map(u => u.id), ['nouns'], '5th grade: nouns (2nd grade) not at ★★; phrases is 6th grade');
   assert.deepEqual(unitGaps(eng, recs, 0).map(u => u.id), ['nouns', 'phrases'], 'no grade: low best scores');
 });
+
+test('the topic checklist (tools/coverage.json) only names real skills and units, and every topic is taught', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { SUBJECTS } = await import('../js/lessons/subjects.js');
+  const { SKILLS } = await import('../js/math/skills.js');
+  const map = JSON.parse(readFileSync(new URL('../tools/coverage.json', import.meta.url), 'utf8'));
+  const ids = { math: new Set(SKILLS.map(s => s.id)), ...Object.fromEntries(SUBJECTS.map(s => [s.id, new Set(s.units.map(u => u.id))])) };
+  for (const [subject, topics] of Object.entries(map)) {
+    if (subject.startsWith('_')) continue;
+    for (const [topic, list] of Object.entries(topics)) {
+      assert.ok(list.length, `${subject}: nothing teaches "${topic}"`);
+      for (const id of list) assert.ok(ids[subject].has(id), `${subject}: "${topic}" lists unknown ${id}`);
+    }
+  }
+});

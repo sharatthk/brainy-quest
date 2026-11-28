@@ -20,7 +20,7 @@ Every stage has three star tiers (★ Easy, ★★ Medium, ★★★ Hard). Ever
 4. **Tests** in `tests/math.test.mjs`: every tier is auto-checked for validity; add shape assertions to "star tiers generate exactly the shape each tier promises" (or the basics test) proving ★ < ★★ < ★★★ really differ.
 5. Sample real output before trusting it: `node tools/content-review.mjs --skill <id> --show 3` (the `content-review` skill) prints solved samples per tier and flags trivial, repetitive or thin problems.
 6. Presentation rules: + and − are written one number below the other (`stacked(a, b, op)`, also set `nums: [a, b], op` so wrong-sign mistakes are diagnosed); Big Numbers use K / M / B symbols (`shortBig`) with the `SYMBOLS` hint line. Steps explain why, not just the arithmetic: say what the idea means, do it, then check it. Steps are plain text (no HTML) and should end calculations with `= result`: the walk-through after a 2nd miss asks the kid for that number. When a step has no calculation, mark the number to ask as `[[4]]` (`genAt` strips the marks from shown steps). A wrong answer also shows 2 worked examples generated from the same tier (`js/math/examples.js`), so every tier must produce varied problems.
-7. Give the skill a grade in `js/math/grades.js` (a unit test fails without one).
+7. Give the skill a grade in `js/math/grades.js` (a unit test fails without one), and add its id to the matching topic in `tools/coverage.json`.
 
 ## English, Science or Coding unit
 

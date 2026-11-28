@@ -24,7 +24,7 @@ const nz = (rng, lo, hi) => until(() => randInt(rng, lo, hi), x => x !== 0);
 const int = (prompt, answer, steps, extra = {}) => ({ kind: 'input', answerType: 'int', prompt, answer, answerText: neg(answer), steps, ...extra });
 const num = (prompt, answer, steps, extra = {}) => ({ kind: 'input', prompt, answer, steps, ...extra });
 const dec = (prompt, answer, steps, extra = {}) => ({ kind: 'input', answerType: 'decimal', prompt, answer: round2(answer), answerText: String(round2(answer)), steps, ...extra });
-const choice = (prompt, choices, answer, steps) => ({ kind: 'choice', prompt, choices: [...new Set(choices)], answer, steps });
+const choice = (prompt, choices, answer, steps, extra = {}) => ({ kind: 'choice', prompt, choices: [...new Set(choices)], answer, steps, ...extra });
 
 // ---------------- Integers ----------------
 

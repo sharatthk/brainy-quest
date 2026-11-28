@@ -15,6 +15,7 @@ node tools/content-review.mjs --skill big-muldiv --show 3      # one math skill:
 node tools/content-review.mjs --unit py-loops,py-func          # some lesson units (English, Science, Coding)
 node tools/content-review.mjs --unit grammar-x --source ~/book.txt   # flag 8-word runs copied from a source
 node tools/content-review.mjs --spelling                       # spelling lists only
+node tools/content-review.mjs --coverage                       # topic checklist only (tools/coverage.json)
 ```
 
 Other options: `--samples N` (default 300 per tier), `--no-python`, `--strict` (list every lesson explanation under 25 characters).
@@ -25,6 +26,7 @@ Other options: `--samples N` (default 300 per tier), `--no-python`, `--strict` (
 - **Lessons**: fewer than 7 questions, duplicate questions, mc answer not in choices, tap answers that do not appear exactly once, fill without `___`, missing explanations, code lines over 32 characters, em dashes. Python units: runs each snippet with `python3 -I` and compares "What does this program print?" answers with the real output.
 - **Spelling**: duplicate words, definitions containing the word, em dashes.
 - **Source overlap** (`--source`): any 8 words in a row shared with the source book.
+- **Coverage**: `tools/coverage.json` lists the middle school topics (names only) and the skills or units that teach each one. A topic with no skills is a WARN (a gap), an unknown id is an ERROR. When you add a skill or unit, add its id to the matching topic; for a new source book, add its topics in your own words.
 
 ## Then
 

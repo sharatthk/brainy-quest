@@ -17,7 +17,7 @@ export const UNIT_GRADE = {
   'pronoun-case': 6, verbals: 8, 'verb-moods': 8, reference: 4, genres: 5, summary: 6, poetry: 5, 'nonfiction-types': 5, research: 6, 'writing-process': 4,
   // Science
   'sci-method': 3, 'measure-data': 4, states: 2, atoms: 7, compounds: 7, changes: 6,
-  motion: 7, forces: 5, energy: 6, waves: 4, electricity: 6,
+  motion: 7, forces: 5, energy: 6, waves: 4, 'em-spectrum': 6, electricity: 6,
   cells: 6, classify: 4, plants: 5, genetics: 8, ecosystems: 5,
   'body-fuel': 5, 'body-move': 4, 'earth-inside': 6, rocks: 4, weather: 5, 'solar-system': 3, 'moon-seasons': 3,
   // Coding

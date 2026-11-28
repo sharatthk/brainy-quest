@@ -4,15 +4,18 @@ Proposals from the end of each working session (see CLAUDE.md). Pick one with "d
 
 ## Pending
 
-1. **Science book check.** The Science study guide was not in the batch of books, so Science Lab was only checked against a keyword list (only the electromagnetic spectrum looked missing). Check it against the book's chapter list.
+1. **Science against its own book.** Science Lab now covers every topic on the checklist, but that list was written from the usual middle school science outline, not from the Science study guide. When the book is available, compare its chapter list with `tools/coverage.json` and add any missing topics.
    - Proposed: 2026-11-28.
-2. **Coverage check as a tool.** The book comparison was a one-off script. Keep a small committed checklist of chapter topics (topic names only, no book text) and a `content-review --coverage` mode that maps each topic to the skills and units that teach it, so gaps show up when content changes.
-   - Proposed: 2026-11-28, after the book coverage batch.
-3. **Pictures for geometry words.** Points, lines, rays, transversals and quadrilaterals are taught with words only. Small SVG drawings (like the new dot plots and box plots) would make those questions much easier to picture.
+2. **Drawings for more geometry.** Angles, area, circles and 3D figures still have no pictures. Reuse `js/math/geoviz.js` for an angle with a protractor-style arc, shapes with labeled sides for area, and simple 3D sketches for faces, edges and vertices.
+   - Proposed: 2026-11-28, after the first geometry drawings.
+3. **Lesson cards with pictures.** Lesson cards for math-like science topics (waves, the spectrum, food webs) are text only. A small SVG per card, in the same style as the math drawings, would help kids who learn by seeing.
    - Proposed: 2026-11-28.
 
 ## Done
 
+- **Science book check**: no Science book was available, so Science Lab was checked against a topic list; the one gap (the electromagnetic spectrum) is now a unit. Proposed 2026-11-28. Shipped in the "Geometry drawings, topic checklist, spectrum unit" commit.
+- **Coverage check as a tool**: `tools/coverage.json` (topic names only) maps 144 checklist topics to the skills and units that teach them; `content-review --coverage` and a unit test flag gaps and stale ids. Same commit.
+- **Pictures for geometry words**: `js/math/geoviz.js` draws points, segments, rays, lines, planes, line pairs, quadrilaterals with tick and right-angle marks, and transversals with numbered angles; used in Points, lines & angles, Triangles & quadrilaterals and Parallel lines & transversals. Same commit.
 - **Math book gaps**: 20 new skills in `js/math/middle2.js` (types of numbers, mixed numbers, commission, properties, x on both sides, equation word problems, geometry basics, triangles and quadrilaterals, 3D figures, pyramids, cones and spheres, transversals, samples, mode, IQR and MAD, dot plots, histograms and box plots, compound probability, functions, systems, nonlinear functions, shapes on a grid, transformations). Proposed 2026-11-28. Shipped in the "Cover the full middle school checklist" commit.
 - **English book gaps**: 10 new units (subject, object and -self pronouns, verbals, verb moods, dictionary and thesaurus, types of fiction, objective summaries, poetry, types of nonfiction, research skills, the writing process). Same commit.
 - **Weekly view across devices**: when two devices both changed a player, sync keeps the one with more progress but adds the This week logs together (`mergeDays`, `combineProfile` in `js/sync/merge.js`). Proposed 2026-11-28. Shipped in the "Sync keeps both devices' activity, lesson gaps, live smoke action" commit.

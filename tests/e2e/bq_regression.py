@@ -1389,6 +1389,9 @@ def t_book_topics(f):
         f.goto(f'/english/quiz/{unit}/1', wait='.stage .q-card')
         play_eng(f, unit, wrong=(1,), warmup=True)
         f.check('★' in results_text(f), f'{unit}: Warm-up did not reach results')
+    f.goto('/science/quiz/em-spectrum/1', wait='.stage .q-card')
+    play_eng(f, 'em-spectrum', wrong=(1,), warmup=True, subject='science')
+    f.check('★' in results_text(f), 'em-spectrum: Warm-up did not reach results')
 
 
 def t_middle_math(f):

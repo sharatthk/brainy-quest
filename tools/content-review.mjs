@@ -5,6 +5,7 @@
 //   node tools/content-review.mjs --unit py-loops --source ~/book.txt   # one unit, flag text copied from a source
 // Options: --skill a,b  --unit a,b  --spelling  --samples N (default 300)  --show K  --source FILE[,FILE]  --no-python
 //          --strict (also list every lesson explanation shorter than 25 characters)
+//          --coverage (only check tools/coverage.json: every checklist topic is taught by real skills or units)
 // ERROR lines (broken content) exit 1. WARN lines are for a human to look at.
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -27,7 +28,8 @@ const spellingOnly = !!opt('spelling');
 const SAMPLES = Number(opt('samples', 300)), SHOW = Number(opt('show', 0));
 const runPython = !opt('no-python');
 const strict = !!opt('strict');
-const everything = !onlySkills && !onlyUnits && !spellingOnly;
+const coverageOnly = !!opt('coverage');
+const everything = !onlySkills && !onlyUnits && !spellingOnly && !coverageOnly;
 
 let errors = 0, warns = 0;
 const err = (where, msg) => { errors++; console.log(`ERROR ${where}: ${msg}`); };
@@ -179,6 +181,29 @@ function reviewSpelling() {
   }
 }
 
+// ---- Coverage: tools/coverage.json maps checklist topics to the skills and units that teach them ----
+function reviewCoverage() {
+  const map = JSON.parse(readFileSync(new URL('./coverage.json', import.meta.url), 'utf8'));
+  const ids = { math: new Set(SKILLS.map(s => s.id)), ...Object.fromEntries(SUBJECTS.map(s => [s.id, new Set(s.units.map(u => u.id))])) };
+  for (const [subject, topics] of Object.entries(map)) {
+    if (subject.startsWith('_')) continue;
+    if (!ids[subject]) { err(`coverage ${subject}`, 'unknown subject'); continue; }
+    const used = new Set();
+    let covered = 0;
+    for (const [topic, list] of Object.entries(topics)) {
+      for (const id of list) {
+        if (!ids[subject].has(id)) err(`coverage ${subject}`, `"${topic}" lists ${id}, which does not exist`);
+        used.add(id);
+      }
+      if (list.some(id => ids[subject].has(id))) covered++;
+      else warn(`coverage ${subject}`, `nothing teaches "${topic}" yet`);
+    }
+    const unlisted = [...ids[subject]].filter(id => !used.has(id));
+    console.log(`INFO  coverage ${subject}: ${covered} of ${Object.keys(topics).length} checklist topics taught${unlisted.length ? `; ${unlisted.length} ${subject === 'math' ? 'skills' : 'units'} beyond the checklist (${unlisted.slice(0, 8).join(', ')}${unlisted.length > 8 ? ', ...' : ''})` : ''}.`);
+  }
+}
+
+if (everything || coverageOnly) reviewCoverage();
 if (everything || onlySkills) reviewMath();
 if (everything || onlyUnits) reviewLessons();
 if (everything || spellingOnly) reviewSpelling();

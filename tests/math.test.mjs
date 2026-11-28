@@ -316,3 +316,19 @@ test('walk-through: each step is split at the result after its last "="', async 
   const r = seeded(12);
   for (const s of SKILLS) for (const t of [1, 2, 3]) for (const st of genAt(s, t, r).steps) assert.ok(!/<[a-z/]/i.test(st), `${s.id}★${t}: ${st}`);
 });
+
+test('transversal drawing: angle names match the angle values', async () => {
+  const { angleRelation, ACUTE_ANGLES, transversal } = await import('../js/math/geoviz.js');
+  const val = k => (ACUTE_ANGLES.includes(k) ? 50 : 130);
+  for (let a = 1; a <= 8; a++) {
+    for (let b = a + 1; b <= 8; b++) {
+      const rel = angleRelation(a, b);
+      if (!rel) continue;
+      const equal = ['corresponding', 'vertical', 'alternate interior', 'alternate exterior'].includes(rel);
+      if (equal) assert.equal(val(a), val(b), `${a}-${b} ${rel} must be equal`);
+      else assert.equal(val(a) + val(b), 180, `${a}-${b} ${rel} must add to 180`);
+    }
+  }
+  const svg = transversal(55, [2, 6]);
+  for (let k = 1; k <= 8; k++) assert.ok(svg.includes(`>${k}</text>`), `angle ${k} is labeled`);
+});
