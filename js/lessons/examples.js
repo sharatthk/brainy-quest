@@ -17,7 +17,7 @@ export function lessonExamples(unit, idx, skip = [], rng = Math.random, n = 2) {
 export function solved(q) {
   const ans = Array.isArray(q.a) ? q.a : [q.a];
   const out = { prompt: q.q, code: q.code || null, blocks: q.blocks || null, answer: q.t === 'fill' ? ans[0] : ans.join(', '), why: q.e || '' };
-  if (q.t === 'order') Object.assign(out, isScript(q.a) ? { blocks: q.a, answer: `these ${q.a.length} blocks, in this order` } : { code: q.a.join('\n'), answer: `these ${q.a.length} lines, in this order` });
+  if (q.t === 'order') Object.assign(out, q.kind === 'steps' ? { answer: q.a.join(' → ') } : isScript(q.a) ? { blocks: q.a, answer: `these ${q.a.length} blocks, in this order` } : { code: q.a.join('\n'), answer: `these ${q.a.length} lines, in this order` });
   if (q.t === 'fill') out.sentence = q.s.replace('___', `[[${ans[0]}]]`);
   if (q.t === 'tap') {
     const want = new Set(ans.map(w => w.toLowerCase()));

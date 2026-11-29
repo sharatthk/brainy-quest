@@ -1674,6 +1674,34 @@ def t_lesson_subjects(f):
         f.wait_next()
     f.check(seen_code, 'no code block shown in the Python loops Expert quiz')
     f.check(seen_lines, 'no "put the lines in order" question in the Python loops Expert quiz')
+    # Order questions elsewhere in Code Club: HTML lines (answered right) and algorithm steps (missed, shows the steps)
+    for unit, sel, n, right in (('html', '.code-piece', 6, True), ('algorithms', '.step-piece', 4, False)):
+        f.goto(f'/coding/quiz/{unit}/3', wait='.stage .q-card')
+        found = False
+        for _ in range(14):
+            if f.done():
+                break
+            card = f.page.locator('.stage .q-card').last
+            if card.locator(f'.order-pool {sel}').count():
+                found = True
+                f.check(card.locator(f'.order-pool {sel}').count() == n, f'{unit}: the order question shows {card.locator(f".order-pool {sel}").count()} pieces, expected {n}')
+                f.mark()
+                eng_answer(f, right=right, unit=unit, subject='coding')
+                if right:
+                    card.locator('.fb.good').wait_for(timeout=3000)
+                else:
+                    card.locator('.fb.bad').wait_for(timeout=3000)
+                    f.check(card.locator('.fb.bad .fb-steps li').count() == n, f'{unit}: a wrong order does not list the right steps')
+                    f.shot(f'{unit}-order-miss')
+                break
+            f.mark()
+            eng_answer(f, unit=unit, subject='coding')
+            f.page.wait_for_timeout(300)
+            nxt = f.page.locator('.stage .q-card').last.get_by_role('button', name='Got it ›')
+            if nxt.count():
+                nxt.click()
+            f.wait_next()
+        f.check(found, f'no order question in the {unit} Expert quiz')
     # Scratch Studio draws Scratch-style blocks in lessons and questions, never wider than the page
     f.goto('/scratch/unit/sc-if', wait='.lesson')
     f.check(f.page.locator('.lesson .sb-script .sb-c').count() >= 1, 'the If, Then, Else lesson has no C-block picture')

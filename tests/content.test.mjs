@@ -26,7 +26,7 @@ test('lesson units (English, Science, Coding) are well formed', async () => {
       } else if (q.t === 'fill') {
         assert.ok(q.s.includes('___') && q.a.length, u.id);
       } else if (q.t === 'order') {
-        assert.ok(subj.id === 'scratch' || u.section === 'python', `${u.id}: order questions are Scratch scripts or Python lines`);
+        assert.ok(subj.id === 'scratch' || subj.id === 'coding', `${u.id}: order questions are in Scratch Studio and Code Club`);
         assert.ok(q.a.length >= 3 && new Set(q.a.map(l => l.trim())).size === q.a.length, `${u.id}: "${q.q}" needs 3+ different blocks`);
       } else assert.fail(`unknown type ${q.t}`);
     }
@@ -186,10 +186,14 @@ test('coding questions with code are well formed', async () => {
   for (const u of CODING_UNITS) {
     assert.ok(u.lessons.length >= 2 && u.lessons.length <= 3, `${u.id}: 2-3 lesson cards`);
     assert.ok(u.questions.length >= 9 && u.questions.length <= 13, `${u.id}: 9-13 questions`);
-    assert.deepEqual(new Set(u.questions.map(q => q.t)), new Set(['mc', 'tap', 'fill', ...(u.section === 'python' ? ['order'] : [])]), `${u.id} mixes mc, tap and fill (and order in Python)`);
+    const types = new Set(u.questions.map(q => q.t));
+    types.delete('order');
+    assert.deepEqual(types, new Set(['mc', 'tap', 'fill']), `${u.id} mixes mc, tap and fill`);
     for (const q of u.questions.filter(x => x.t === 'order')) {
-      assert.ok(typeof q.out === 'string' && q.out, `${u.id}: Python order question states its output`);
-      for (const l of q.a) assert.ok(l.length <= 32 && l.match(/^ */)[0].length % 4 === 0, `${u.id}: "${l}" fits a phone and indents by 4`);
+      if (u.section === 'python') assert.ok(typeof q.out === 'string' && q.out, `${u.id}: Python order question states its output`);
+      if (q.kind === 'steps') { for (const l of q.a) assert.ok(l.length <= 60 && l === l.trim(), `${u.id}: step "${l}"`); continue; }
+      const step = u.section === 'python' ? 4 : 2;
+      for (const l of q.a) assert.ok(l.length <= 32 && l.match(/^ */)[0].length % step === 0, `${u.id}: "${l}" fits a phone and indents by ${step}`);
     }
     for (const q of u.questions.filter(x => x.t === 'fill')) assert.ok(q.a[0].length > 1, `${u.id}: the Warm-up hint would give away "${q.a[0]}"`);
     for (const l of u.lessons) {

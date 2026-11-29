@@ -4,14 +4,18 @@ Proposals from the end of each working session (see CLAUDE.md). Pick one with "d
 
 ## Pending
 
-1. **Check sync end to end in the emulator.** The new `reports` rules were tested in the Firestore emulator, but the app's own sync (sign-in, profiles, reports) has no automated test; a browser flow against the Auth and Firestore emulators (a `demo-` config) would cover it before cloud sync is switched on.
-   - Proposed: 2026-11-28, after report sharing.
-2. **A maintainer view for reports.** Reports in Firestore are read in the Firebase console today; a small script (`tools/reports.mjs`, using a service account) could print them grouped by word, ready to fix.
+1. **Sync check in CI.** `tools/sync-check.sh` runs locally; the GitHub Action could run it too (Node, Java and Playwright are available on ubuntu-latest), so sync never breaks unnoticed.
+   - Proposed: 2026-11-28, after the emulator test.
+2. **Fix reported words from the report view.** `tools/reports.mjs` shows each reported word with its current meaning and sentence; a `--file` hint (which js/spelling file and line holds it) would make the fix one jump away.
    - Proposed: 2026-11-28.
-3. **More order questions.** Order questions now exist in Scratch Studio and Python; HTML (tags in order) and Algorithms (steps of a recipe or a sort) could use them too.
+3. **Order questions in English.** The steps kind fits English too: putting sentences of a short story or the writing-process steps in order.
    - Proposed: 2026-11-28.
 
 ## Done
+
+- **Sync check in the emulators**: `tools/sync-check.sh` (also `tools/release-check.sh --sync`) runs two browser devices against the Firebase Auth and Firestore emulators (`tests/e2e/sync_emulator.py`, `firebase.json`): sign-in, the player saved to the cloud, a ⚑ report sent exactly once with only word, list and day, and the second device getting both. It found a stale "saved in this browser only" note on the Data card while signed in (now follows sign-in). Shipped in the "Sync emulator check, report view, more order questions" commit.
+- **A maintainer view for reports**: `node tools/reports.mjs --project <id> --token "$(gcloud auth print-access-token)"` (or `--emulator`) lists reported words grouped and counted, with their current meaning and sentence; no packages needed. Same commit.
+- **More order questions**: HTML and CSS lines, and plain algorithm steps (`kind: 'steps'`) in Algorithms, Computational Thinking and Debugging. Same commit.
 
 - **Share a made Scratch project**: after ticking "I made it!", kids can paste the project's scratch.mit.edu link (cleaned and checked by `scratchLink` in `js/scratch/blocks.js`; editor and fullscreen links are accepted, other sites refused). Grown-ups open it from This week. Shipped in the "Scratch project links, shared word reports, Python order questions" commit.
 - **Reports reach the maintainer**: with cloud sync on, each ⚑ report (just the word, list and day) is added once to a create-only `reports` collection (`js/sync/reports.js`, `firestore.rules`; rules checked in the Firestore emulator). Grown-ups see "sent ✓". Sync is off on the live site until a Firebase config is added. Same commit.

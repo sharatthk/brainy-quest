@@ -71,3 +71,13 @@ test('⚑ reports: only unshared, well-formed ones are sent, with nothing person
   markShared(profiles, items);
   assert.deepEqual(pendingReports(profiles), []);
 });
+
+test('maintainer report view: grouped by list and word, most reported first, with first and last day', async () => {
+  const { groupReports } = await import('../tools/reports.mjs');
+  const g = groupReports([
+    { w: 'sky', list: 'one', day: '2026-11-28' }, { w: 'hug', list: 'one', day: '2026-11-20' },
+    { w: 'sky', list: 'one', day: '2026-11-21' }, { w: 'sky', list: 'two', day: '2026-11-22' },
+  ]);
+  assert.deepEqual(g.map(x => [x.list, x.w, x.count]), [['one', 'sky', 2], ['one', 'hug', 1], ['two', 'sky', 1]]);
+  assert.deepEqual([g[0].first, g[0].last], ['2026-11-21', '2026-11-28']);
+});

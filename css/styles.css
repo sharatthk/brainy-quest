@@ -795,3 +795,8 @@ body:has(.speed-hud) #toasts { top: calc(9.5rem + env(safe-area-inset-top)); } /
 .order-piece.code-piece { background: #1f2740; color: #eef1ff; border-radius: 8px; padding: 0.35rem 0.7rem; text-align: left; font: 0.95rem/1.4 ui-monospace, Menlo, Consolas, monospace; white-space: pre; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25); }
 .order-piece.code-piece code { font: inherit; background: none; color: inherit; padding: 0; }
 [data-theme="space"] .order-piece.code-piece { background: #0d0b20; box-shadow: inset 0 0 0 1px var(--line); }
+.order-piece.step-piece { background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 12px; padding: 0.45rem 0.8rem; font-family: inherit; font-size: 0.95rem; font-weight: 700; line-height: 1.3; text-align: left; box-shadow: 0 2px 0 var(--line); }
+.order-script.steps { counter-reset: step; }
+.order-script.steps .step-piece { counter-increment: step; margin-bottom: 0.3rem; }
+.order-script.steps .step-piece::before { content: counter(step) ". "; color: var(--muted); }
+.fb-steps { text-align: left; margin: 0.3rem 0; }
