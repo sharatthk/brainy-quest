@@ -1,6 +1,6 @@
 // Lesson subjects (English, Science, Coding): lesson cards, star-tier quizzes and mistake review.
 // One engine for every subject in js/lessons/subjects.js; each keeps its progress in p[subject.id].
-import { script, block } from '../scratch/blocks.js';
+import { script, block, scratchLink, isScript } from '../scratch/blocks.js';
 import { h, onEnter, advanceDelay } from '../ui.js';
 import { lessonExamples } from './examples.js';
 import { suggestedUnit } from './grades.js';
@@ -92,6 +92,21 @@ export function lessonViews(subj) {
       h('p', { class: 'muted small' }, 'Blocks to use:'), pieces,
       h('details', {}, h('summary', {}, '💡 Hint'), h('p', {}, ch.hint)),
       h('label', { class: 'make-check' }, box, h('span', {}, made() ? `Made it on ${made()} ✅` : 'I made it!')));
+    // Optional: the shared project's link, so a grown-up can open what was built. Only scratch.mit.edu project links.
+    const link = h('input', { type: 'url', class: 'make-link', placeholder: 'https://scratch.mit.edu/projects/…', value: (b.madeLinks || {})[sec.id] || '', 'aria-label': `Link to your ${ch.title} project` });
+    const linkMsg = h('span', { class: 'muted small' });
+    const saveLink = () => {
+      const url = scratchLink(link.value);
+      if (link.value.trim() && !url) { linkMsg.textContent = 'Paste a link like https://scratch.mit.edu/projects/123456'; return; }
+      if (url) (b.madeLinks ||= {})[sec.id] = url; else if (b.madeLinks) delete b.madeLinks[sec.id];
+      link.value = url || '';
+      linkMsg.textContent = url ? 'Saved! A grown-up can open it.' : '';
+      save();
+    };
+    link.addEventListener('change', saveLink);
+    const linkRow = h('div', { class: 'make-link-row' }, h('label', { class: 'muted small' }, 'Shared it? Paste the project link:', link), linkMsg);
+    linkRow.hidden = !made();
+    card.append(linkRow);
     box.addEventListener('change', () => {
       if (box.checked) {
         b.made[sec.id] = dayKey();
@@ -103,6 +118,7 @@ export function lessonViews(subj) {
       } else delete b.made[sec.id];
       save();
       card.classList.toggle('done', box.checked);
+      linkRow.hidden = !box.checked;
       card.querySelector('.make-check span').textContent = box.checked ? `Made it on ${made()} ✅` : 'I made it!';
     });
     return card;
@@ -203,7 +219,8 @@ export function lessonViews(subj) {
           setTimeout(go, advanceDelay(1500));
         } else {
           const btn = h('button', { class: 'btn big', onclick: go }, 'Got it ›');
-          const answer = q.t === 'order' ? [h('p', { class: 'fb-title' }, 'The answer: the blocks go in this order'), blocksEl(q.a)]
+          const answer = q.t === 'order' ? (isScript(q.a) ? [h('p', { class: 'fb-title' }, 'The answer: the blocks go in this order'), blocksEl(q.a)]
+            : [h('p', { class: 'fb-title' }, 'The answer: the lines go in this order'), h('pre', { class: 'code-block' }, h('code', {}, q.a.join('\n')))])
             : [h('p', { class: 'fb-title' }, `The answer: ${Array.isArray(q.a) ? q.a.join(', ') : q.a}`)];
           fb.replaceChildren(h('div', { class: 'fb bad' }, ...answer, q.e ? h('p', { class: 'fb-hint' }, `💡 ${q.e}`) : null, examplesBlock(item), h('div', { class: 'row center' }, btn)));
           btn.focus();
@@ -233,7 +250,15 @@ export function lessonViews(subj) {
       } else if (q.t === 'order') {
         // Put the blocks in order (Scratch Studio): tap blocks from the pile to stack them into a script.
         const given = item.given || 0;
+        // Scratch Studio orders blocks; Code Club orders lines of code (indented 4 spaces per level).
+        const isCode = !isScript(q.a);
         const pieceOf = k => {
+          if (isCode) {
+            const indent = q.a[k].match(/^ */)[0].length, text = q.a[k].trim();
+            const el = h('button', { class: 'order-piece code-piece', 'data-i': String(k), 'aria-label': `line ${text}` }, h('code', {}, text));
+            el.dataset.depth = String(indent / 4);
+            return el;
+          }
           const m = /^( *)(\w+) (.*)$/.exec(q.a[k]);
           const el = h('button', { class: 'order-piece', 'data-i': String(k), 'aria-label': `block ${m[3].replace(/\s*::\s*\w+/g, '').replace(/[()[\]<>]/g, '').replace(/ v\b/g, '')}` });
           el.innerHTML = block(m[2], m[3]);
@@ -241,11 +266,11 @@ export function lessonViews(subj) {
           return el;
         };
         let checkBtn = null, skipClick = false;
-        const built = h('div', { class: 'order-script', 'aria-label': 'your script' });
+        const built = h('div', { class: 'order-script', 'aria-label': isCode ? 'your program' : 'your script', 'data-empty': isCode ? 'Your program goes here' : 'Your script goes here' });
         const pile = h('div', { class: 'order-pool' });
         // Indent placed blocks like the script, and allow Check once the pile is empty.
         const refresh = () => {
-          for (const el of built.children) el.style.marginLeft = `${Number(el.dataset.depth) * 1.1}rem`;
+          for (const el of built.children) el.style.marginLeft = `${Number(el.dataset.depth) * (isCode ? 1.6 : 1.1)}rem`;
           for (const el of pile.children) el.style.marginLeft = '';
           if (checkBtn) checkBtn.disabled = pile.children.length > 0;
         };
@@ -316,7 +341,8 @@ export function lessonViews(subj) {
           checkBtn.remove();
           done(ok, built);
         } }, 'Check ✓');
-        card.append(h('p', { class: 'q-hint' }, item.hint || 'Tap or drag the blocks in order to build the script, then press Check. Tap a block again to take it back.'),
+        const what = isCode ? ['lines', 'program', 'line'] : ['blocks', 'script', 'block'];
+        card.append(h('p', { class: 'q-hint' }, item.hint || `Tap or drag the ${what[0]} in order to build the ${what[1]}, then press Check. Tap a ${what[2]} again to take it back.`),
           built, pile, h('div', { class: 'row center' }, checkBtn));
       } else if (q.t === 'tap') {
         const want = new Set(q.a.map(w => cleanWord(w).toLowerCase()));

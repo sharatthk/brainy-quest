@@ -54,3 +54,20 @@ test('activity logs from two devices add up instead of one side winning', async 
   // Without activity logs the plan is unchanged.
   assert.equal(plan([{ id: 'p1', xp: 50 }], { p1: JSON.stringify({ id: 'p1', xp: 40 }) }, { p1: JSON.stringify({ id: 'p1', xp: 30 }) }, preferProfile, combineProfile)[0].action, 'push');
 });
+
+test('⚑ reports: only unshared, well-formed ones are sent, with nothing personal, and only once', async () => {
+  const { pendingReports, markShared } = await import('../js/sync/reports.js');
+  const profiles = [
+    { id: 'a', name: 'Max', spelling: { reports: {
+      'one:sky': { list: 'one', listName: 'One Bee', w: 'sky', day: '2026-11-28' },
+      'one:hug': { list: 'one', listName: 'One Bee', w: 'hug', day: '2026-11-27', shared: true },
+      'one:bad': { list: 'one', w: '', day: '2026-11-28' },
+    } } },
+    { id: 'b', spelling: {} }, { id: 'c' },
+  ];
+  const items = pendingReports(profiles);
+  assert.deepEqual(items, [{ profileId: 'a', key: 'one:sky', doc: { kind: 'spelling', w: 'sky', list: 'one', day: '2026-11-28' } }]);
+  assert.ok(!JSON.stringify(items[0].doc).includes('Max'), 'no names in the shared report');
+  markShared(profiles, items);
+  assert.deepEqual(pendingReports(profiles), []);
+});

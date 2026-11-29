@@ -734,7 +734,7 @@ def play_eng(f, unit=None, wrong=(), warmup=False, seen=None, max_q=30, subject=
                 want = f'Tap {o["count"]} word'
                 f.check(o['hint'] and want in o['hint'], f'Warm-up tap hint {o["hint"]!r} lacks "{want}"')
             elif o['t'] == 'order':
-                f.check(o['given'] == 1 and 'first block is in place' in (o['hint'] or ''), f'Warm-up order question did not place the first block: {o!r}')
+                f.check(o['given'] == 1 and 'first one is in place' in (o['hint'] or ''), f'Warm-up order question did not place the first block: {o!r}')
             else:
                 f.check(o['hint'] and ('It starts with' in o['hint'] or 'Use one of these marks' in o['hint']), f'Warm-up fill hint missing: {o["hint"]!r}')
         if i in wrong and o['t'] == 'fill':
@@ -1652,10 +1652,14 @@ def t_lesson_subjects(f):
         f.shot(f'{subj}-results')
     # Code blocks keep indentation and never widen the page
     f.goto('/coding/quiz/py-loops/3', wait='.stage .q-card')
-    seen_code = False
-    for _ in range(12):
+    seen_code = seen_lines = False
+    for _ in range(14):
         if f.done():
             break
+        if f.page.locator('.stage .q-card .code-piece').count() and not seen_lines:
+            seen_lines = True
+            f.check(f.page.locator('.stage .q-card .order-pool .code-piece').count() == 4, 'the Python order question does not show 4 lines')
+            f.shot('python-order')
         block = f.page.locator('.stage .q-card .code-block')
         if block.count():
             seen_code = True
@@ -1669,6 +1673,7 @@ def t_lesson_subjects(f):
             nxt.click()
         f.wait_next()
     f.check(seen_code, 'no code block shown in the Python loops Expert quiz')
+    f.check(seen_lines, 'no "put the lines in order" question in the Python loops Expert quiz')
     # Scratch Studio draws Scratch-style blocks in lessons and questions, never wider than the page
     f.goto('/scratch/unit/sc-if', wait='.lesson')
     f.check(f.page.locator('.lesson .sb-script .sb-c').count() >= 1, 'the If, Then, Else lesson has no C-block picture')
@@ -1760,12 +1765,21 @@ def t_lesson_subjects(f):
     mk.get_by_label('I made Say hello').uncheck()
     mk.get_by_label('I made Say hello').check()
     f.check(cur_profile(f)['coins'] == coins + 25, 'ticking the same challenge again gave coins twice')
+    link = mk.get_by_label('Link to your Say hello project')
+    link.fill('https://example.com/not-scratch')
+    link.press('Enter')
+    link.blur()
+    f.check('Paste a link like' in mk.inner_text(), 'a non-Scratch link was not refused')
+    link.fill('scratch.mit.edu/projects/123456/editor')
+    link.blur()
+    f.check(link.input_value() == 'https://scratch.mit.edu/projects/123456/' and 'Saved!' in mk.inner_text(), f'the project link was not cleaned and saved: {link.input_value()!r}')
     f.goto('/parent')
     m = re.search(r'solve: (\d+) × (\d+)', f.text())
     f.page.get_by_label('answer').fill(str(int(m[1]) * int(m[2])))
     f.page.get_by_role('button', name='Enter').click()
     f.page.wait_for_selector('.week')
     f.check('Made in Scratch: Say hello' in f.page.locator('.week').inner_text(), 'This week does not show the made Scratch challenge')
+    f.check(f.page.locator('.week a[href="https://scratch.mit.edu/projects/123456/"]').count() == 1, 'This week does not link to the shared project')
 
 
 TESTS = [

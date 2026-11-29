@@ -157,6 +157,11 @@ function reviewLessons() {
           if (!q.s.includes('___') || !q.a?.length) err(qw, 'fill needs ___ and at least one answer');
         } else if (q.t === 'order') {
           if (q.a.length < 3 || new Set(q.a.map(l => l.trim())).size !== q.a.length) err(qw, 'order needs 3 or more different blocks');
+          // Python order questions: the right order must print exactly what the question promises.
+          if (runPython && u.section === 'python') {
+            const got = python(q.a.join('\n'));
+            if (got !== q.out) err(qw, `in the right order Python printed "${got.replace(/\n/g, ' / ')}", expected "${String(q.out).replace(/\n/g, ' / ')}"`);
+          }
         }
         if (q.code) {
           const long = q.code.split('\n').filter(l => l.length > 32);

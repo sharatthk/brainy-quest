@@ -4,14 +4,18 @@ Proposals from the end of each working session (see CLAUDE.md). Pick one with "d
 
 ## Pending
 
-1. **Share a made Scratch project.** "Make it in Scratch" is ticked on trust; a field for the project's scratch.mit.edu link (opened from the grown-ups page) would let a parent see what was built.
-   - Proposed: 2026-11-28, after the challenges.
-2. **Reports reach the maintainer.** ⚑ reports stay on the device (copyable by grown-ups); collecting them through sync into a shared list would let fixes come from every family's flags.
+1. **Check sync end to end in the emulator.** The new `reports` rules were tested in the Firestore emulator, but the app's own sync (sign-in, profiles, reports) has no automated test; a browser flow against the Auth and Firestore emulators (a `demo-` config) would cover it before cloud sync is switched on.
+   - Proposed: 2026-11-28, after report sharing.
+2. **A maintainer view for reports.** Reports in Firestore are read in the Firebase console today; a small script (`tools/reports.mjs`, using a service account) could print them grouped by word, ready to fix.
    - Proposed: 2026-11-28.
-3. **Order questions for Code Club.** The tap-and-drag order type works for any lines; Code Club could use it for Python ("put the lines in order so it prints 1 to 5").
+3. **More order questions.** Order questions now exist in Scratch Studio and Python; HTML (tags in order) and Algorithms (steps of a recipe or a sort) could use them too.
    - Proposed: 2026-11-28.
 
 ## Done
+
+- **Share a made Scratch project**: after ticking "I made it!", kids can paste the project's scratch.mit.edu link (cleaned and checked by `scratchLink` in `js/scratch/blocks.js`; editor and fullscreen links are accepted, other sites refused). Grown-ups open it from This week. Shipped in the "Scratch project links, shared word reports, Python order questions" commit.
+- **Reports reach the maintainer**: with cloud sync on, each ⚑ report (just the word, list and day) is added once to a create-only `reports` collection (`js/sync/reports.js`, `firestore.rules`; rules checked in the Firestore emulator). Grown-ups see "sent ✓". Sync is off on the live site until a Firebase config is added. Same commit.
+- **Order questions for Code Club**: the order type also takes lines of code; each Python unit has one ("put the lines in order so it prints 6"), and content review runs the right order in Python to check the promised output. Same commit.
 
 - **Make it in Scratch**: every Scratch Studio section ends with a challenge card (goal, loose blocks to use, a hint) and an "I made it!" checkbox (25 coins the first time); grown-ups see made projects in This week. Shipped in the "Make it in Scratch, drag blocks, sentence spot-checks" commit.
 - **Drag to reorder blocks**: order questions also work by dragging (mouse or touch) into the script or back to the pile, and arrow keys move a placed block. Same commit.

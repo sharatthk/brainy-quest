@@ -1,6 +1,7 @@
 // Worked examples after a missed lesson question: other questions from the same unit, shown solved.
 // Never one the player is still going to be asked in this quiz. Pure (no DOM), unit tested.
 import { shuffle } from '../shared/util.js';
+import { isScript } from '../scratch/blocks.js';
 
 // unit: the missed question's unit. idx: its index. skip: indexes still coming up in this quiz.
 // Prefers the same question type and questions without a reading passage (short to read).
@@ -16,7 +17,7 @@ export function lessonExamples(unit, idx, skip = [], rng = Math.random, n = 2) {
 export function solved(q) {
   const ans = Array.isArray(q.a) ? q.a : [q.a];
   const out = { prompt: q.q, code: q.code || null, blocks: q.blocks || null, answer: q.t === 'fill' ? ans[0] : ans.join(', '), why: q.e || '' };
-  if (q.t === 'order') Object.assign(out, { blocks: q.a, answer: `these ${q.a.length} blocks, in this order` });
+  if (q.t === 'order') Object.assign(out, isScript(q.a) ? { blocks: q.a, answer: `these ${q.a.length} blocks, in this order` } : { code: q.a.join('\n'), answer: `these ${q.a.length} lines, in this order` });
   if (q.t === 'fill') out.sentence = q.s.replace('___', `[[${ans[0]}]]`);
   if (q.t === 'tap') {
     const want = new Set(ans.map(w => w.toLowerCase()));

@@ -70,7 +70,9 @@ export function viewParent() {
     ...SUBJECTS.filter(subj => subj.sections.some(s => s.challenge)).map(subj => {
       const made = book(p, subj).made || {}, weekAgo = dayKey(new Date(Date.now() - 6 * 864e5));
       const recent = subj.sections.filter(s => s.challenge && made[s.id] && made[s.id] >= weekAgo);
-      return recent.length ? h('p', { class: 'lesson-gaps' }, h('b', {}, `🛠️ Made in ${subj.title.split(' ')[0]}: `), recent.map(s => s.challenge.title).join(', ')) : null;
+      const links = book(p, subj).madeLinks || {};
+      return recent.length ? h('p', { class: 'lesson-gaps' }, h('b', {}, `🛠️ Made in ${subj.title.split(' ')[0]}: `),
+        recent.flatMap((s, i) => [i ? ', ' : '', links[s.id] ? h('a', { href: links[s.id], target: '_blank', rel: 'noopener noreferrer' }, `${s.challenge.title} ↗`) : s.challenge.title])) : null;
     }),
     // Word meanings missed in a meaning quiz, waiting in Tricky meanings.
     ...(() => {
@@ -85,8 +87,10 @@ export function viewParent() {
     const text = reports.map(r => `${r.w} (${r.listName}, ${r.day})`).join('\n');
     main.append(h('section', { class: 'card reports' },
       h('h3', {}, `⚑ Reported words (${reports.length})`),
-      h('p', { class: 'muted small' }, 'Flagged in Learn words because the meaning or sentence seemed wrong. Copy the list to send it to whoever maintains the word lists.'),
-      h('ul', {}, reports.map(r => h('li', {}, h('a', { href: `#/spelling/words/${r.list}` }, r.w), ` · ${r.listName} · ${r.day}`))),
+      h('p', { class: 'muted small' }, syncStatus().state === 'off'
+        ? 'Flagged in Learn words because the meaning or sentence seemed wrong. Copy the list to send it to whoever maintains the word lists.'
+        : 'Flagged in Learn words because the meaning or sentence seemed wrong. With cloud sync on, each report (just the word, list and day) is also sent to the word list maintainer.'),
+      h('ul', {}, reports.map(r => h('li', {}, h('a', { href: `#/spelling/words/${r.list}` }, r.w), ` · ${r.listName} · ${r.day}${r.shared ? ' · sent ✓' : ''}`))),
       h('div', { class: 'row' },
         h('button', { class: 'btn alt', onclick: async () => {
           try { await navigator.clipboard.writeText(text); toast('Copied', '📋'); } catch { prompt('Copy the list:', text); }

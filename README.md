@@ -27,6 +27,8 @@ One-time setup:
 4. **Project settings → Your apps → Web (`</>`)**: register an app, then copy the `firebaseConfig` object into `js/sync/firebase-config.js`.
 
 With `firebaseConfig = null`, sync is off and the Firebase SDK is never loaded.
+
+Word reports: the ⚑ button in Learn words flags a meaning or sentence. With sync on, each report (only the word, list id and day) is also added to the `reports` collection, which the app can create but never read; read them in the Firebase console under Firestore → `reports`. Deploy the updated `firestore.rules` (step above) before turning sync on.
 To test locally without a real project: run `npx firebase-tools emulators:start --only auth,firestore --project demo-bq`, then set the config's `projectId` to `demo-bq`. Any `demo-*` project ID connects to the local emulators.
 
 ## Test

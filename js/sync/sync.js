@@ -4,6 +4,7 @@
 // changes from other devices with a three-way merge (see merge.js).
 import { firebaseConfig } from './firebase-config.js';
 import { plan, preferProfile, combineProfile } from './merge.js';
+import { pendingReports, markShared } from './reports.js';
 import { getState, onChange, save, migrate } from '../store.js';
 import { render } from '../router.js';
 import { toast } from '../ui.js';
@@ -122,6 +123,24 @@ function persistBase() {
 
 let running = false;
 let again = false;
+// ⚑ reports go once to the shared, create-only `reports` collection; a failure just retries on the next sync.
+async function shareReports(s) {
+  const items = pendingReports(getState().profiles);
+  if (!items.length || session !== s) return;
+  const { db, fsMod } = fb;
+  const sent = [];
+  for (const it of items) {
+    try {
+      await fsMod.addDoc(fsMod.collection(db, 'reports'), { ...it.doc, createdAt: fsMod.serverTimestamp() });
+      sent.push(it);
+    } catch { break; }
+  }
+  if (sent.length) {
+    markShared(getState().profiles, sent);
+    save();
+  }
+}
+
 async function reconcile() {
   if (!session || session.remote.profiles === null || session.remote.lists === null) return;
   if (running) {
@@ -172,6 +191,7 @@ async function reconcile() {
     s.firstPull = false;
     if (writes.length) setStatus({ state: 'syncing' });
     await Promise.all(writes);
+    await shareReports(s);
     if (session === s) {
       persistBase();
       setStatus(problem ? { state: 'error', error: problem } : { state: 'synced', lastSync: Date.now(), error: '' });

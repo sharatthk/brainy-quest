@@ -26,7 +26,7 @@ test('lesson units (English, Science, Coding) are well formed', async () => {
       } else if (q.t === 'fill') {
         assert.ok(q.s.includes('___') && q.a.length, u.id);
       } else if (q.t === 'order') {
-        assert.equal(subj.id, 'scratch', `${u.id}: order questions are Scratch scripts`);
+        assert.ok(subj.id === 'scratch' || u.section === 'python', `${u.id}: order questions are Scratch scripts or Python lines`);
         assert.ok(q.a.length >= 3 && new Set(q.a.map(l => l.trim())).size === q.a.length, `${u.id}: "${q.q}" needs 3+ different blocks`);
       } else assert.fail(`unknown type ${q.t}`);
     }
@@ -185,8 +185,12 @@ test('coding questions with code are well formed', async () => {
   assert.ok(withCode >= 40, `expected plenty of code questions, got ${withCode}`);
   for (const u of CODING_UNITS) {
     assert.ok(u.lessons.length >= 2 && u.lessons.length <= 3, `${u.id}: 2-3 lesson cards`);
-    assert.ok(u.questions.length >= 9 && u.questions.length <= 12, `${u.id}: 9-12 questions`);
-    assert.deepEqual(new Set(u.questions.map(q => q.t)), new Set(['mc', 'tap', 'fill']), `${u.id} mixes mc, tap and fill`);
+    assert.ok(u.questions.length >= 9 && u.questions.length <= 13, `${u.id}: 9-13 questions`);
+    assert.deepEqual(new Set(u.questions.map(q => q.t)), new Set(['mc', 'tap', 'fill', ...(u.section === 'python' ? ['order'] : [])]), `${u.id} mixes mc, tap and fill (and order in Python)`);
+    for (const q of u.questions.filter(x => x.t === 'order')) {
+      assert.ok(typeof q.out === 'string' && q.out, `${u.id}: Python order question states its output`);
+      for (const l of q.a) assert.ok(l.length <= 32 && l.match(/^ */)[0].length % 4 === 0, `${u.id}: "${l}" fits a phone and indents by 4`);
+    }
     for (const q of u.questions.filter(x => x.t === 'fill')) assert.ok(q.a[0].length > 1, `${u.id}: the Warm-up hint would give away "${q.a[0]}"`);
     for (const l of u.lessons) {
       for (const [, inner] of l.body.matchAll(/<pre><code>([\s\S]*?)<\/code><\/pre>/g)) assert.ok(!inner.includes('<'), `${u.id}: escape < inside <pre> in "${l.title}"`);
@@ -379,4 +383,15 @@ test('every Scratch Studio section ends with a "Make it in Scratch" challenge wh
       assert.doesNotThrow(() => block(m[1], m[2]), `${s.id}: "${l}"`);
     }
   }
+});
+
+test('Scratch project links: only scratch.mit.edu projects, cleaned', async () => {
+  const { scratchLink } = await import('../js/scratch/blocks.js');
+  assert.equal(scratchLink('https://scratch.mit.edu/projects/123456'), 'https://scratch.mit.edu/projects/123456/');
+  assert.equal(scratchLink(' scratch.mit.edu/projects/42/editor'), 'https://scratch.mit.edu/projects/42/');
+  assert.equal(scratchLink('https://scratch.mit.edu/projects/42/remixes'), null);
+  assert.equal(scratchLink('https://evil.example/scratch.mit.edu/projects/1'), null);
+  assert.equal(scratchLink('javascript:alert(1)'), null);
+  assert.equal(scratchLink('www.scratch.mit.edu/projects/7/#player'), 'https://scratch.mit.edu/projects/7/');
+  assert.equal(scratchLink(''), null);
 });

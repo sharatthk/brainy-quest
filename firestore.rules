@@ -5,5 +5,17 @@ service cloud.firestore {
     match /users/{uid}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }
+    // ⚑ word reports from Learn words: any signed-in family can add one; nobody can read, change or delete them
+    // through the app (the maintainer reads them in the Firebase console). Only a word, a list id and a day.
+    match /reports/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['kind', 'w', 'list', 'day', 'createdAt'])
+        && request.resource.data.kind == 'spelling'
+        && request.resource.data.w is string && request.resource.data.w.size() > 0 && request.resource.data.w.size() <= 60
+        && request.resource.data.list is string && request.resource.data.list.size() > 0 && request.resource.data.list.size() <= 60
+        && request.resource.data.day is string && request.resource.data.day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if false;
+    }
   }
 }
