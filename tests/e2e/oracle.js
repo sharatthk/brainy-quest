@@ -28,6 +28,8 @@
     const t = bub.textContent;
     if (!P.texts.includes(t)) P.texts.push(t);
     const b = bub.getBoundingClientRect();
+    // The test browser sometimes reports a 1px window for a moment (seen once in a full run): no real screen, skip it.
+    if (innerWidth < 200) return;
     if (b.right > innerWidth + 1 || b.left < -1) P.overflow.push(`"${t}" ${Math.round(b.left)}..${Math.round(b.right)} > ${innerWidth}`);
     if (document.documentElement.scrollWidth > innerWidth) P.overflow.push(`scrollWidth ${document.documentElement.scrollWidth} while "${t}" shows`);
     for (const el of document.querySelectorAll('main button, main input, main a.btn, main select, main textarea, main .icon-btn, header button, header a')) {

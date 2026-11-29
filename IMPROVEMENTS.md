@@ -10,8 +10,16 @@ Proposals from the end of each working session (see CLAUDE.md). Pick one with "d
    - Proposed: 2026-11-28.
 3. **Order questions in English.** The steps kind fits English too: putting sentences of a short story or the writing-process steps in order.
    - Proposed: 2026-11-28.
+4. **Check the space theme in the browser suite.** Screens are tested in the light theme only; a smoke pass in the dark "space" theme (contrast of card text, no white-on-white) would catch theme-only bugs.
+   - Proposed: 2026-11-29, after the card colors.
+5. **Spot style clashes in JS too.** `tools/css-check.mjs` reads the CSS; class names set in JS (`h('div', { class: ... })`) that have no CSS rule at all are typos or dead styles, and could be listed the same way.
+   - Proposed: 2026-11-29.
 
 ## Done
+
+- **CSS class clash check**: `tools/css-check.mjs` (run by `tests/css.test.mjs`, so by every release check) flags a class that is both a variant of one component and styled on its own; each allowed case is listed with its reason. It found one more clash (`.btn.ghost` vs the hidden `.ghost` placeholders), renamed to `.btn.outline`. Shipped in the "CSS clash check, squashed-card smoke check, Scratch card color" commit.
+- **Squashed cards in the smoke check**: every main screen now checks that cards of one kind in a grid are about the same size (it reports the Scratch card bug when the old class is put back). Same commit.
+- **Scratch Studio color**: pink on the home page, so it no longer looks like Spelling Bee. Same commit.
 
 - **Bug: Scratch Studio card squashed on the home page (user report)**: its class `scratch` clashed with the math column's `.scratch` boxes (30px wide, dashed). The card class is now `studio`, and the browser suite checks every home subject card has the full card size. Shipped in the "Fix the Scratch Studio card on the home page" commit.
 

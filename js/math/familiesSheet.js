@@ -14,7 +14,7 @@ export function viewFamilies({ n } = {}) {
       h('p', { class: 'muted' }, 'A family is a whole and the two parts that make it. 5, 4, 1 is a family: 4 + 1 = 5, 1 + 4 = 5, 5 − 1 = 4, 5 − 4 = 1.'),
       h('div', { class: 'row fam-actions' },
         h('a', { class: 'btn alt', href: '#/math/play/practice/fam-add/1' }, 'Practice families ›'),
-        h('button', { class: 'btn ghost no-print', onclick: () => window.print() }, '🖨️ Print'))),
+        h('button', { class: 'btn outline no-print', onclick: () => window.print() }, '🖨️ Print'))),
     // One number in detail
     h('section', { class: 'card stack' },
       h('h3', {}, `Families of ${pickN}`),

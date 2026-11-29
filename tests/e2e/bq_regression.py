@@ -1459,7 +1459,35 @@ def t_smoke(f):
     for path, sel in SMOKE_ROUTES:
         f.goto(path, wait=sel)
         f.check(f.page.evaluate('document.documentElement.scrollWidth') <= f.page.viewport_size['width'], f'{path}: page scrolls sideways')
+        squashed = f.page.evaluate(SQUASHED_JS)
+        f.check(not squashed, f'{path}: cards much smaller than the others in their grid (a style clash?): {squashed}')
     f.shot('smoke-last')
+
+
+# Cards in one grid should be about the same size: a card far narrower or shorter than its neighbours usually means it
+# picked up another component's styles (the Scratch Studio home card once shrank to a 30px box this way).
+SQUASHED_JS = '''() => {
+  const out = [];
+  for (const grid of document.querySelectorAll('main *')) {
+    if (getComputedStyle(grid).display !== 'grid') continue;
+    // Compare cards of one kind: siblings sharing their first class (hub-card, skill, list-card, mini-card, ...).
+    const groups = {};
+    for (const k of grid.children) {
+      const kind = k.classList[0];
+      if (kind && k.offsetParent !== null && getComputedStyle(k).gridColumnEnd === 'auto') (groups[kind] ||= []).push(k);
+    }
+    for (const kids of Object.values(groups)) {
+      if (kids.length < 3) continue;
+      const sizes = kids.map(k => k.getBoundingClientRect());
+      const widest = Math.max(...sizes.map(r => r.width)), tallest = Math.max(...sizes.map(r => r.height));
+      kids.forEach((k, i) => {
+        if (sizes[i].width < widest * 0.5 || sizes[i].height < tallest * 0.35)
+          out.push(`${k.className} "${k.textContent.trim().slice(0, 24)}" ${Math.round(sizes[i].width)}x${Math.round(sizes[i].height)} (others up to ${Math.round(widest)}x${Math.round(tallest)})`);
+      });
+    }
+  }
+  return out.slice(0, 5);
+}'''
 
 
 MIDDLE_MATH2 = ['num-types', 'frac-mixed', 'money-commission', 'alg-props', 'alg-both', 'alg-words', 'geo-basics', 'geo-shapes', 'geo-3d',
