@@ -13,6 +13,8 @@ Proposals from the end of each working session (see CLAUDE.md). Pick one with "d
 
 ## Done
 
+- **Bug: Scratch Studio card squashed on the home page (user report)**: its class `scratch` clashed with the math column's `.scratch` boxes (30px wide, dashed). The card class is now `studio`, and the browser suite checks every home subject card has the full card size. Shipped in the "Fix the Scratch Studio card on the home page" commit.
+
 - **Bug: leaving a quiz could finish it in the background**: after the last right answer, the short pause before the results kept running when you left, so the session (and its bonus or trophy coins) landed later on another screen. Found by a live test run; every quiz screen now checks it is still open. Shipped in the "Leaving a quiz no longer finishes it in the background" commit.
 
 - **Sync check in the emulators**: `tools/sync-check.sh` (also `tools/release-check.sh --sync`) runs two browser devices against the Firebase Auth and Firestore emulators (`tests/e2e/sync_emulator.py`, `firebase.json`): sign-in, the player saved to the cloud, a ⚑ report sent exactly once with only word, list and day, and the second device getting both. It found a stale "saved in this browser only" note on the Data card while signed in (now follows sign-in). Shipped in the "Sync emulator check, report view, more order questions" commit.

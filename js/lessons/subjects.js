@@ -9,6 +9,6 @@ export const SUBJECTS = [
   { id: 'english', title: 'Word Wizard', emoji: '📚', cls: 'eng', desc: 'Grammar, punctuation, vocabulary, reading, writing', sections: ENGLISH_SECTIONS, units: ENGLISH_UNITS },
   { id: 'science', title: 'Science Lab', emoji: '🔬', cls: 'sci', desc: 'Matter, forces, life, Earth and space', sections: SCIENCE_SECTIONS, units: SCIENCE_UNITS },
   { id: 'coding', title: 'Code Club', emoji: '💻', cls: 'code', desc: 'Computers, algorithms, Python and the web', sections: CODING_SECTIONS, units: CODING_UNITS },
-  { id: 'scratch', title: 'Scratch Studio', emoji: '🧩', cls: 'scratch', desc: 'Scratch programming: every block, from Motion to My Blocks', sections: SCRATCH_SECTIONS, units: SCRATCH_UNITS },
+  { id: 'scratch', title: 'Scratch Studio', emoji: '🧩', cls: 'studio', desc: 'Scratch programming: every block, from Motion to My Blocks', sections: SCRATCH_SECTIONS, units: SCRATCH_UNITS },
 ];
 export const subjectById = id => SUBJECTS.find(s => s.id === id);

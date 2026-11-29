@@ -1629,6 +1629,13 @@ def t_lesson_subjects(f):
     f.check(want in nxt and f.page.locator('.skill.suggested').inner_text().find(want) >= 0, f'Next up {nxt!r} / badge is not the 6th grade unit {want!r}')
     f.shot('english-grade6')
     set_profile_fields(f, settings={**p['settings'], 'grade': 0})
+    # Every subject card on the home screen has the same full card layout (the Scratch card once got a math class's styles)
+    f.goto('/')
+    boxes = f.page.locator('.hub-card').evaluate_all('cs => cs.map(c => [c.textContent.trim().slice(0, 20), Math.round(c.getBoundingClientRect().width), Math.round(c.getBoundingClientRect().height)])')
+    widest = max(w for _, w, _ in boxes)
+    odd = [b for b in boxes if b[1] < widest * 0.9 and 'Stickers' not in b[0] and 'Shop' not in b[0] and 'Trophies' not in b[0] and 'Grown' not in b[0]]
+    f.check(not odd, f'home subject cards with a broken layout: {odd}')
+    f.shot('home-cards')
     for subj, title in (('science', 'Science Lab'), ('coding', 'Code Club'), ('scratch', 'Scratch Studio')):
         f.goto('/')
         card = f.page.locator('.hub-card', has_text=title)
