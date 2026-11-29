@@ -696,6 +696,10 @@ def eng_answer(f, right=True, unit=None, subject='english'):
         for j in idx:
             words.nth(j).click()
         card.get_by_role('button', name='Check ✓').click()
+    elif o['t'] == 'order':
+        for k in (o['order'] if right else list(reversed(o['order']))):
+            card.locator(f'.order-pool [data-i="{k}"]').click()
+        card.get_by_role('button', name='Check ✓').click()
     else:
         card.get_by_label('your answer').fill(o['text'] if right else 'zzz')
         card.get_by_label('your answer').press('Enter')
@@ -720,6 +724,8 @@ def play_eng(f, unit=None, wrong=(), warmup=False, seen=None, max_q=30, subject=
             elif o['t'] == 'tap':
                 want = f'Tap {o["count"]} word'
                 f.check(o['hint'] and want in o['hint'], f'Warm-up tap hint {o["hint"]!r} lacks "{want}"')
+            elif o['t'] == 'order':
+                f.check(o['given'] == 1 and 'first block is in place' in (o['hint'] or ''), f'Warm-up order question did not place the first block: {o!r}')
             else:
                 f.check(o['hint'] and ('It starts with' in o['hint'] or 'Use one of these marks' in o['hint']), f'Warm-up fill hint missing: {o["hint"]!r}')
         if i in wrong and o['t'] == 'fill':
@@ -1042,6 +1048,8 @@ def t_spelling(f):
     # ---- One Bee Champions rows show built-in example sentences
     f.goto('/spelling/words/woc24-one-champions')
     f.check('The sailors stored the ropes abaft the mast.' in f.page.locator('.lw-row', has_text='abaft').first.inner_text(), 'the sentence for "abaft" is missing')
+    f.goto('/spelling/words/woc24-two-champions')
+    f.check('The aardvark licked up ants' in f.page.locator('.lw-row', has_text='aardvark').first.inner_text(), 'the Two Bee sentence for "aardvark" is missing')
     # ---- Word hive
     f.goto('/spelling/words/starter-1/hive')
     f.shot('hive')
@@ -1640,10 +1648,13 @@ def t_lesson_subjects(f):
     f.check(f.page.locator('.lesson .sb-bool').count() >= 1, 'the If lesson has no true/false block')
     f.shot('scratch-blocks-lesson')
     f.goto('/scratch/quiz/sc-if/3', wait='.stage .q-card')
-    seen_blocks = False
+    seen_blocks = seen_order = False
     for _ in range(12):
         if f.done():
             break
+        if f.page.locator('.stage .q-card .order-pool').count() and not seen_order:
+            seen_order = True
+            f.shot('scratch-order-question')
         blk = f.page.locator('.stage .q-card .q-blocks')
         if blk.count():
             seen_blocks = True
@@ -1658,6 +1669,26 @@ def t_lesson_subjects(f):
             nxt.click()
         f.wait_next()
     f.check(seen_blocks, 'no block picture shown in the If, Then, Else Expert quiz')
+    f.check(seen_order, 'no "put the blocks in order" question in the If, Then, Else Expert quiz')
+    # A wrong order shows the right script; the Warm-up places the first block
+    found_order = False
+    for _ in range(60):  # the Warm-up asks 6 of the unit's questions: start again until the order one comes up
+        if not f.page.locator('.stage .q-card').count() or f.done():
+            f.goto('/scratch/quiz/sc-loops/1', wait='.stage .q-card')
+        if f.page.locator('.stage .q-card .order-pool').count():
+            found_order = True
+            card = f.page.locator('.stage .q-card').last
+            f.check(card.locator('.order-script .locked').count() == 1, 'the Warm-up did not place the first block')
+            f.mark()
+            eng_answer(f, right=False, unit='sc-loops', subject='scratch')
+            card.locator('.fb.bad').wait_for(timeout=3000)
+            f.check(card.locator('.fb.bad > .q-blocks').count() == 1, 'a wrong order does not show the right script')
+            f.shot('scratch-order-miss')
+            break
+        f.mark()
+        eng_answer(f, unit='sc-loops', subject='scratch')
+        f.wait_next()
+    f.check(found_order, 'no order question in the Wait, Repeat and Forever Warm-up')
 
 
 TESTS = [

@@ -4,14 +4,18 @@ Proposals from the end of each working session (see CLAUDE.md). Pick one with "d
 
 ## Pending
 
-1. **Quiz Scratch scripts by building them.** Scratch Studio asks about scripts with pictures; a "put the blocks in order" question (tap blocks into a script) would practice building, not just reading.
-   - Proposed: 2026-11-28, after Scratch Studio.
-2. **Sentences for Two Bee and Three Bee Champions.** One Bee now has a sentence for all 915 words; Two Bee (1,683) and Three Bee (953) still rely on the online dictionary.
+1. **Scratch projects to try at home.** Each Scratch Studio section could end with a short "Make it in Scratch" challenge card (a goal, the blocks to use, a hint), with a checkbox the kid ticks when done and grown-ups see in This week.
+   - Proposed: 2026-11-28, after the order questions.
+2. **Drag to reorder blocks.** Order questions are tap-to-place; dragging a block into a gap (with keyboard support) would feel more like real Scratch on desktop.
    - Proposed: 2026-11-28.
-3. **A Scratch quest.** Daily quests cover math, English, spelling, science and coding but not Scratch Studio; add "Get N Scratch answers right" (check the quest oracle in the browser suite).
+3. **Spot-check Champions sentences by ear.** 4,000 written sentences are tested for using the word, not for sounding right read aloud; a content-review option that prints a random 30 per list (and a Learn words "report" button) would catch odd ones.
    - Proposed: 2026-11-28.
 
 ## Done
+
+- **Put the blocks in order**: a new `order` question type for Scratch Studio (tap blocks from a pile to build the script; the Warm-up places the first block; a miss shows the right script), with 16 order questions across the units. Shipped in the "Order-the-blocks questions, Champions sentences, Scratch quest" commit.
+- **Sentences for Two Bee and Three Bee Champions**: every Champions word with a meaning (all three lists) now has an example sentence (`champTwoSentences.js`, `champThreeSentences.js`), loaded with the list. Same commit.
+- **A Scratch quest**: "Get N Scratch answers right" joins the daily quests. Same commit.
 
 - **Scratch Studio (user request)**: a new subject teaching every Scratch block category in 28 units and 10 sections (Getting Started, Motion, Looks & Sound, Events, Control, Sensing, Operators, Variables/Lists/My Blocks, Pen & Extensions, Making Projects), with Scratch-style block pictures drawn in HTML and CSS (`js/scratch/blocks.js`) in lessons and questions. Shipped in the "Scratch Studio, One Bee sentences, tricky meanings chip" commit.
 - **The last Champions meanings**: the 85 words were looked up in two online dictionaries; only 5 were found there. Those 5 and 23 more that could be explained with confidence were added (3,494 of 3,551 now); 57 very rare words still look up online. Same commit.

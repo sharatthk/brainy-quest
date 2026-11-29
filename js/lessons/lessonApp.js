@@ -1,6 +1,6 @@
 // Lesson subjects (English, Science, Coding): lesson cards, star-tier quizzes and mistake review.
 // One engine for every subject in js/lessons/subjects.js; each keeps its progress in p[subject.id].
-import { script } from '../scratch/blocks.js';
+import { script, block } from '../scratch/blocks.js';
 import { h, onEnter, advanceDelay } from '../ui.js';
 import { lessonExamples } from './examples.js';
 import { suggestedUnit } from './grades.js';
@@ -173,7 +173,9 @@ export function lessonViews(subj) {
           setTimeout(go, advanceDelay(1500));
         } else {
           const btn = h('button', { class: 'btn big', onclick: go }, 'Got it ›');
-          fb.replaceChildren(h('div', { class: 'fb bad' }, h('p', { class: 'fb-title' }, `The answer: ${Array.isArray(q.a) ? q.a.join(', ') : q.a}`), q.e ? h('p', { class: 'fb-hint' }, `💡 ${q.e}`) : null, examplesBlock(item), h('div', { class: 'row center' }, btn)));
+          const answer = q.t === 'order' ? [h('p', { class: 'fb-title' }, 'The answer: the blocks go in this order'), blocksEl(q.a)]
+            : [h('p', { class: 'fb-title' }, `The answer: ${Array.isArray(q.a) ? q.a.join(', ') : q.a}`)];
+          fb.replaceChildren(h('div', { class: 'fb bad' }, ...answer, q.e ? h('p', { class: 'fb-hint' }, `💡 ${q.e}`) : null, examplesBlock(item), h('div', { class: 'row center' }, btn)));
           btn.focus();
           onKey = e => e.key === 'Enter' && go();
         }
@@ -198,6 +200,44 @@ export function lessonViews(subj) {
         });
         card.append(box);
         onKey = e => box.querySelector(`[data-key="${e.key}"]:not([disabled])`)?.click();
+      } else if (q.t === 'order') {
+        // Put the blocks in order (Scratch Studio): tap blocks from the pile to stack them into a script.
+        const given = item.given || 0;
+        const pieceOf = k => {
+          const m = /^( *)(\w+) (.*)$/.exec(q.a[k]);
+          const el = h('button', { class: 'order-piece', 'data-i': String(k), 'aria-label': `block ${m[3].replace(/\s*::\s*\w+/g, '').replace(/[()[\]<>]/g, '').replace(/ v\b/g, '')}` });
+          el.innerHTML = block(m[2], m[3]);
+          el.dataset.depth = String(m[1].length / 2);
+          return el;
+        };
+        let checkBtn = null;
+        const built = h('div', { class: 'order-script', 'aria-label': 'your script' });
+        const pile = h('div', { class: 'order-pool' });
+        const place = el => {
+          built.append(el);
+          el.style.marginLeft = `${Number(el.dataset.depth) * 1.1}rem`;
+          if (checkBtn) checkBtn.disabled = pile.children.length > 0;
+        };
+        for (let k = 0; k < given; k++) { const el = pieceOf(k); el.disabled = true; el.classList.add('locked'); place(el); }
+        shuffle(q.a.map((_, k) => k).slice(given)).forEach(k => {
+          const el = pieceOf(k);
+          el.addEventListener('click', () => {
+            if (answered) return;
+            if (el.parentNode === pile) place(el);
+            else { el.style.marginLeft = ''; pile.append(el); checkBtn.disabled = true; }
+          });
+          pile.append(el);
+        });
+        checkBtn = h('button', { class: 'btn big', disabled: true, onclick: () => {
+          if (answered || pile.children.length) return;
+          const got = [...built.children].map(el => Number(el.dataset.i));
+          const ok = got.every((k, pos) => k === pos);
+          [...built.children].forEach((el, pos) => { el.disabled = true; el.classList.add(Number(el.dataset.i) === pos ? 'ok' : 'bad'); });
+          checkBtn.remove();
+          done(ok, built);
+        } }, 'Check ✓');
+        card.append(h('p', { class: 'q-hint' }, item.hint || 'Tap the blocks in order to build the script, then press Check. Tap a block again to take it back.'),
+          built, pile, h('div', { class: 'row center' }, checkBtn));
       } else if (q.t === 'tap') {
         const want = new Set(q.a.map(w => cleanWord(w).toLowerCase()));
         const words = q.s.split(/\s+/);

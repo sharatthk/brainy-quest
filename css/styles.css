@@ -762,3 +762,15 @@ body:has(.speed-hud) #toasts { top: calc(9.5rem + env(safe-area-inset-top)); } /
 /* Tricky meanings waiting on the spelling home */
 .tricky-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.4rem 0 0.8rem; }
 .tricky-chips .chip { display: inline-block; padding: 0.45rem 0.9rem; border-radius: 18px; background: var(--warn-bg); color: var(--ink); font-weight: 800; text-decoration: none; box-shadow: inset 0 0 0 2px #ffc93c; }
+
+/* Put the blocks in order (Scratch Studio) */
+.order-script { align-self: stretch; min-height: 3rem; display: flex; flex-direction: column; align-items: flex-start; padding: 0.6rem; border: 2px dashed var(--line); border-radius: 14px; background: var(--bg2); }
+.order-script:empty::before { content: "Your script goes here"; color: var(--muted); font-weight: 700; }
+.order-pool { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin: 0.8rem 0; }
+.order-piece { border: 0; background: none; padding: 0; cursor: pointer; max-width: 100%; border-radius: 6px; font: 700 0.88rem/1.25 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.order-piece .sb { box-shadow: inset 0 -2px rgba(0, 0, 0, 0.18), 0 2px 0 rgba(0, 0, 0, 0.12); }
+.order-script .order-piece { margin-bottom: 1px; }
+.order-piece.locked { cursor: default; opacity: 0.9; }
+.order-piece.ok { outline: 3px solid var(--good); outline-offset: 1px; }
+.order-piece.bad { outline: 3px solid var(--bad, #e5484d); outline-offset: 1px; }
+.order-piece:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }

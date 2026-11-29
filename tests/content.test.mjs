@@ -25,6 +25,9 @@ test('lesson units (English, Science, Coding) are well formed', async () => {
         for (const a of q.a) assert.equal(words.filter(w => w === a.toLowerCase()).length, 1, `${u.id}: "${a}" must appear exactly once in "${q.s}"`);
       } else if (q.t === 'fill') {
         assert.ok(q.s.includes('___') && q.a.length, u.id);
+      } else if (q.t === 'order') {
+        assert.equal(subj.id, 'scratch', `${u.id}: order questions are Scratch scripts`);
+        assert.ok(q.a.length >= 3 && new Set(q.a.map(l => l.trim())).size === q.a.length, `${u.id}: "${q.q}" needs 3+ different blocks`);
       } else assert.fail(`unknown type ${q.t}`);
     }
   }
@@ -352,9 +355,15 @@ test('Scratch Studio: every block picture draws, and every block category is tau
   assert.match(html, /sb-else/);
 });
 
-test('One Bee Champions words all have an example sentence that uses the word', async () => {
+test('Champions words with a meaning have an example sentence that uses the word', async () => {
   const { loadMeanings } = await import('../js/spelling/words.js');
-  const l = BUILTIN_LISTS.find(x => x.id === 'woc24-one-champions');
-  await loadMeanings(l);
-  for (const w of l.words) assert.ok(w.sent && w.sent.toLowerCase().includes(w.w.toLowerCase()), `${w.w}: ${w.sent}`);
+  for (const id of ['woc24-one-champions', 'woc24-two-champions', 'woc24-three-champions']) {
+    const l = BUILTIN_LISTS.find(x => x.id === id);
+    await loadMeanings(l);
+    for (const w of l.words.filter(x => x.def)) assert.ok(w.sent && w.sent.toLowerCase().includes(w.w.toLowerCase()), `${id} ${w.w}: ${w.sent}`);
+  }
+  for (const [file, id] of [['champTwoSentences', 'woc24-two-champions'], ['champThreeSentences', 'woc24-three-champions'], ['champOneSentences', 'woc24-one-champions']]) {
+    const words = new Set(BUILTIN_LISTS.find(x => x.id === id).words.map(w => w.w));
+    for (const k of Object.keys((await import(`../js/spelling/${file}.js`)).default)) assert.ok(words.has(k), `${file}: "${k}" is not in ${id}`);
+  }
 });

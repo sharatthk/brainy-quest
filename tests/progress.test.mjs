@@ -102,3 +102,11 @@ test('gap skills follow the grade, or weak skills without one', async () => {
   p.math.skills['mul-2x1'].recent = [0, 0, 1, 0, 0];
   assert.deepEqual(gapSkills(p).map(s => s.id), ['mul-2x1'], 'no grade: weak recent accuracy');
 });
+
+test('a Scratch quest is filled by Scratch Studio answers only', () => {
+  const p = { id: 'p', quests: { day: 'D', starsAt: 0, list: [{ id: 'scratch', goal: 5, progress: 0, done: false }], bonus: false, fresh: [] } };
+  assert.equal(questText(p.quests.list[0]), 'Get 5 Scratch answers right');
+  assert.equal(questEvent(p, 'D', { type: 'session', subject: 'coding', correct: 6 }).done.length, 0, 'coding answers do not count');
+  assert.equal(questEvent(p, 'D', { type: 'session', subject: 'scratch', correct: 5 }).done[0].id, 'scratch');
+  assert.ok(Array.from({ length: 60 }, (_, d) => pickQuests(`2026-12-${d}`, 'p1')).flat().some(q => q.id === 'scratch'), 'the Scratch quest comes up');
+});

@@ -154,6 +154,10 @@ async ({ unitId, subject = 'english' }) => {
         const want = new Set(q.a.map(w => C.cleanWord(w).toLowerCase()));
         return { t: 'tap', unit: u.id, answer: q.a.join(', '), indices: taps.map((w, i) => (want.has(C.cleanWord(w).toLowerCase()) ? i : -1)).filter(i => i >= 0), count: q.a.length, hint: card.querySelector('.q-hint')?.textContent || null };
       }
+      if (q.t === 'order' && card.querySelector('.order-pool') && q.q === prompt) {
+        const locked = card.querySelectorAll('.order-script .locked').length;
+        return { t: 'order', unit: u.id, answer: `${q.a.length} blocks`, order: q.a.map((_, k) => k).slice(locked), hint: card.querySelector('.q-hint')?.textContent || null, given: locked };
+      }
       if (q.t === 'fill' && fill && fill.textContent.replace(/\s+/g, ' ').trim() === q.s.split('___').join('').replace(/\s+/g, ' ').trim()) {
         return { t: 'fill', unit: u.id, answer: q.a.join(', '), text: q.a[0], hint: card.querySelector('.q-hint')?.textContent || null };
       }

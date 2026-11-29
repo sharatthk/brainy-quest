@@ -8,14 +8,15 @@ export const LESSON_TIERS = [
   { name: 'Expert', label: 'Every question, at most 1 miss', count: Infinity },
 ];
 
-// The questions of one tier quiz: [{ idx, choices?, hint? }]. The Warm-up trims multiple choice to
-// two options and says how many words to tap or what a fill-in starts with.
+// The questions of one tier quiz: [{ idx, choices?, hint?, given? }]. The Warm-up trims multiple choice to
+// two options, says how many words to tap or what a fill-in starts with, and places the first block of an order question.
 export function quizItems(unit, tier, rng = Math.random) {
   const order = shuffle(unit.questions.map((_, k) => k), rng).slice(0, LESSON_TIERS[tier - 1].count);
   return order.map(idx => {
     const q = unit.questions[idx];
     if (tier !== 1) return { idx };
     if (q.t === 'mc') return { idx, choices: shuffle([q.a, pick(q.c.filter(c => c !== q.a), rng)], rng) };
+    if (q.t === 'order') return { idx, given: 1, hint: 'The first block is in place. Tap the rest in order, then press Check.' };
     if (q.t === 'tap') return { idx, hint: `Tap ${q.a.length} ${q.a.length === 1 ? 'word' : 'words'}, then press Check.` };
     if (/^[^\p{L}\p{N}]$/u.test(q.a[0])) return { idx, hint: 'Use one of these marks: . ? !' };
     return { idx, hint: `It starts with "${q.a[0][0]}".` };

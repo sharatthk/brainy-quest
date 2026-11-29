@@ -34,6 +34,7 @@ export const SCRATCH_UNITS = [
     { t: 'mc', q: 'What do we call a stack of blocks joined together?', c: ['A script', 'A backdrop', 'A costume', 'A stage'], a: 'A script', e: 'Blocks snapped together make a script.' },
     { t: 'mc', q: 'Where in the editor do you drag blocks to build scripts?', c: ['The code area', 'The stage', 'The sprite pane', 'The menu bar'], a: 'The code area', e: 'The code area in the middle is where scripts are built.' },
     { t: 'mc', q: 'What does clicking the green flag usually do?', c: ['Starts the project', 'Deletes the sprite', 'Saves the project', 'Stops every sound'], a: 'Starts the project', e: 'Scripts that start with "when green flag clicked" run when you click the flag.' },
+    { t: 'order', q: 'Build a script that says Hello! when the green flag is clicked, then says Bye!', a: ['events when green flag clicked', 'looks say [Hello!] for (2) seconds', 'looks say [Bye!] for (2) seconds'], e: 'The hat block goes on top, then blocks run from top to bottom.' },
     { t: 'fill', q: 'Finish the sentence.', s: 'The pictures on the stage are called ___.', a: ['backdrops', 'backdrop'], e: 'The stage shows backdrops; sprites have costumes.' },
     { t: 'mc', q: 'Why does every block category have its own color?', c: ['So you can find blocks quickly', 'To make the project run faster', 'Colors change what the block does', 'Only blue blocks work'], a: 'So you can find blocks quickly', e: 'Motion is blue, Looks is purple and so on, so the color shows where a block lives.' },
   ]),
@@ -79,6 +80,7 @@ export const SCRATCH_UNITS = [
     { t: 'mc', q: 'A sprite faces right (90). It runs this block. Which way does it face now?', blocks: ['motion turn right (90) degrees'], c: ['Down', 'Up', 'Left', 'Right'], a: 'Down', e: 'Turning right a quarter turn from facing right points it down (180).' },
     { t: 'mc', q: 'What happens with a negative number?', blocks: ['motion move (-10) steps'], c: ['The sprite moves backward', 'Nothing at all', 'The sprite turns around', 'The project stops'], a: 'The sprite moves backward', e: 'Negative steps move the other way.' },
     { t: 'mc', q: 'Which block makes a sprite face your mouse?', c: ['point towards mouse-pointer', 'move 10 steps', 'turn right 15 degrees', 'go to x: 0 y: 0'], a: 'point towards mouse-pointer', e: '"point towards" turns the sprite to face something.' },
+    { t: 'order', q: 'Make the sprite face right, then walk 50 steps, then turn around.', a: ['events when green flag clicked', 'motion point in direction (90)', 'motion move (50) steps', 'motion turn right (180) degrees'], e: 'Point first, then move, then a half turn (180 degrees) turns it around.' },
     { t: 'fill', q: 'Finish the sentence.', s: 'Motion blocks are colored ___.', a: ['blue'], e: 'Motion blocks are blue.' },
   ]),
 
@@ -94,6 +96,7 @@ export const SCRATCH_UNITS = [
     { t: 'mc', q: 'How long does this glide take?', blocks: ['motion glide (3) secs to x: (0) y: (0)'], c: ['3 seconds', '0 seconds', '1 second', 'It is instant'], a: '3 seconds', e: 'The first number is how many seconds the slide takes.' },
     { t: 'mc', q: 'What is "x position"?', c: ['A reporter that holds the sprite’s x', 'A block that moves the sprite', 'A sound effect', 'A kind of backdrop'], a: 'A reporter that holds the sprite’s x', e: 'Round reporter blocks hold values like x position.' },
     { t: 'mc', q: 'Which block puts a sprite somewhere surprising each time?', c: ['go to random position', 'go to x: 0 y: 0', 'change x by 10', 'point in direction 90'], a: 'go to random position', e: 'The random position option picks a new spot each time.' },
+    { t: 'order', q: 'Start in the middle, then glide to the right edge, then jump back to the middle.', a: ['events when green flag clicked', 'motion go to x: (0) y: (0)', 'motion glide (2) secs to x: (240) y: (0)', 'motion set x to (0)'], e: 'go to puts it in the middle, glide slides right, set x to 0 jumps back.' },
     { t: 'fill', q: 'Finish the block that moves a sprite right without turning it.', s: 'change ___ by 10', a: ['x'], e: 'Changing x moves left or right.' },
   ]),
 
@@ -121,6 +124,7 @@ export const SCRATCH_UNITS = [
     { t: 'mc', q: 'Which block makes a speech bubble that goes away by itself?', c: ['say Hello! for 2 seconds', 'say Hello!', 'think Hmm...', 'show'], a: 'say Hello! for 2 seconds', e: 'The timed version hides the bubble after the time.' },
     { t: 'mc', q: 'What does this sprite do?', blocks: ['events when green flag clicked', 'looks say [Hi!] for (2) seconds', 'looks say [Bye!] for (2) seconds'], c: ['Says Hi! then Bye!', 'Says Bye! then Hi!', 'Says both at once', 'Says only Bye!'], a: 'Says Hi! then Bye!', e: 'Blocks run from top to bottom, one after another.' },
     { t: 'mc', q: 'How do you clear a bubble that stays?', c: ['Use a say block with nothing in it', 'Click the green flag twice', 'Delete the sprite', 'Change the backdrop'], a: 'Use a say block with nothing in it', e: 'An empty say removes the bubble.' },
+    { t: 'order', q: 'Make the sprite think first, then say the answer.', a: ['events when this sprite clicked', 'looks think [Hmm...] for (2) seconds', 'looks say [I know!] for (2) seconds'], e: 'The hat starts it, the thought comes first, then the speech.' },
     { t: 'fill', q: 'Finish the sentence.', s: 'A cloud-shaped bubble comes from the ___ block.', a: ['think'], e: '"think" shows a thought cloud; "say" shows a speech bubble.' },
   ]),
 
@@ -135,6 +139,7 @@ export const SCRATCH_UNITS = [
     { t: 'mc', q: 'Which reporter tells you which costume is showing?', c: ['costume number', 'x position', 'answer', 'timer'], a: 'costume number', e: 'The costume number reporter holds the number of the current costume.' },
     { t: 'mc', q: 'What does this script make?', blocks: ['events when green flag clicked', 'control forever', '  motion move (10) steps', '  looks next costume', '  control wait (0.2) seconds'], c: ['A walking animation', 'A spinning top', 'A sound loop', 'A drawing'], a: 'A walking animation', e: 'Moving while switching costumes looks like walking.' },
     { t: 'mc', q: 'You want the sprite in its "jump" costume. Which block?', c: ['switch costume to jump', 'next costume', 'next backdrop', 'go to front layer'], a: 'switch costume to jump', e: '"switch costume to" picks one costume by name.' },
+    { t: 'order', q: 'Build a walking animation that never stops.', a: ['events when green flag clicked', 'control forever', '  motion move (10) steps', '  looks next costume', '  control wait (0.2) seconds'], e: 'Inside forever: move, switch costume, wait so you can see it.' },
     { t: 'fill', q: 'Finish the sentence.', s: 'Showing costumes one after another quickly makes an ___.', a: ['animation'], e: 'Like a flip book, quick costume changes make animation.' },
   ]),
 
@@ -180,6 +185,7 @@ export const SCRATCH_UNITS = [
     { t: 'mc', q: 'Which hat block uses the microphone?', c: ['when loudness > 10', 'when this sprite clicked', 'when green flag clicked', 'when space key pressed'], a: 'when loudness > 10', e: 'Loudness comes from the microphone.' },
     { t: 'mc', q: 'A sprite has two scripts, each starting with "when green flag clicked". What happens on the flag?', c: ['Both scripts run at the same time', 'Only the top one runs', 'Neither runs', 'They take turns forever'], a: 'Both scripts run at the same time', e: 'Every script with that hat starts together.' },
     { t: 'mc', q: 'Which hat starts a script when the scene changes to "castle"?', c: ['when backdrop switches to castle', 'when castle key pressed', 'when this sprite clicked', 'switch backdrop to castle'], a: 'when backdrop switches to castle', e: '"switch backdrop to" changes it; "when backdrop switches to" reacts to it.' },
+    { t: 'order', q: 'When the space key is pressed, jump up, then come back down.', a: ['events when [space v] key pressed', 'motion change y by (50)', 'control wait (0.3) seconds', 'motion change y by (-50)'], e: 'Up by 50, a short wait, then down by 50.' },
     { t: 'fill', q: 'Finish the hat block.', s: 'when this sprite ___', a: ['clicked'], e: '"when this sprite clicked" runs when you click the sprite.' },
   ]),
 
@@ -193,6 +199,7 @@ export const SCRATCH_UNITS = [
     { t: 'mc', q: 'How is "broadcast and wait" different from "broadcast"?', c: ['It waits until the receiving scripts finish', 'It sends the message twice', 'It sends nothing', 'It only works on the stage'], a: 'It waits until the receiving scripts finish', e: '"and wait" pauses the sender until everyone is done.' },
     { t: 'mc', q: 'Who names a message like "next level"?', c: ['You do', 'Scratch picks it', 'The stage does', 'It must be "message1"'], a: 'You do', e: 'You can make a new message with any name.' },
     { t: 'mc', q: 'Your game ends when the player loses. What is a good way to tell every sprite?', c: ['broadcast game over', 'say game over', 'hide', 'play sound Meow'], a: 'broadcast game over', e: 'Broadcasting reaches every sprite at once.' },
+    { t: 'order', q: 'The cat says Game over, then tells every sprite with a message, then stops everything.', a: ['looks say [Game over] for (2) seconds', 'events broadcast [game over v] and wait', 'control stop [all v]'], e: 'Stop all must be last, or nothing after it would run.' },
     { t: 'fill', q: 'Finish the hat block.', s: 'when I ___ [game over]', a: ['receive'], e: '"when I receive" reacts to a broadcast.' },
   ]),
 
@@ -209,6 +216,7 @@ export const SCRATCH_UNITS = [
     { t: 'mc', q: 'What color are Control blocks?', c: ['Orange', 'Purple', 'Green', 'Pink'], a: 'Orange', e: 'Control blocks are orange.' },
     { t: 'mc', q: 'Why add a wait block in this script?', blocks: ['looks switch costume to [happy v]', 'control wait (1) seconds', 'looks switch costume to [sad v]'], c: ['So you can see the happy costume', 'So it runs faster', 'So the sound plays', 'Wait blocks are needed in every script'], a: 'So you can see the happy costume', e: 'Without the wait, it would switch to sad too fast to see happy.' },
     { t: 'mc', q: 'Which loop should check for arrow keys during a whole game?', c: ['forever', 'repeat 2', 'wait 1 seconds', 'stop all'], a: 'forever', e: 'Keys must be checked all the time, so use forever.' },
+    { t: 'order', q: 'Draw a square: build the loop.', a: ['pen pen down', 'control repeat (4)', '  motion move (100) steps', '  motion turn right (90) degrees'], e: 'Pen down first, then repeat 4 times: move, then turn 90.' },
     { t: 'fill', q: 'Finish the sentence.', s: 'A block that runs other blocks again and again is called a ___.', a: ['loop'], e: 'repeat and forever are loops.' },
   ]),
 
@@ -224,6 +232,7 @@ export const SCRATCH_UNITS = [
     { t: 'mc', q: 'This if is not in a loop. How many times does it check?', blocks: ['events when green flag clicked', 'control if <touching [edge v]? :: sensing> then', '  looks say [Edge!]'], c: ['Once', 'Forever', 'Ten times', 'Never'], a: 'Once', e: 'Put an if inside forever to keep checking.' },
     { t: 'mc', q: 'What does this do?', blocks: ['control repeat until <touching [edge v]? :: sensing>', '  motion move (5) steps'], c: ['Moves until it touches the edge, then stops', 'Moves forever', 'Never moves', 'Moves 5 steps once'], a: 'Moves until it touches the edge, then stops', e: 'repeat until loops until the condition becomes true.' },
     { t: 'mc', q: 'Which block pauses until the space key is pressed?', c: ['wait until key space pressed?', 'wait 1 seconds', 'forever', 'if key space pressed? then'], a: 'wait until key space pressed?', e: '"wait until" pauses until its condition is true.' },
+    { t: 'order', q: 'Keep checking: if the sprite touches the edge, say Ouch!', a: ['events when green flag clicked', 'control forever', '  control if <touching [edge v]? :: sensing> then', '    looks say [Ouch!] for (1) seconds'], e: 'The if goes inside forever so it keeps checking.' },
     { t: 'fill', q: 'Finish the sentence.', s: 'In if then else, the ___ part runs when the condition is false.', a: ['else'], e: 'The else part is for false.' },
   ]),
 
@@ -237,6 +246,7 @@ export const SCRATCH_UNITS = [
     { t: 'mc', q: 'Why use "delete this clone"?', c: ['To remove clones you no longer need', 'To delete the original sprite', 'To erase pen drawings', 'To stop all sounds'], a: 'To remove clones you no longer need', e: 'Too many clones slow things down, and there is a limit.' },
     { t: 'mc', q: 'Which block works like clicking the red stop sign?', c: ['stop all', 'stop this script', 'wait 1 seconds', 'hide'], a: 'stop all', e: '"stop all" stops the whole project.' },
     { t: 'mc', q: 'A good use for clones is...', c: ['Lots of falling raindrops', 'Changing the backdrop', 'Asking a question', 'Making the stage bigger'], a: 'Lots of falling raindrops', e: 'One raindrop sprite can make many clones.' },
+    { t: 'order', q: 'Each new clone goes somewhere random, waits, then disappears.', a: ['control when I start as a clone', 'motion go to [random position v]', 'control wait (1) seconds', 'control delete this clone'], e: 'delete this clone has no bottom bump, so it is always last.' },
     { t: 'fill', q: 'Finish the block.', s: 'stop this ___', a: ['script'], e: '"stop this script" stops only the script it is in.' },
   ]),
 
@@ -267,6 +277,7 @@ export const SCRATCH_UNITS = [
     { t: 'mc', q: 'Which reporter uses the microphone?', c: ['loudness', 'username', 'timer', 'answer'], a: 'loudness', e: 'loudness measures sound from the microphone.' },
     { t: 'mc', q: 'How can the dog find out the cat’s x position?', c: ['x position of Cat', 'touching Cat?', 'answer', 'go to Cat'], a: 'x position of Cat', e: 'The "of" block reads values from another sprite.' },
     { t: 'mc', q: 'Which block would make a birthday countdown know this year?', c: ['current year', 'timer', 'loudness', 'mouse x'], a: 'current year', e: '"current" can report the year, month, day and time.' },
+    { t: 'order', q: 'Ask for a name, then greet the player.', a: ['events when green flag clicked', 'sensing ask [What is your name?] and wait', 'looks say (join [Hi ] (answer :: sensing) :: operators) for (2) seconds'], e: 'You must ask before answer holds the name.' },
     { t: 'fill', q: 'Finish the sentence.', s: 'After "ask and wait", the typed text is in the ___ block.', a: ['answer'], e: 'It goes into answer.' },
   ]),
 
@@ -327,6 +338,7 @@ export const SCRATCH_UNITS = [
     { t: 'mc', q: 'Why set the score to 0 when the green flag is clicked?', c: ['So each game starts fresh', 'To make it count faster', 'Because variables need a hat', 'To hide the score'], a: 'So each game starts fresh', e: 'Otherwise the old score would stay from last time.' },
     { t: 'mc', q: 'Which variable should every sprite share?', c: ['score (for all sprites)', 'my speed (this sprite only)', 'each clone’s color', 'none of them'], a: 'score (for all sprites)', e: 'A score that everyone changes should be for all sprites.' },
     { t: 'mc', q: 'What color are Variables blocks?', c: ['Orange', 'Blue', 'Green', 'Purple'], a: 'Orange', e: 'Variables blocks are a darker orange than Control.' },
+    { t: 'order', q: 'Each time the sprite is clicked, add a point, then show the score.', a: ['events when this sprite clicked', 'variables change [score v] by (1)', 'looks say (score :: variables) for (1) seconds'], e: 'Change the score first, then show the new value.' },
     { t: 'fill', q: 'Finish the block that adds one point.', s: '___ [score] by 1', a: ['change'], e: '"change score by 1" adds 1.' },
   ]),
 
@@ -341,6 +353,7 @@ export const SCRATCH_UNITS = [
     { t: 'mc', q: 'The list is: apple, pear. After "insert kiwi at 1", what is item 1?', c: ['kiwi', 'apple', 'pear', 'nothing'], a: 'kiwi', e: 'insert at 1 puts kiwi first and moves the others down.' },
     { t: 'mc', q: 'Where does "add thing to list" put the new item?', c: ['At the end', 'At the start', 'In the middle', 'It replaces item 1'], a: 'At the end', e: '"add" always puts it at the end.' },
     { t: 'mc', q: 'Which block checks if "pear" is in the list?', c: ['fruits contains pear?', 'item 1 of fruits', 'length of fruits', 'delete 1 of fruits'], a: 'fruits contains pear?', e: '"contains" is true when the item is in the list.' },
+    { t: 'order', q: 'Empty the list, add two fruits, then say how many there are.', a: ['lists delete all of [fruits v]', 'lists add [apple] to [fruits v]', 'lists add [pear] to [fruits v]', 'looks say (length of [fruits v] :: lists)'], e: 'Empty it first, add the items, then the length is 2.' },
     { t: 'fill', q: 'Finish the sentence.', s: 'In Scratch, the first item of a list is item ___.', a: ['1', 'one'], e: 'Lists count from 1.' },
   ]),
 
@@ -354,6 +367,7 @@ export const SCRATCH_UNITS = [
     { t: 'mc', q: 'With the define above, what does "draw square 100" draw?', blocks: ['myblocks define draw square (size)', 'control repeat (4)', '  motion move (size :: myblocks) steps', '  motion turn right (90) degrees'], c: ['A square with sides of 100 steps', 'A square with sides of 4 steps', 'A triangle', 'A line of 100 steps'], a: 'A square with sides of 100 steps', e: 'size becomes 100, so each side is 100 steps.' },
     { t: 'mc', q: 'What does "run without screen refresh" do?', c: ['Makes the block finish instantly', 'Hides the sprite', 'Stops the project', 'Clears the pen'], a: 'Makes the block finish instantly', e: 'The screen updates only when the block is done.' },
     { t: 'mc', q: 'What color is the My Blocks category?', c: ['Pink', 'Blue', 'Yellow', 'Green'], a: 'Pink', e: 'My Blocks are pink (a lighter pink than Sound).' },
+    { t: 'order', q: 'Define a jump block: up, wait, down.', a: ['myblocks define jump', 'motion change y by (50)', 'control wait (0.3) seconds', 'motion change y by (-50)'], e: 'The define hat goes on top of what the block does.' },
     { t: 'fill', q: 'Finish the sentence.', s: 'You find Make a Block in the ___ Blocks category.', a: ['My'], e: 'It is in My Blocks.' },
   ]),
 
@@ -370,6 +384,7 @@ export const SCRATCH_UNITS = [
     { t: 'mc', q: 'What does "stamp" do?', c: ['Prints a picture of the sprite on the stage', 'Plays a stomp sound', 'Deletes the sprite', 'Makes a clone'], a: 'Prints a picture of the sprite on the stage', e: 'stamp leaves a copy of the sprite’s picture.' },
     { t: 'mc', q: 'How do you get the pen blocks?', c: ['Add the Pen extension', 'They are in Looks', 'Paint a pen costume', 'Make a variable'], a: 'Add the Pen extension', e: 'Pen is an extension.' },
     { t: 'mc', q: 'The sprite moves 100 steps after "pen up". What is drawn?', c: ['Nothing', 'A line of 100 steps', 'A dot', 'A square'], a: 'Nothing', e: 'With the pen up, moving does not draw.' },
+    { t: 'order', q: 'Clear the stage, then draw one line, then stop drawing.', a: ['pen erase all', 'pen pen down', 'motion move (100) steps', 'pen pen up'], e: 'Erase first, pen down before moving, pen up at the end.' },
     { t: 'fill', q: 'Finish the sentence.', s: 'To draw a shape with n sides, turn 360 divided by ___ degrees each time.', a: ['n'], e: 'The turns add up to 360 degrees.' },
   ]),
 
@@ -398,6 +413,7 @@ export const SCRATCH_UNITS = [
     { t: 'mc', q: 'When does this script say you win?', blocks: ['control wait until <(score :: variables) = (10)>', 'events broadcast [you win v]'], c: ['When the score reaches 10', 'Right away', 'After 10 seconds', 'Never'], a: 'When the score reaches 10', e: 'It waits until score = 10, then broadcasts.' },
     { t: 'mc', q: 'What is a good way to build a game?', c: ['One small part at a time, testing as you go', 'Everything at once, test at the end', 'Copy random blocks', 'Never test'], a: 'One small part at a time, testing as you go', e: 'Small steps make bugs easy to find.' },
     { t: 'mc', q: 'Which makes a game harder?', c: ['A timer or limited lives', 'More points per apple', 'A bigger player', 'Removing the goal'], a: 'A timer or limited lives', e: 'Time limits and lives add challenge.' },
+    { t: 'order', q: 'Start a game: reset the score, then move with the arrow key forever.', a: ['events when green flag clicked', 'variables set [score v] to (0)', 'control forever', '  control if <key [right arrow v] pressed? :: sensing> then', '    motion change x by (10)'], e: 'Set the score once at the start, then check the key forever.' },
     { t: 'fill', q: 'Finish the sentence.', s: 'A new ___ can show each new level of a game.', a: ['backdrop'], e: 'Switching the backdrop changes the scene.' },
   ]),
 

@@ -151,6 +151,8 @@ function reviewLessons() {
           for (const a of q.a) if (ws.filter(w => w === a.replace(/[^\w'-]/g, '').toLowerCase()).length !== 1) err(qw, `tap answer "${a}" must appear exactly once`);
         } else if (q.t === 'fill') {
           if (!q.s.includes('___') || !q.a?.length) err(qw, 'fill needs ___ and at least one answer');
+        } else if (q.t === 'order') {
+          if (q.a.length < 3 || new Set(q.a.map(l => l.trim())).size !== q.a.length) err(qw, 'order needs 3 or more different blocks');
         }
         if (q.code) {
           const long = q.code.split('\n').filter(l => l.length > 32);
