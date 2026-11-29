@@ -347,8 +347,8 @@ export const SCRATCH_UNITS = [
   ], [
     { t: 'mc', q: 'What is a variable?', c: ['A named box that holds a value', 'A kind of sprite', 'A sound', 'A backdrop'], a: 'A named box that holds a value', e: 'Variables store values like score.' },
     { t: 'mc', q: 'What is the score now?', blocks: ['variables set [score v] to (5)', 'variables change [score v] by (2)'], c: ['7', '5', '2', '52'], a: '7', e: 'Set to 5, then add 2: 7.' },
-    { t: 'mc', q: 'What is the score now?', blocks: ['variables set [score v] to (5)', 'variables set [score v] to (2)'], c: ['2', '7', '5', '3'], a: '2', e: '"set" replaces the old value.' },
-    { t: 'mc', q: 'What is "lives" now?', blocks: ['variables set [lives v] to (3)', 'variables change [lives v] by (-1)'], c: ['2', '4', '3', '-1'], a: '2', e: 'Changing by -1 takes one away.' },
+    { t: 'mc', q: 'What is the score now?', blocks: ['variables set [score v] to (5)', 'variables set [score v] to (2)'], c: ['2', '7', '5', '3'], a: '2', e: '"set" replaces the old value, so the score is now 2.' },
+    { t: 'mc', q: 'What is "lives" now?', blocks: ['variables set [lives v] to (3)', 'variables change [lives v] by (-1)'], c: ['2', '4', '3', '-1'], a: '2', e: 'Lives starts at 3, and changing by -1 takes one away: 3 − 1 = 2.' },
     { t: 'mc', q: 'Why set the score to 0 when the green flag is clicked?', c: ['So each game starts fresh', 'To make it count faster', 'Because variables need a hat', 'To hide the score'], a: 'So each game starts fresh', e: 'Otherwise the old score would stay from last time.' },
     { t: 'mc', q: 'Which variable should every sprite share?', c: ['score (for all sprites)', 'my speed (this sprite only)', 'each clone’s color', 'none of them'], a: 'score (for all sprites)', e: 'A score that everyone changes should be for all sprites.' },
     { t: 'mc', q: 'What color are Variables blocks?', c: ['Orange', 'Blue', 'Green', 'Purple'], a: 'Orange', e: 'Variables blocks are a darker orange than Control.' },

@@ -76,6 +76,13 @@ export function nextTrophy(p) {
   return best;
 }
 
+// The closest trophy when it is nearly won (the last fifth of the way, at least the last 1): for "1 more lesson for
+// Sharp Eye!" on the results screen.
+export function nearTrophy(p) {
+  const n = nextTrophy(p);
+  return n && n.goal - n.have <= Math.max(1, Math.ceil(n.goal * 0.2)) ? n : null;
+}
+
 export function checkAchievements(p) {
   return ACHIEVEMENTS.filter(a => !p.achievements[a.id] && a.test(p));
 }

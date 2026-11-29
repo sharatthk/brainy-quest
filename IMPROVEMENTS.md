@@ -8,14 +8,23 @@ Proposals from the end of each working session (see CLAUDE.md). Pick one with "d
    - Proposed: 2026-11-28.
 2. **Order questions in English.** The steps kind fits English too: putting sentences of a short story or the writing-process steps in order.
    - Proposed: 2026-11-28.
-3. **(Experience) Celebrate a near trophy on the results screen.** The home nudge shows the closest trophy; the results screen could say "1 more lesson for Sharp Eye!" right after the step that moved it, while the kid is still in the flow.
-   - Proposed: 2026-11-29, after the home nudge.
-4. **(Content) Check that the "why" names the answer.** Many explanations restate the answer, some do not (the audit read a few that only gave a rule); a soft check listing mc explanations that never mention the answer would point to the ones to strengthen.
-   - Proposed: 2026-11-29, after this session's audit.
-5. **(Process) A weekly scheduled quality run.** A scheduled GitHub Action could run the full browser suite against the live site once a week (not only the smoke check), catching drift from browser updates.
-   - Proposed: 2026-11-29.
+3. **(Experience) Hear the sounds in Word Sounds.** Phonics is about sounds: a 🔊 on each example word (speech synthesis, already used for lesson cards) would let kids hear "ship" vs "chip" instead of only reading them.
+   - Proposed: 2026-11-29, after Word Sounds.
+4. **(Experience) Flash Sums with hands on screen.** Beginners could tap on-screen hands to keep the running total while numbers flash (and see it checked at the end), before moving to real hands only.
+   - Proposed: 2026-11-29, after Finger Math.
+5. **(Content) Keep strengthening the "why".** 135 short multiple choice explanations still never mention their answer (`content-review --why`); fixing about 20 per session ties each clue to its answer.
+   - Proposed: 2026-11-29, after 41 were strengthened.
+6. **(Process) Open an issue when the weekly check fails.** The weekly full check uploads screenshots on failure; opening a GitHub issue with the failing flows would make sure nobody misses it.
+   - Proposed: 2026-11-29, after the weekly workflow.
 
 ## Done
+
+- **Word Sounds (user request: vowel combinations, digraphs and the tricky sound rules)**: a new English section with 12 phonics units (grades 1 to 4): short and long vowels, magic e, digraphs, blends (two- and three-letter, endings), -ck/-tch/-dge and the floss rule, vowel teams, oi/ou/aw/oo, bossy r, soft c and g and y as a vowel, silent letters, syllables and schwa, and tricky spellings (ea, ch, ou, ough, -tion, -ture, gh as f, the 3 sounds of -ed). Shipped in the "Word Sounds, Finger Math, near-trophy cheer, weekly check" commit.
+- **Finger Math (user request: finger math tutorials, every combination, rolling sums with levels)**: `#/math/finger` with 7 tutorial cards (hands to 99, every five and ten friends swap, both friends at once, a 10, +15, +22 chain, flash tips) and 12 levels: read the hands, five and ten friends, and 8 Flash Sums levels where numbers appear one at a time and disappear, then the kid types the total; a miss shows the running total and waits for Got it. Same commit.
+
+- **Near trophy on the results screen**: when a trophy is in its last fifth ("Almost there! 14 more answers for Big Brain"), the results card cheers it once per step it moves (`nearTrophy` in `js/shared/achievements.js`). Shipped in the "Word Sounds, Finger Math, near-trophy cheer, weekly check" commit.
+- **Stronger explanations**: 41 short explanations now tie the clue to the answer ("She had not eaten all day, so famished means very hungry."); content review counts the rest as a soft INFO line and `--why` lists them. Same commit.
+- **Weekly full check**: `.github/workflows/weekly.yml` runs the whole browser suite against the live site every Monday (and by hand), keeping screenshots on failure. Same commit.
 
 - **Closest trophy on the home screen**: under today's quests, a card shows the started count trophy closest to unlocking ("🎯 20 more lessons for Eagle Eye", with a bar) and opens the trophy case; streak trophies are left out (a best streak cannot say how many more days in a row). Shipped in the "Home trophy nudge, per-question giveaways, warnings fail checks" commit.
 - **Per-question giveaways**: content review warns when one answer is twice as long as every other choice; it found 14, 11 were rewritten and 3 are long by nature (a URL, the strongest password, "compound-complex"), listed with reasons. Same commit.

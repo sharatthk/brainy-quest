@@ -10,6 +10,7 @@
 //          or hear; --seed S picks a different sample)
 //          --audit [N] (lessons only: print N random questions (default 20) with every choice, the answer and the why, to
 //          check by hand that the answer is right and the why is clear; --seed S picks a different sample)
+//          --why (lessons: list short multiple choice explanations that never mention the answer, to strengthen)
 //          --audit-math [N] (math only: N random skill tiers (default 20), one generated problem each with its choices,
 //          answer and steps, for the same hand check; --seed S as above)
 // ERROR lines (broken content) exit 1. WARN lines are for a human to look at; --fail-on-warn makes them exit 1 too (CI).
@@ -127,6 +128,14 @@ function reviewMath() {
 
 // ---- Lessons: English, Science, Coding, Scratch ----
 const CARD_WORDS = 80;
+// A short "why" that never mentions the answer often states a rule without tying it to this answer ("She had not eaten
+// all day." for famished = very hungry). Soft: an INFO count, and --why lists them.
+const WHY_STOP = new Set("the a an and or of to in on is are it its was be by for with that this as at from not no yes so you your they them their what which when".split(' '));
+const whyMentions = (a, e) => {
+  const E = e.toLowerCase(), ws = a.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(w => w && !WHY_STOP.has(w));
+  return ws.length ? ws.some(w => E.includes(w.length > 4 ? w.slice(0, Math.max(4, w.length - 2)) : w)) : E.includes(a.toLowerCase());
+};
+const weakWhy = q => q.t === 'mc' && q.e && q.e.length < 45 && !whyMentions(q.a, q.e);
 // Questions whose answer is long by nature, so the single-question giveaway check skips them.
 const LONG_BY_NATURE = [
   'Which is the strongest password?', // long is the lesson
@@ -145,7 +154,7 @@ function python(code) {
 }
 
 function reviewLessons() {
-  let shortE = 0;
+  let shortE = 0, weak = 0;
   for (const subj of SUBJECTS) {
     for (const u of subj.units) {
       if (onlyUnits && !onlyUnits.includes(u.id)) continue;
@@ -174,6 +183,10 @@ function reviewLessons() {
         const key = JSON.stringify([q.q, q.s, q.code, q.p, q.c]);
         if (qs.has(key)) err(qw, 'duplicate question');
         qs.add(key);
+        if (weakWhy(q)) {
+          weak++;
+          if (opt('why')) console.log(`WHY   ${qw}: answer "${q.a}", why "${q.e}"`);
+        }
         if (!q.e) warn(qw, 'no explanation (e): a wrong answer shows only the answer');
         else if (q.e.length < 25) {
           shortE++;
@@ -210,6 +223,7 @@ function reviewLessons() {
     }
   }
   if (shortE && !strict) console.log(`INFO  ${shortE} lesson explanations are under 25 characters (--strict lists them).`);
+  if (weak) console.log(`INFO  ${weak} short multiple choice explanations never mention the answer (--why lists them; strengthen a few each session).`);
 }
 
 // --audit: random lesson questions with every choice, the answer and the why, to check by hand (see the

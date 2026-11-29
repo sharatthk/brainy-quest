@@ -96,7 +96,8 @@
     "Informative and explanatory writing": ["informative"],
     "Narrative writing": ["narrative"],
     "Grammar basics (parts of speech, sentences, agreement, tense)": ["nouns", "verbs", "adjectives", "adverbs", "connectors", "subject-predicate", "sentence-types", "fragments", "agreement", "tenses", "sentence-structure", "modifiers", "pronoun-agreement"],
-    "Punctuation and capitals": ["capitals", "commas", "apostrophes", "quotes", "semicolons"]
+    "Punctuation and capitals": ["capitals", "commas", "apostrophes", "quotes", "semicolons"],
+    "Phonics and word sounds": ["ph-short-long", "ph-magic-e", "ph-digraphs", "ph-blends", "ph-endings", "ph-vowel-teams", "ph-diphthongs", "ph-r-vowels", "ph-soft-cg", "ph-silent", "ph-syllables", "ph-tricky"]
   },
   "science": {
     "The scientific method and variables": ["sci-method"],

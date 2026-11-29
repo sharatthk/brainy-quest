@@ -1,0 +1,30 @@
+# Every Monday: the full browser regression suite (every game flow, phone and desktop) against the live site, so drift
+# from new browser versions or a bad deploy is caught even in a quiet week. Can also be run by hand from the Actions tab.
+name: Weekly full check
+
+on:
+  schedule:
+    - cron: '0 14 * * 1'
+  workflow_dispatch:
+
+jobs:
+  full:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Playwright
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Full suite against the live site
+        run: python tests/e2e/bq_regression.py --base https://sharatthk.github.io/brainy-quest/ --parallel --shots weekly-shots
+      - name: Keep screenshots on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-shots
+          path: weekly-shots

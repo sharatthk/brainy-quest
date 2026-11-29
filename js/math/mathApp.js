@@ -33,7 +33,8 @@ export function viewMap() {
     h('div', { class: 'quick-row' },
       h('a', { class: 'quick mix', href: '#/math/mix' }, h('span', { class: 'quick-emoji' }, '🎲'), h('span', {}, h('b', {}, 'Daily Mix'), h('small', {}, 'A smart mix of new and tricky skills'))),
       h('a', { class: 'quick gym', href: '#/math/gym' }, h('span', { class: 'quick-emoji' }, '🏋️'), h('span', {}, h('b', {}, 'Carry & Borrow Gym'), h('small', {}, 'Coach-guided column practice'))),
-      h('a', { class: 'quick speed', href: '#/math/speed' }, h('span', { class: 'quick-emoji' }, '⏱️'), h('span', {}, h('b', {}, 'Speed Challenge'), h('small', {}, 'Race the clock for big points')))));
+      h('a', { class: 'quick speed', href: '#/math/speed' }, h('span', { class: 'quick-emoji' }, '⏱️'), h('span', {}, h('b', {}, 'Speed Challenge'), h('small', {}, 'Race the clock for big points'))),
+      h('a', { class: 'quick finger', href: '#/math/finger' }, h('span', { class: 'quick-emoji' }, '🖐️'), h('span', {}, h('b', {}, 'Finger Math'), h('small', {}, 'Count on your hands, then Flash Sums')))));
 
   for (const u of UNITS) {
     const list = SKILLS.filter(s => s.unit === u.id);

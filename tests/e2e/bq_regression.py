@@ -826,6 +826,17 @@ def t_sharp_eye(f):
     nudge.click()
     f.page.wait_for_selector('.trophy-grid')
     f.check(f.hash() == '#/trophies', 'the nudge does not open the trophy case')
+    # Results cheer a nearly won trophy once: 480 answers + a 6-question Warm-up leaves 14 for Big Brain.
+    set_profile_fields(f, stats={**cur_profile(f)['stats'], 'answered': 480})
+    for k in (1, 2):
+        f.goto(f'/english/quiz/{unit}/1', wait='.stage .q-card')
+        play_eng(f, unit, warmup=True)
+        rows = f.page.locator('.near-trophy')
+        if k == 1:
+            f.check(rows.count() == 1 and 'Almost there! 14 more answers for Big Brain' in rows.inner_text(), f'near trophy on results: {rows.all_inner_texts()}')
+            f.shot('near-trophy')
+        else:
+            f.check(rows.count() == 1 and '8 more answers for Big Brain' in rows.inner_text(), f'near trophy after the next session: {rows.all_inner_texts()}')
 
 
 def t_english(f):
@@ -1517,6 +1528,7 @@ SMOKE_ROUTES = [
     ('/', '.hero'), ('/math', '.skill'), ('/math/mix', '.stage .q-card'), ('/math/gym', '.stage .q-card'),
     ('/math/play/practice/add-3d-c1/2', '.stage .q-card'), ('/math/play/practice/big-muldiv/3', '.stage .q-card'),
     ('/math/play/practice/geo-pythag/1', '.stage .q-card'), ('/math/speed', '.timer-card'),
+    ('/math/finger', '.finger-level'), ('/math/finger/learn', '.lesson .hands'), ('/math/finger/play/r2', '.stage .hands'),
     ('/english', '.skill'), ('/english/unit/nouns', '.lesson'), ('/english/quiz/nouns/2', '.stage .q-card'),
     ('/science', '.skill'), ('/science/quiz/states/1', '.stage .q-card'), ('/coding', '.skill'), ('/coding/quiz/py-loops/2', '.stage .q-card'),
     ('/spelling', '.list-head'), ('/spelling/practice/starter-0/1', '.stage'), ('/shop', 'main.screen'), ('/trophies', 'main.screen'),
@@ -1612,6 +1624,7 @@ MIDDLE_MATH2 = ['num-types', 'frac-mixed', 'money-commission', 'alg-props', 'alg
                 'geo-volume2', 'geo-transversal', 'stats-sample', 'stats-spread', 'stats-displays', 'stats-compound', 'graph-functions',
                 'graph-systems', 'graph-nonlinear', 'graph-polygons', 'graph-transform']
 NEW_ENGLISH = ['pronoun-case', 'verbals', 'verb-moods', 'reference', 'genres', 'summary', 'poetry', 'nonfiction-types', 'research', 'writing-process']
+WORD_SOUNDS = ['ph-short-long', 'ph-magic-e', 'ph-digraphs', 'ph-blends', 'ph-endings', 'ph-vowel-teams', 'ph-diphthongs', 'ph-r-vowels', 'ph-soft-cg', 'ph-silent', 'ph-syllables', 'ph-tricky']
 
 
 def play_skill_tiers(f, skills):
@@ -1646,6 +1659,112 @@ def t_book_topics(f):
     f.goto('/science/quiz/em-spectrum/1', wait='.stage .q-card')
     play_eng(f, 'em-spectrum', wrong=(1,), warmup=True, subject='science')
     f.check('★' in results_text(f), 'em-spectrum: Warm-up did not reach results')
+
+
+def t_word_sounds(f):
+    """Word Sounds (phonics): the section on the English page, a lesson with its Watch first card, and a Warm-up of every unit."""
+    new_player(f, 'Bo')
+    f.goto('/english')
+    f.check(f.page.locator('.unit-title', has_text='Word Sounds').count() == 1, 'no Word Sounds section on the English page')
+    f.check(f.page.locator('a.skill.eng[href$="/ph-magic-e"]').count() == 1, 'Magic E unit missing')
+    f.goto('/english/unit/ph-digraphs')
+    forward = f.page.locator('.lesson .row .btn', has_text='›')
+    f.shot('digraphs-card')
+    while forward.count():
+        forward.click()
+    watch_first(f)
+    for unit in WORD_SOUNDS:
+        f.goto(f'/english/quiz/{unit}/1', wait='.stage .q-card')
+        play_eng(f, unit, wrong=(1,), warmup=True)
+        f.check('★' in results_text(f), f'{unit}: Warm-up did not reach results')
+
+
+# Remembers every number Flash Sums shows (they disappear), so the test can add them up like a kid would.
+FLASH_WATCH = '''() => { window.__flash = []; const el = document.querySelector('.flash-num');
+  new MutationObserver(() => { const t = el.textContent.replace('−', '-'); if (el.classList.contains('show') && /^[-+]?\\d+$/.test(t)) window.__flash.push(Number(t)); })
+    .observe(el, { childList: true, characterData: true, subtree: true }); }'''
+HANDS_VALUE = '''() => { const v = side => { const h = document.querySelector(`.stage .hand.${side}`); if (!h) return 0;
+  return (h.querySelector('.fg.thumb.up') ? 5 : 0) + h.querySelectorAll('.fg.up:not(.thumb)').length; };
+  return v('left') * 10 + v('right'); }'''
+
+
+def t_finger_math(f):
+    """Finger Math: the Math page link, the 7 tutorial cards, reading the hands, the friends swaps, and Flash Sums
+    (numbers flash and disappear; a miss shows the running total and waits for Got it)."""
+    new_player(f, 'Fin')
+    f.goto('/math', wait='.quick.finger')
+    f.page.locator('.quick.finger').click()
+    f.page.wait_for_selector('.finger-level')
+    f.check(f.page.locator('.finger-level').count() == 12, f'{f.page.locator(".finger-level").count()} finger levels')
+    f.shot('home')
+    f.page.locator('a', has_text='Learn finger math').click()
+    for k in range(7):
+        f.page.wait_for_selector(f'text=Card {k + 1} of 7')
+        f.check(f.page.locator('.lesson .hands, .lesson .friends-table, .lesson li').count() > 0, f'tutorial card {k + 1} is empty')
+        if k == 2:
+            f.check(f.page.locator('.friends-table tbody tr').count() == 4, 'five friends table needs 4 rows')
+        if k == 3:
+            f.check(f.page.locator('.friends-table tbody tr').count() == 9, 'ten friends table needs 9 rows')
+            f.shot('ten-friends')
+        if k < 6:
+            f.page.get_by_role('button', name='Next ›').click()
+    f.page.get_by_role('link', name='Start practicing ›').click()
+    # Read the hands 0 to 99: count the raised fingers
+    f.goto('/math/finger/play/r2', wait='.stage .hands')
+    for _ in range(5):
+        f.page.wait_for_selector('.stage .hands')
+        n = f.page.evaluate(HANDS_VALUE)
+        f.page.locator('.answer-input').fill(str(n))
+        f.page.get_by_role('button', name='Check').click()
+        f.page.wait_for_selector('.fb.good, .results', timeout=5000)
+        f.check(f.page.locator('.fb.bad').count() == 0, f'read the hands: {n} was marked wrong')
+        f.page.wait_for_selector('.stage .hands:not(.done), .results', timeout=5000)
+        f.page.wait_for_timeout(350)
+        if f.page.locator('.results').count():
+            break
+    f.page.wait_for_selector('.results')
+    f.check('★★★' in f.text(), f'5 of 5 read did not earn ★★★: {f.text()[:200]!r}')
+    # Ten friends: the swap for +n is +10 −(10−n); for −n it is −10 +(10−n)
+    f.goto('/math/finger/play/f10', wait='.stage .choice')
+    for _ in range(5):
+        f.page.wait_for_selector('.stage .choice:not([disabled])')
+        prompt = f.page.locator('.q-prompt').inner_text()
+        n = int(re.search(r'(\d+)', prompt)[1])
+        ans = f'+10 −{10 - n}' if prompt.startswith('Adding') else f'−10 +{10 - n}'
+        f.page.locator('.stage .choice', has_text=ans).click()
+        f.page.wait_for_selector('.fb.good')
+        f.page.wait_for_timeout(350)
+    f.page.wait_for_selector('.results')
+    # Flash Sums, Two-digit adds: watch, add up, answer; round 2 is missed on purpose
+    f.goto('/math/finger/play/5', wait='.flash-card')
+    for r in range(5):
+        f.page.wait_for_selector('.flash-card')
+        f.page.evaluate(FLASH_WATCH)
+        f.page.get_by_role('button', name='▶ Watch the numbers').click()
+        f.page.wait_for_selector('.answer-input', timeout=15000)
+        nums = f.page.evaluate('window.__flash')
+        f.check(len(nums) == 3 and all(10 <= abs(v) <= 30 for v in nums), f'Two-digit adds flashed {nums}')
+        total = sum(nums)
+        f.page.locator('.answer-input').fill(str(total + (1 if r == 1 else 0)))
+        f.page.get_by_role('button', name='Check').click()
+        if r == 1:
+            fb = f.page.locator('.fb.bad')
+            fb.wait_for()
+            f.check(f'The answer is {total}' in fb.inner_text() and f'makes {total}' in fb.inner_text(), f'flash miss feedback: {fb.inner_text()!r}')
+            f.page.wait_for_timeout(700)
+            f.check(f.page.locator('.fb.bad').count() == 1, 'a Flash Sums miss did not wait for Got it')
+            f.shot('flash-miss')
+            f.page.get_by_role('button', name='Got it ›').click()
+        else:
+            f.page.wait_for_selector('.fb.good')
+            f.page.wait_for_timeout(350)
+    f.page.wait_for_selector('.results')
+    t = f.text()
+    f.check('4 / 5 correct' in t and '★★ earned' in t, f'Flash Sums results: {t[:300]!r}')
+    st = cur_profile(f)
+    f.check(st['math']['finger'] == {'r2': 3, 'f10': 3, '5': 2}, f'finger stars saved: {st["math"].get("finger")}')
+    f.goto('/math/finger', wait='.finger-level')
+    f.check(f.page.locator('.finger-level.done').count() == 3, 'level cards do not show their stars')
 
 
 EARLY_MATH = ['dbl-facts', 'dbl-near', 'dbl-halves', 'dbl-big', 'fam-add', 'fam-mul']
@@ -2002,18 +2121,21 @@ TESTS = [
     ('walk_through', t_walk_through),
     ('smoke', t_smoke),
     ('book_topics', t_book_topics),
+    ('word_sounds', t_word_sounds),
+    ('finger_math', t_finger_math),
     ('learn_and_families', t_learn_and_families),
 ]
 
 
 # Which flows cover which files, for --changed. First match wins; a file matching nothing runs everything.
 MATH = ['math_map', 'math_practice_tiers', 'math_non_column', 'math_coach_mix_gym', 'speed', 'new_math', 'middle_math', 'walk_through', 'book_topics', 'learn_and_families']
-LESSONS = ['english', 'sharp_eye', 'lesson_subjects', 'book_topics']
+LESSONS = ['english', 'sharp_eye', 'lesson_subjects', 'book_topics', 'word_sounds']
 AFFECTS = [
     (r'^(README\.md|IMPROVEMENTS\.md|CLAUDE\.md|\.claude/|tools/|tests/[^/]+\.test\.mjs$|tests/e2e/(README\.md|shots/))', []),
     (r'^js/math/middle\.js$', ['math_map', 'middle_math', 'book_topics']),
     (r'^js/math/middle2\.js$', ['math_map', 'book_topics']),
     (r'^js/math/(speed)\.js$', ['speed']),
+    (r'^js/math/finger(Logic)?\.js$', ['finger_math', 'smoke']),
     (r'^js/math/(column|guided)\.js$', ['math_practice_tiers', 'math_coach_mix_gym']),
     (r'^js/math/walk\.js$', ['walk_through']),
     (r'^js/math/grades\.js$', ['math_map', 'math_coach_mix_gym', 'shop_trophies_parent', 'quests_stickers']),

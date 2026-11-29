@@ -21,7 +21,7 @@ node tools/content-review.mjs --audit 20 --seed 3              # 20 random lesso
 node tools/content-review.mjs --audit-math 20 --seed 3         # 20 random math skill tiers: one problem each with choices, answer and steps
 ```
 
-Other options: `--samples N` (default 300 per tier), `--no-python`, `--strict` (list every lesson explanation under 25 characters), `--fail-on-warn` (exit 1 on any WARN: used by tools/release-check.sh and CI, so warnings stay at 0).
+Other options: `--why` (list short multiple choice explanations that never mention the answer: a soft INFO count in every run; strengthen a few per session so the why ties the clue to the answer), `--samples N` (default 300 per tier), `--no-python`, `--strict` (list every lesson explanation under 25 characters), `--fail-on-warn` (exit 1 on any WARN: used by tools/release-check.sh and CI, so warnings stay at 0).
 
 ## Quality bar (what "good" means for a kid)
 

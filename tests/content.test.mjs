@@ -454,3 +454,12 @@ test('the home nudge picks the started count trophy closest to unlocking', async
   p.achievements = { 'sharp-eye': 1 };
   assert.equal(nextTrophy(p).a.id, 'answers-500', 'an unlocked trophy is skipped');
 });
+
+test('a trophy is "near" in its last fifth (at least the last 1)', async () => {
+  const { nearTrophy } = await import('../js/shared/achievements.js');
+  const base = { achievements: {}, stats: {}, streak: {}, math: { skills: {} }, english: { units: {} }, spelling: { cards: {} } };
+  assert.equal(nearTrophy({ ...base, stats: { sharpEye: 3 } }), null, '3 of 5 is not near yet');
+  assert.equal(nearTrophy({ ...base, stats: { sharpEye: 4 } }).a.id, 'sharp-eye', '4 of 5 is near');
+  assert.equal(nearTrophy({ ...base, stats: { answered: 399 } }), null, '399 of 500 is not near');
+  assert.equal(nearTrophy({ ...base, stats: { answered: 400 } }).a.id, 'answers-500', '400 of 500 is near');
+});

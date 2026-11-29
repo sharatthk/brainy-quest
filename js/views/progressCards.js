@@ -6,7 +6,7 @@ import { award, questUpdate } from '../shared/rewards.js';
 import { ensureQuests, questById, questText, ALL_DONE_BONUS } from '../shared/quests.js';
 import { PAGES, PAGE_REWARD, ensureStickers, stickersForStars, completePages, pageOf } from '../shared/stickers.js';
 import { dayKey } from '../shared/util.js';
-import { nextTrophy } from '../shared/achievements.js';
+import { nextTrophy, nearTrophy } from '../shared/achievements.js';
 import { sfx } from '../shared/sound.js';
 
 const bar = pct => h('div', { class: 'qbar' }, h('div', { class: 'qbar-fill', style: { width: `${Math.round(pct * 100)}%` } }));
@@ -49,9 +49,13 @@ export function afterSessionCard() {
   const bonus = qs.bonus && !qs.bonusShown;
   qs.fresh = [];
   if (bonus) qs.bonusShown = true;
+  // A nearly won trophy, cheered once per step it moves (p.nearShown remembers the count last cheered).
+  const near = nearTrophy(p);
+  const cheerNear = near && p.nearShown?.[near.a.id] !== near.have;
+  if (cheerNear) (p.nearShown ||= {})[near.a.id] = near.have;
   save();
   if (pages.length) award({ coins: PAGE_REWARD * pages.length });
-  if (!got.length && !quests.length && !bonus) return null;
+  if (!got.length && !quests.length && !bonus && !cheerNear) return null;
   if (got.length || pages.length) setTimeout(() => sfx.levelUp(), 500);
   return h('div', { class: 'after-card' },
     quests.map(q => h('div', { class: 'after-row quest-done' }, h('span', {}, '🗺️'), h('b', {}, `Quest done: ${questText(q)}`), h('small', {}, `+${questById(q.id).coins} 🪙`))),
@@ -60,7 +64,9 @@ export function afterSessionCard() {
       h('span', { class: 'sticker-peel' }, got.join(' ')),
       h('b', {}, got.length === 1 ? `New sticker for your ${pageOf(got[0]).title} page!` : `${got.length} new stickers!`),
       h('small', {}, 'Open book ›')) : null,
-    pages.map(pg => h('div', { class: 'after-row page-done' }, h('span', {}, pg.emoji), h('b', {}, `${pg.title} page complete!`), h('small', {}, `+${PAGE_REWARD} 🪙`))));
+    pages.map(pg => h('div', { class: 'after-row page-done' }, h('span', {}, pg.emoji), h('b', {}, `${pg.title} page complete!`), h('small', {}, `+${PAGE_REWARD} 🪙`))),
+    cheerNear ? h('a', { class: 'after-row near-trophy', href: '#/trophies' }, h('span', {}, near.a.emoji),
+      h('b', {}, `Almost there! ${near.goal - near.have} more ${near.a.unit[near.goal - near.have === 1 ? 0 : 1]} for ${near.a.title}`), h('small', {}, `${near.have}/${near.goal}`)) : null);
 }
 
 // The sticker book: one page per theme; missing stickers show as a mystery slot.
