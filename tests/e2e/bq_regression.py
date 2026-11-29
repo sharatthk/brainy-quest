@@ -987,6 +987,7 @@ def t_spelling(f):
     f.check(word in said and meaning in said, f'the meaning 🔊 said {said!r}')
     f.shot('learn-words')
     f.goto('/spelling/words/woc24-one-champions')
+    f.page.wait_for_selector('.lw-row')  # Champions meanings load from their own files first
     f.check(f.page.locator('.lw-row').count() == 100, f'a 915-word list shows {f.page.locator(".lw-row").count()} rows, expected 100')
     f.check('Showing 100 of 915' in f.text(), 'the Learn tab does not say how many words are shown')
     f.page.get_by_role('button', name='Show 100 more ›').click()
@@ -995,6 +996,7 @@ def t_spelling(f):
     f.check('toward the back end of a ship' in f.page.locator('.lw-row', has_text='abaft').first.inner_text(), 'the meaning of "abaft" is missing')
     f.shot('learn-words-more')
     f.goto('/spelling/words/woc24-three-champions')
+    f.page.wait_for_selector('.lw-row')  # Champions meanings load from their own files first
     f.page.locator('.lw-row', has_text='abraum').locator('.lw-def', has_text='a word used by the regression suite').wait_for(timeout=8000)  # no built-in meaning: looked up online
     # ---- School Study List meanings ship with the app, and the "Quiz me" meaning quiz on a block of rows
     f.goto('/spelling/words/woc24-one-study')
@@ -1047,8 +1049,10 @@ def t_spelling(f):
     f.check(f.page.locator('.tricky-chips').count() == 0, 'the tricky chip still shows after the word was right')
     # ---- One Bee Champions rows show built-in example sentences
     f.goto('/spelling/words/woc24-one-champions')
+    f.page.wait_for_selector('.lw-row')  # Champions meanings load from their own files first
     f.check('The sailors stored the ropes abaft the mast.' in f.page.locator('.lw-row', has_text='abaft').first.inner_text(), 'the sentence for "abaft" is missing')
     f.goto('/spelling/words/woc24-two-champions')
+    f.page.wait_for_selector('.lw-row')  # Champions meanings load from their own files first
     f.check('The aardvark licked up ants' in f.page.locator('.lw-row', has_text='aardvark').first.inner_text(), 'the Two Bee sentence for "aardvark" is missing')
     # ---- Word hive
     f.goto('/spelling/words/starter-1/hive')
