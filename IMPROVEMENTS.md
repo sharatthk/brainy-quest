@@ -4,14 +4,18 @@ Proposals from the end of each working session (see CLAUDE.md). Pick one with "d
 
 ## Pending
 
-1. **Scratch projects to try at home.** Each Scratch Studio section could end with a short "Make it in Scratch" challenge card (a goal, the blocks to use, a hint), with a checkbox the kid ticks when done and grown-ups see in This week.
-   - Proposed: 2026-11-28, after the order questions.
-2. **Drag to reorder blocks.** Order questions are tap-to-place; dragging a block into a gap (with keyboard support) would feel more like real Scratch on desktop.
+1. **Share a made Scratch project.** "Make it in Scratch" is ticked on trust; a field for the project's scratch.mit.edu link (opened from the grown-ups page) would let a parent see what was built.
+   - Proposed: 2026-11-28, after the challenges.
+2. **Reports reach the maintainer.** ⚑ reports stay on the device (copyable by grown-ups); collecting them through sync into a shared list would let fixes come from every family's flags.
    - Proposed: 2026-11-28.
-3. **Spot-check Champions sentences by ear.** 4,000 written sentences are tested for using the word, not for sounding right read aloud; a content-review option that prints a random 30 per list (and a Learn words "report" button) would catch odd ones.
+3. **Order questions for Code Club.** The tap-and-drag order type works for any lines; Code Club could use it for Python ("put the lines in order so it prints 1 to 5").
    - Proposed: 2026-11-28.
 
 ## Done
+
+- **Make it in Scratch**: every Scratch Studio section ends with a challenge card (goal, loose blocks to use, a hint) and an "I made it!" checkbox (25 coins the first time); grown-ups see made projects in This week. Shipped in the "Make it in Scratch, drag blocks, sentence spot-checks" commit.
+- **Drag to reorder blocks**: order questions also work by dragging (mouse or touch) into the script or back to the pile, and arrow keys move a placed block. Same commit.
+- **Spot-check sentences**: `content-review --sentences [N] [--seed S]` prints a random sample per list to read; review warns on sentences without end punctuation or too long to follow aloud. Learn words rows have a ⚑ report button; grown-ups see reported words with Copy and Clear. Same commit.
 
 - **Put the blocks in order**: a new `order` question type for Scratch Studio (tap blocks from a pile to build the script; the Warm-up places the first block; a miss shows the right script), with 16 order questions across the units. Shipped in the "Order-the-blocks questions, Champions sentences, Scratch quest" commit.
 - **Sentences for Two Bee and Three Bee Champions**: every Champions word with a meaning (all three lists) now has an example sentence (`champTwoSentences.js`, `champThreeSentences.js`), loaded with the list. Same commit.

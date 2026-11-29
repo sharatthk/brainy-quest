@@ -6,6 +6,8 @@
 // Options: --skill a,b  --unit a,b  --spelling  --samples N (default 300)  --show K  --source FILE[,FILE]  --no-python
 //          --strict (also list every lesson explanation shorter than 25 characters)
 //          --coverage (only check tools/coverage.json: every checklist topic is taught by real skills or units)
+//          --sentences [N] (spelling only: print N random words per list (default 30) with meaning and sentence, to read
+//          or hear; --seed S picks a different sample)
 // ERROR lines (broken content) exit 1. WARN lines are for a human to look at.
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -24,7 +26,9 @@ const opt = (name, dflt = null) => {
 };
 const list = v => (typeof v === 'string' ? v.split(',').map(x => x.trim()).filter(Boolean) : null);
 const onlySkills = list(opt('skill')), onlyUnits = list(opt('unit'));
-const spellingOnly = !!opt('spelling');
+const sentencesOpt = opt('sentences');
+const spellingOnly = !!opt('spelling') || !!sentencesOpt;
+const SENTENCES = sentencesOpt ? (sentencesOpt === true ? 30 : Number(sentencesOpt)) : 0;
 const SAMPLES = Number(opt('samples', 300)), SHOW = Number(opt('show', 0));
 const runPython = !opt('no-python');
 const strict = !!opt('strict');
@@ -182,9 +186,18 @@ async function reviewSpelling() {
       if (w.def) withDef++;
       if (w.def && new RegExp(`\\b${w.w}\\b`, 'i').test(w.def)) err(where, 'meaning contains the word');
       if (w.sent && !w.sent.toLowerCase().includes(w.w.toLowerCase())) err(where, 'example sentence does not use the word');
+      if (w.sent && !/[.!?"\u201d]$/.test(w.sent.trim())) warn(where, `sentence does not end with . ! or ?: "${w.sent}"`);
+      if (w.sent && w.sent.length > 110) warn(where, `long sentence (${w.sent.length} characters) is hard to follow when read aloud`);
       if (JSON.stringify(w).match(EMDASH)) err(where, 'em dash');
     }
     if (withDef < l.words.length) console.log(`INFO  spelling ${l.id}: ${withDef} of ${l.words.length} words have a built-in meaning (the rest are looked up online).`);
+    // --sentences: a random sample to read through (or paste into a text-to-speech tool) for odd wording.
+    if (SENTENCES) {
+      const pool = l.words.filter(w => w.def && w.sent), rng = seeded(Number(opt('seed', 1)) || 1);
+      const sample = pool.map(w => [rng(), w]).sort((a, b) => a[0] - b[0]).slice(0, SENTENCES).map(([, w]) => w);
+      if (sample.length) console.log(`\n== ${l.name} (${sample.length} of ${pool.length}) ==`);
+      for (const w of sample) console.log(`  ${w.w}: ${w.def}\n      "${w.sent}"`);
+    }
   }
 }
 

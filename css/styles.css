@@ -766,7 +766,7 @@ body:has(.speed-hud) #toasts { top: calc(9.5rem + env(safe-area-inset-top)); } /
 /* Put the blocks in order (Scratch Studio) */
 .order-script { align-self: stretch; min-height: 3rem; display: flex; flex-direction: column; align-items: flex-start; padding: 0.6rem; border: 2px dashed var(--line); border-radius: 14px; background: var(--bg2); }
 .order-script:empty::before { content: "Your script goes here"; color: var(--muted); font-weight: 700; }
-.order-pool { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin: 0.8rem 0; }
+.order-pool { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; align-self: stretch; min-height: 2.6rem; margin: 0.8rem 0; }
 .order-piece { border: 0; background: none; padding: 0; cursor: pointer; max-width: 100%; border-radius: 6px; font: 700 0.88rem/1.25 system-ui, -apple-system, "Segoe UI", sans-serif; }
 .order-piece .sb { box-shadow: inset 0 -2px rgba(0, 0, 0, 0.18), 0 2px 0 rgba(0, 0, 0, 0.12); }
 .order-script .order-piece { margin-bottom: 1px; }
@@ -774,3 +774,18 @@ body:has(.speed-hud) #toasts { top: calc(9.5rem + env(safe-area-inset-top)); } /
 .order-piece.ok { outline: 3px solid var(--good); outline-offset: 1px; }
 .order-piece.bad { outline: 3px solid var(--bad, #e5484d); outline-offset: 1px; }
 .order-piece:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+/* "Make it in Scratch" challenge at the end of a section */
+.make-card { margin-top: 0.8rem; display: flex; flex-direction: column; gap: 0.4rem; border: 2px dashed var(--line); }
+.make-card h4 { margin: 0; font-size: 1.05rem; }
+.make-card p { margin: 0; }
+.make-card.done { border: 2px solid var(--good); background: color-mix(in srgb, var(--good) 8%, var(--card)); }
+.make-blocks { display: flex; flex-wrap: wrap; gap: 0.4rem; font: 700 0.85rem/1.25 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.make-card details summary { cursor: pointer; font-weight: 700; }
+.make-check { display: flex; align-items: center; gap: 0.5rem; font-weight: 800; cursor: pointer; }
+.make-check input { width: 1.4rem; height: 1.4rem; accent-color: var(--good); }
+.order-piece { touch-action: none; user-select: none; -webkit-user-select: none; }
+.order-piece.dragging { position: relative; z-index: 5; pointer-events: none; opacity: 0.9; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.25)); }
+.lw-flag { opacity: 0.35; font-size: 0.95rem; }
+.lw-flag:hover, .lw-flag:focus-visible { opacity: 0.8; }
+.lw-flag.on { opacity: 1; color: var(--bad, #e5484d); }

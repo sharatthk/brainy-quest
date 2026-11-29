@@ -13,7 +13,7 @@ import { book } from '../lessons/lessonApp.js';
 import { recentAccuracy, cardStatus } from '../shared/mastery.js';
 import { englishVoices, speak, speechSupported } from '../shared/speech.js';
 import { levelOf, currentStreak } from '../shared/rewards.js';
-import { allLists, trickyMeanings } from '../spelling/spellingApp.js';
+import { allLists, trickyMeanings, reportedWords } from '../spelling/spellingApp.js';
 import { normalizeSpelling } from '../spelling/logic.js';
 import { render as rerender, go } from '../router.js';
 import { syncCard } from './syncCard.js';
@@ -66,12 +66,38 @@ export function viewParent() {
       return ug.length ? h('p', { class: 'lesson-gaps' }, h('b', {}, `${subj.emoji} ${subj.title} to review: `),
         ug.flatMap((u, i) => [i ? ', ' : '', h('a', { href: `#/${subj.id}/quiz/${u.id}/2` }, u.title)])) : null;
     }),
+    // "Make it in Scratch" projects ticked off in the last 7 days.
+    ...SUBJECTS.filter(subj => subj.sections.some(s => s.challenge)).map(subj => {
+      const made = book(p, subj).made || {}, weekAgo = dayKey(new Date(Date.now() - 6 * 864e5));
+      const recent = subj.sections.filter(s => s.challenge && made[s.id] && made[s.id] >= weekAgo);
+      return recent.length ? h('p', { class: 'lesson-gaps' }, h('b', {}, `🛠️ Made in ${subj.title.split(' ')[0]}: `), recent.map(s => s.challenge.title).join(', ')) : null;
+    }),
     // Word meanings missed in a meaning quiz, waiting in Tricky meanings.
     ...(() => {
       const tm = trickyMeanings(p);
       return tm.length ? [h('p', { class: 'lesson-gaps' }, h('b', {}, '🐝 Tricky word meanings: '),
         tm.flatMap(({ list, count }, i) => [i ? ', ' : '', h('a', { href: `#/spelling/meanings/${list.id}/tricky` }, `${list.name} (${count})`)]))] : [];
     })()));
+
+  // Words a kid flagged in Learn words (⚑): a meaning or sentence that sounded wrong.
+  const reports = reportedWords(p);
+  if (reports.length) {
+    const text = reports.map(r => `${r.w} (${r.listName}, ${r.day})`).join('\n');
+    main.append(h('section', { class: 'card reports' },
+      h('h3', {}, `⚑ Reported words (${reports.length})`),
+      h('p', { class: 'muted small' }, 'Flagged in Learn words because the meaning or sentence seemed wrong. Copy the list to send it to whoever maintains the word lists.'),
+      h('ul', {}, reports.map(r => h('li', {}, h('a', { href: `#/spelling/words/${r.list}` }, r.w), ` · ${r.listName} · ${r.day}`))),
+      h('div', { class: 'row' },
+        h('button', { class: 'btn alt', onclick: async () => {
+          try { await navigator.clipboard.writeText(text); toast('Copied', '📋'); } catch { prompt('Copy the list:', text); }
+        } }, '📋 Copy list'),
+        h('button', { class: 'btn alt', onclick: () => {
+          if (!confirm('Clear all reported words?')) return;
+          p.spelling.reports = {};
+          save();
+          rerender();
+        } }, 'Clear'))));
+  }
 
   // Grade path: on grade, ahead or catching up, per subject
   const g = playerGrade(p);

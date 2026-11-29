@@ -367,3 +367,16 @@ test('Champions words with a meaning have an example sentence that uses the word
     for (const k of Object.keys((await import(`../js/spelling/${file}.js`)).default)) assert.ok(words.has(k), `${file}: "${k}" is not in ${id}`);
   }
 });
+
+test('every Scratch Studio section ends with a "Make it in Scratch" challenge whose blocks draw', async () => {
+  const { SCRATCH_SECTIONS } = await import('../js/scratch/content.js');
+  const { block } = await import('../js/scratch/blocks.js');
+  for (const s of SCRATCH_SECTIONS) {
+    const c = s.challenge;
+    assert.ok(c && c.title && c.goal.length > 20 && c.hint.length > 20 && c.blocks.length >= 2, `${s.id}: challenge`);
+    for (const l of c.blocks) {
+      const m = /^(\w+) (.*)$/.exec(l);
+      assert.doesNotThrow(() => block(m[1], m[2]), `${s.id}: "${l}"`);
+    }
+  }
+});

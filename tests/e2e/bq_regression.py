@@ -188,6 +188,15 @@ def state(f):
     return f.page.evaluate("JSON.parse(localStorage.getItem('brainyquest.v1'))")
 
 
+def coins_shown(f, want, timeout=3000):
+    """The coin pill after a purchase re-renders the screen: wait for it (up to timeout) instead of reading it at once."""
+    try:
+        f.page.wait_for_function("w => document.querySelector('#coin-count')?.textContent === w", arg=str(want), timeout=timeout)
+    except Exception:
+        pass
+    return f.page.locator('#coin-count').inner_text() == str(want)
+
+
 def cur_profile(f):
     s = state(f)
     return next(p for p in s['profiles'] if p['id'] == s['currentId'])
@@ -1007,6 +1016,20 @@ def t_spelling(f):
     sky.get_by_role('button', name='Hear the meaning of sky').click()
     f.check('turned pink' in f.page.evaluate('window.__said')[-1], 'the meaning 🔊 does not read the sentence')
     f.check(f.page.get_by_role('link', name=re.compile('Tricky meanings')).count() == 0, 'Tricky meanings shows before any miss')
+    # ---- ⚑ flags a word whose meaning or sentence sounds wrong; grown-ups see the list
+    sky.get_by_role('button', name='Report a problem with sky').click()
+    f.check(sky.locator('.lw-flag.on').count() == 1 and any(r['w'] == 'sky' for r in cur_profile(f)['spelling'].get('reports', {}).values()), 'the ⚑ report was not saved')
+    f.shot('learn-report', full=False)
+    f.goto('/parent')
+    m = re.search(r'solve: (\d+) × (\d+)', f.text())
+    f.page.get_by_label('answer').fill(str(int(m[1]) * int(m[2])))
+    f.page.get_by_role('button', name='Enter').click()
+    f.page.wait_for_selector('.reports')
+    f.check('sky' in f.page.locator('.reports').inner_text() and 'Reported words (1)' in f.page.locator('.reports').inner_text(), 'grown-ups do not see the reported word')
+    f.goto('/spelling/words/woc24-one-study')
+    sky = f.page.locator('.lw-row', has_text='sky').first
+    sky.get_by_role('button', name='Report a problem with sky').click()
+    f.check(not cur_profile(f)['spelling'].get('reports'), 'taking the report back did not remove it')
     f.page.get_by_role('link', name='🧠 Quiz me on words 1 to 100').click()
     f.page.wait_for_selector('.meaning-q')
     for k in range(10):
@@ -1108,18 +1131,18 @@ def t_shop_trophies_parent(f):
     f.page.locator('.toast', has_text='Bought it').wait_for()
     f.check(f.page.locator('.avatar-sm').inner_text() == '🐧', 'bought buddy not applied')
     # 500 - 30 for the buddy + 10 for the Shopper trophy, which now unlocks on the first purchase
-    f.check(f.page.locator('#coin-count').inner_text() == '480', 'coins wrong after first purchase (expected -30 +10 Shopper)')
+    f.check(coins_shown(f, '480'), 'coins wrong after first purchase (expected -30 +10 Shopper)')
     f.check(f.page.locator('.toast', has_text='Shopper').count() > 0, 'Shopper trophy did not unlock on the first purchase')
     f.page.locator('.shop-item', has_text='Ocean').click()
     f.page.wait_for_timeout(300)
     f.check(f.page.evaluate('document.documentElement.dataset.theme') == 'ocean', 'Ocean theme not applied')
-    f.check(f.page.locator('#coin-count').inner_text() == '380', 'coins not deducted for the theme')
+    f.check(coins_shown(f, '380'), 'coins not deducted for the theme')
     f.shot('shop-ocean')
     f.page.locator('.shop-item', has_text='300 🪙').click()
     f.page.wait_for_timeout(300)
     f.page.locator('.shop-item', has_text='200 🪙').first.click()
     f.page.locator('.toast', has_text='You need 120 more coins').wait_for()
-    f.check(f.page.locator('#coin-count').inner_text() == '80', 'coins wrong after buying 👑')
+    f.check(coins_shown(f, '80'), 'coins wrong after buying 👑')
     f.page.locator('.shop-item', has_text='Space').click()
     f.page.locator('.toast', has_text='more coins').last.wait_for()
     f.reload()
@@ -1208,7 +1231,7 @@ def t_persistence_routes(f):
     f.goto('/')
     f.reload()
     f.wait_text('Hi, Ada!', '.hero')
-    f.check(f.page.locator('#coin-count').inner_text() == str(before['coins']), 'coins not kept after reload')
+    f.check(coins_shown(f, str(before['coins'])), 'coins not kept after reload')
     f.check(cur_profile(f)['math']['skills']['basic-count']['attempts'] == 3, 'skill attempts not kept')
     for bad, want in [('/nope', '#/'), ('/math/play/practice/bogus', '#/math'), ('/math/play/zzz/add-2d-c', '#/math'),
                       ('/english/unit/zzz', '#/english'), ('/english/quiz/zzz/1', '#/english'), ('/spelling/practice/zzz', '#/spelling'),
@@ -1300,7 +1323,7 @@ def t_buddy_gear_chest(f):
     shop_item(f, '🧢').click()
     f.page.locator('.toast', has_text='Bought it').wait_for()
     f.check(f.page.locator('.gear-head .buddy-gear').inner_text() == '🧢', 'bought cap not shown on the shop buddy')
-    f.check(f.page.locator('#coin-count').inner_text() == '250', 'cap price not deducted (expected -60 +10 Shopper)')
+    f.check(coins_shown(f, '250'), 'cap price not deducted (expected -60 +10 Shopper)')
     shop_item(f, '🕶️').click()
     f.page.wait_for_timeout(300)
     f.check(f.page.locator('.gear-head .buddy-gear.slot-eyes').inner_text() == '🕶️', 'shades not worn')
@@ -1312,7 +1335,7 @@ def t_buddy_gear_chest(f):
     shop_item(f, '🧢').click()
     f.page.wait_for_timeout(200)
     f.check(f.page.locator('.gear-head .buddy-gear').inner_text() == '🧢', 'owned cap could not be worn again')
-    f.check(f.page.locator('#coin-count').inner_text() == '170', 'wearing owned gear cost coins')
+    f.check(coins_shown(f, '170'), 'wearing owned gear cost coins')
     p = cur_profile(f)
     f.check({'gear:🧢', 'gear:🕶️'} <= set(p['owned']) and p['buddy']['gear'] == '🧢', f'gear not stored: {p["owned"]} {p["buddy"]}')
     f.goto('/')
@@ -1693,6 +1716,56 @@ def t_lesson_subjects(f):
         eng_answer(f, unit='sc-loops', subject='scratch')
         f.wait_next()
     f.check(found_order, 'no order question in the Wait, Repeat and Forever Warm-up')
+    # Order questions also work by dragging blocks, and by arrow keys on placed blocks
+    f.goto('/scratch/quiz/sc-loops/3', wait='.stage .q-card')
+    for _ in range(12):
+        if f.page.locator('.stage .q-card .order-pool').count():
+            break
+        f.mark()
+        eng_answer(f, unit='sc-loops', subject='scratch')
+        f.wait_next()
+    card = f.page.locator('.stage .q-card').last
+    built = card.locator('.order-script')
+    order = lambda: [int(x) for x in built.locator('.order-piece').evaluate_all('els => els.map(e => e.dataset.i)')]
+    card.locator('.order-pool [data-i="1"]').drag_to(built)
+    f.check(order() == [1], f'dragging a block into the script gave {order()}')
+    card.locator('.order-pool [data-i="0"]').drag_to(built, target_position={'x': 20, 'y': 4})
+    f.check(order() == [0, 1], f'dropping a block above the first one gave {order()}')
+    for k in range(2, card.locator('.order-piece').count()):
+        card.locator(f'.order-pool [data-i="{k}"]').click()
+    last = built.locator('.order-piece').last
+    last.focus()
+    f.page.keyboard.press('ArrowUp')
+    n = card.locator('.order-piece').count()
+    f.check(order()[-2] == n - 1, f'ArrowUp did not move the block up: {order()}')
+    f.page.keyboard.press('ArrowDown')
+    f.check(order() == list(range(n)), f'ArrowDown did not move it back: {order()}')
+    built.locator('.order-piece').first.drag_to(card.locator('.order-pool'))
+    f.check(card.locator('.order-pool .order-piece').count() == 1 and card.get_by_role('button', name='Check ✓').is_disabled(), 'dragging a block back to the pile did not return it')
+    card.locator('.order-pool .order-piece').first.drag_to(built, target_position={'x': 20, 'y': 4})
+    f.check(order() == list(range(n)), f'the script is not back in order: {order()}')
+    f.shot('scratch-order-drag')
+    card.get_by_role('button', name='Check ✓').click()
+    card.locator('.fb.good').wait_for(timeout=3000)
+    # The "Make it in Scratch" challenge: tick it off for coins, and grown-ups see it in This week
+    f.goto('/scratch', wait='.make-card')
+    f.check(f.page.locator('.make-card').count() == 10, f'Scratch Studio shows {f.page.locator(".make-card").count()} Make it cards, expected 10')
+    coins = cur_profile(f)['coins']
+    mk = f.page.locator('.make-card').first
+    mk.get_by_label('I made Say hello').check()
+    f.check('Made it on' in mk.inner_text() and 'done' in mk.get_attribute('class'), 'ticking a challenge did not mark it made')
+    f.check(cur_profile(f)['coins'] == coins + 25, 'a made challenge did not give 25 coins')
+    mk.scroll_into_view_if_needed()
+    f.shot('scratch-make-it', full=False)
+    mk.get_by_label('I made Say hello').uncheck()
+    mk.get_by_label('I made Say hello').check()
+    f.check(cur_profile(f)['coins'] == coins + 25, 'ticking the same challenge again gave coins twice')
+    f.goto('/parent')
+    m = re.search(r'solve: (\d+) × (\d+)', f.text())
+    f.page.get_by_label('answer').fill(str(int(m[1]) * int(m[2])))
+    f.page.get_by_role('button', name='Enter').click()
+    f.page.wait_for_selector('.week')
+    f.check('Made in Scratch: Say hello' in f.page.locator('.week').inner_text(), 'This week does not show the made Scratch challenge')
 
 
 TESTS = [

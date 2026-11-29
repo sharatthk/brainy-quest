@@ -94,7 +94,18 @@ function noteMeaning(id, word, ok) {
 // Lists with missed meanings waiting to come back: [{ list, count }] (for the spelling home and grown-ups).
 export const trickyMeanings = (p = profile()) => Object.entries(p.spelling.meaningMisses || {})
   .map(([id, words]) => ({ list: listById(id), count: words.length })).filter(x => x.list && x.count);
-export const MISSED_BACK = 3; // missed words added to the front of a regular meaning quiz
+export const MISSED_BACK = 3;
+
+// Reports from the Learn words ⚑ button: a meaning or sentence that sounds wrong, for a grown-up to check.
+const reportKey = (listId, word) => `${listId}:${word}`;
+export const reportedWords = (p = profile()) => Object.values(p.spelling.reports || {});
+function toggleReport(list, w) {
+  const all = (profile().spelling.reports ||= {}), k = reportKey(list.id, w.w);
+  if (all[k]) delete all[k];
+  else all[k] = { list: list.id, listName: list.name, w: w.w, day: new Date().toISOString().slice(0, 10) };
+  save();
+  return !!all[k];
+} // missed words added to the front of a regular meaning quiz
 
 // ---------- Home ----------
 
@@ -603,10 +614,17 @@ function drawLearn(main, list, search) {
     if (!w.def) {
       if (cached?.def) setMeaning(cell, cached.def, cached.sent); else queue.push({ w, cell });
     }
+    const flagged = !!profile().spelling.reports?.[reportKey(list.id, w.w)];
+    const flag = h('button', { class: `icon-btn lw-flag ${flagged ? 'on' : ''}`, title: 'Something sounds wrong? Tell a grown-up', 'aria-pressed': String(flagged), 'aria-label': `Report a problem with ${w.w}`, onclick: () => {
+      const on = toggleReport(list, w);
+      flag.classList.toggle('on', on);
+      flag.setAttribute('aria-pressed', String(on));
+      toast(on ? `Thanks! A grown-up will check "${w.w}".` : 'Report taken back', on ? '⚑' : '↩️');
+    } }, '⚑');
     return h('li', { class: `lw-row ${st}` },
       h('span', { class: 'lw-n' }, String(n)),
       h('span', { class: 'lw-word' }, h('b', {}, w.w), h('button', { class: 'icon-btn say', title: 'Hear the word', 'aria-label': `Hear ${w.w}`, onclick: () => speak(w.w) }, '🔊')),
-      h('span', { class: 'lw-meaning' }, h('span', { class: 'lw-text' }, text, cell.ex), cell.say));
+      h('span', { class: 'lw-meaning' }, h('span', { class: 'lw-text' }, text, cell.ex), cell.say, flag));
   };
   const draw = () => {
     const q = search.value.trim().toLowerCase();

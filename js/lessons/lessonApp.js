@@ -13,7 +13,7 @@ import { LESSON_TIERS, quizItems, needFor, passedQuiz } from './tiers.js';
 import { award, recordAnswer, finishSession, starUp } from '../shared/rewards.js';
 import { sfx } from '../shared/sound.js';
 import { speak, speechSupported, stopSpeaking } from '../shared/speech.js';
-import { shuffle } from '../shared/util.js';
+import { shuffle, dayKey } from '../shared/util.js';
 import { render as rerender } from '../router.js';
 
 // The words of a lesson card to read aloud, without the labels inside its pictures.
@@ -74,8 +74,38 @@ export function lessonViews(subj) {
           return h('a', { class: `skill eng ${r?.stars === 3 ? 'gold' : ''} ${u === nextUp ? 'suggested' : ''}`, href: `#${base}/unit/${u.id}` },
             u === nextUp ? h('span', { class: 'next-badge' }, '✨ Next') : null,
             h('span', { class: 'skill-emoji' }, u.emoji), h('span', { class: 'skill-title' }, u.title), stars(r?.stars || 0));
-        }))));
+        })),
+        sec.challenge ? challengeCard(p, sec) : null));
     }
+  }
+
+  // "Make it in Scratch": build the section's project in the real editor, then tick it off (coins the first time).
+  function challengeCard(p, sec) {
+    const ch = sec.challenge, b = book(p, subj);
+    const made = () => (b.made ||= {})[sec.id];
+    const pieces = h('div', { class: 'make-blocks' });
+    pieces.innerHTML = ch.blocks.map(l => { const m = /^(\w+) (.*)$/.exec(l.trim()); return block(m[1], m[2]); }).join('');
+    const box = h('input', { type: 'checkbox', checked: made() ? true : null, 'aria-label': `I made ${ch.title}` });
+    const card = h('div', { class: `make-card card ${made() ? 'done' : ''}` },
+      h('h4', {}, `🛠️ Make it in Scratch: ${ch.title}`),
+      h('p', {}, ch.goal),
+      h('p', { class: 'muted small' }, 'Blocks to use:'), pieces,
+      h('details', {}, h('summary', {}, '💡 Hint'), h('p', {}, ch.hint)),
+      h('label', { class: 'make-check' }, box, h('span', {}, made() ? `Made it on ${made()} ✅` : 'I made it!')));
+    box.addEventListener('change', () => {
+      if (box.checked) {
+        b.made[sec.id] = dayKey();
+        if (!(b.madePaid ||= {})[sec.id]) {
+          b.madePaid[sec.id] = true;
+          award({ coins: 25, xp: 10 });
+          cheer(card, 25, 0);
+        }
+      } else delete b.made[sec.id];
+      save();
+      card.classList.toggle('done', box.checked);
+      card.querySelector('.make-check span').textContent = box.checked ? `Made it on ${made()} ✅` : 'I made it!';
+    });
+    return card;
   }
 
   function viewLesson({ id }) {
@@ -210,21 +240,71 @@ export function lessonViews(subj) {
           el.dataset.depth = String(m[1].length / 2);
           return el;
         };
-        let checkBtn = null;
+        let checkBtn = null, skipClick = false;
         const built = h('div', { class: 'order-script', 'aria-label': 'your script' });
         const pile = h('div', { class: 'order-pool' });
-        const place = el => {
-          built.append(el);
-          el.style.marginLeft = `${Number(el.dataset.depth) * 1.1}rem`;
+        // Indent placed blocks like the script, and allow Check once the pile is empty.
+        const refresh = () => {
+          for (const el of built.children) el.style.marginLeft = `${Number(el.dataset.depth) * 1.1}rem`;
+          for (const el of pile.children) el.style.marginLeft = '';
           if (checkBtn) checkBtn.disabled = pile.children.length > 0;
+        };
+        const place = el => { built.append(el); refresh(); };
+        const unplace = el => { pile.append(el); refresh(); };
+        // Drag (mouse or touch): drop on the script to insert at that spot, or on the pile to take it back.
+        const dropAt = (el, x, y) => {
+          const under = document.elementFromPoint(x, y);
+          if (under && pile.contains(under) && !el.classList.contains('locked')) return unplace(el);
+          if (!under || !(built.contains(under) || under === built)) return;
+          const after = [...built.children].filter(c => c !== el).find(c => { const r = c.getBoundingClientRect(); return r.top + r.height / 2 > y; });
+          const firstFree = [...built.children].find(c => !c.classList.contains('locked') && c !== el);
+          built.insertBefore(el, after && after.classList.contains('locked') ? firstFree || null : after || null);
+          refresh();
+        };
+        const draggable = el => {
+          let start = null;
+          el.addEventListener('pointerdown', e => {
+            if (answered || el.classList.contains('locked') || e.button > 0) return;
+            start = { x: e.clientX, y: e.clientY, moved: false };
+            el.setPointerCapture(e.pointerId);
+          });
+          el.addEventListener('pointermove', e => {
+            if (!start) return;
+            const dx = e.clientX - start.x, dy = e.clientY - start.y;
+            if (!start.moved && Math.hypot(dx, dy) < 8) return;
+            start.moved = true;
+            el.classList.add('dragging');
+            el.style.transform = `translate(${dx}px, ${dy}px)`;
+          });
+          const end = e => {
+            if (!start) return;
+            const moved = start.moved;
+            start = null;
+            el.classList.remove('dragging');
+            el.style.transform = '';
+            if (moved && e.type === 'pointerup') { skipClick = true; setTimeout(() => { skipClick = false; }); dropAt(el, e.clientX, e.clientY); }
+          };
+          el.addEventListener('pointerup', end);
+          el.addEventListener('pointercancel', end);
+          // Keyboard: Enter or Space places or returns a block; arrow keys move a placed block up or down.
+          el.addEventListener('keydown', e => {
+            if (answered || el.parentNode !== built || !/^Arrow(Up|Down)$/.test(e.key)) return;
+            e.preventDefault();
+            const sib = e.key === 'ArrowUp' ? el.previousElementSibling : el.nextElementSibling;
+            if (!sib || sib.classList.contains('locked')) return;
+            if (e.key === 'ArrowUp') built.insertBefore(el, sib); else built.insertBefore(sib, el);
+            refresh();
+            el.focus();
+          });
         };
         for (let k = 0; k < given; k++) { const el = pieceOf(k); el.disabled = true; el.classList.add('locked'); place(el); }
         shuffle(q.a.map((_, k) => k).slice(given)).forEach(k => {
           const el = pieceOf(k);
+          draggable(el);
           el.addEventListener('click', () => {
+            if (skipClick) { skipClick = false; return; }
             if (answered) return;
-            if (el.parentNode === pile) place(el);
-            else { el.style.marginLeft = ''; pile.append(el); checkBtn.disabled = true; }
+            if (el.parentNode === pile) place(el); else unplace(el);
           });
           pile.append(el);
         });
@@ -236,7 +316,7 @@ export function lessonViews(subj) {
           checkBtn.remove();
           done(ok, built);
         } }, 'Check ✓');
-        card.append(h('p', { class: 'q-hint' }, item.hint || 'Tap the blocks in order to build the script, then press Check. Tap a block again to take it back.'),
+        card.append(h('p', { class: 'q-hint' }, item.hint || 'Tap or drag the blocks in order to build the script, then press Check. Tap a block again to take it back.'),
           built, pile, h('div', { class: 'row center' }, checkBtn));
       } else if (q.t === 'tap') {
         const want = new Set(q.a.map(w => cleanWord(w).toLowerCase()));

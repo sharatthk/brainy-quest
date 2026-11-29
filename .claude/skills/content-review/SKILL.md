@@ -15,6 +15,7 @@ node tools/content-review.mjs --skill big-muldiv --show 3      # one math skill:
 node tools/content-review.mjs --unit py-loops,py-func          # some lesson units (English, Science, Coding)
 node tools/content-review.mjs --unit grammar-x --source ~/book.txt   # flag 8-word runs copied from a source
 node tools/content-review.mjs --spelling                       # spelling lists only
+node tools/content-review.mjs --sentences 30 --seed 2          # read 30 random meanings + sentences per list (new seed = new sample)
 node tools/content-review.mjs --coverage                       # topic checklist only (tools/coverage.json)
 ```
 

@@ -4,17 +4,31 @@
 // drawn as Scratch-style blocks under the prompt.
 import { script } from './blocks.js';
 
+// Each section ends with a "Make it in Scratch" challenge to build in the real Scratch editor: a goal, the
+// blocks to use (shown as loose blocks, not the finished script), and a hint.
+const C = (title, goal, blocks, hint) => ({ title, goal, blocks, hint });
+
 export const SCRATCH_SECTIONS = [
-  { id: 'start', title: 'Getting Started', emoji: '🚀' },
-  { id: 'motion', title: 'Motion Blocks', emoji: '🏃' },
-  { id: 'looks', title: 'Looks & Sound', emoji: '🎭' },
-  { id: 'events', title: 'Events', emoji: '🚩' },
-  { id: 'control', title: 'Control', emoji: '🔁' },
-  { id: 'sensing', title: 'Sensing', emoji: '👀' },
-  { id: 'operators', title: 'Operators', emoji: '🔢' },
-  { id: 'data', title: 'Variables, Lists & My Blocks', emoji: '📦' },
-  { id: 'extensions', title: 'Pen & Extensions', emoji: '🖊️' },
-  { id: 'projects', title: 'Making Projects', emoji: '🎮' },
+  { id: 'start', title: 'Getting Started', emoji: '🚀', challenge: C('Say hello', 'Make the cat say hello when you click the green flag, then say your name.',
+    ['events when green flag clicked', 'looks say [Hello!] for (2) seconds'], 'Snap two say blocks under the green flag hat. Type your name in the second one.') },
+  { id: 'motion', title: 'Motion Blocks', emoji: '🏃', challenge: C('Pace the stage', 'Make a sprite walk back and forth across the stage forever, without turning upside down.',
+    ['control forever', 'motion move (10) steps', 'motion if on edge, bounce', 'motion set rotation style [left-right v]'], 'Set the rotation style once at the start, then put move and bounce inside forever.') },
+  { id: 'looks', title: 'Looks & Sound', emoji: '🎭', challenge: C('Dance party', 'Make a sprite dance: switch costumes, change color and play music at the same time.',
+    ['looks next costume', 'looks change [color v] effect by (25)', 'sound start sound [Dance Around v]', 'control wait (0.3) seconds'], 'Use two scripts under the green flag: one loops the music, one loops the costume and color changes.') },
+  { id: 'events', title: 'Events', emoji: '🚩', challenge: C('Two sprites talk', 'Make two sprites have a short chat that takes turns, using a message.',
+    ['events broadcast [your turn v]', 'events when I receive [your turn v]', 'looks say [Hi there!] for (2) seconds'], 'The first sprite speaks, then broadcasts. The second sprite answers in a "when I receive" script.') },
+  { id: 'control', title: 'Control', emoji: '🔁', challenge: C('Snowfall', 'Make it snow: one snowflake sprite makes clones that fall from random places.',
+    ['control create clone of [myself v]', 'control when I start as a clone', 'motion go to x: (pick random (-240) to (240) :: operators) y: (180)', 'motion change y by (-5)', 'control delete this clone'], 'Hide the original snowflake. Each clone falls in a repeat until it touches the edge, then deletes itself.') },
+  { id: 'sensing', title: 'Sensing', emoji: '👀', challenge: C('Chase the mouse', 'Make a sprite follow your mouse and say "Got you!" when it touches the mouse pointer.',
+    ['motion point towards [mouse-pointer v]', 'motion move (5) steps', 'control if <touching [mouse-pointer v]? :: sensing> then', 'looks say [Got you!] for (1) seconds'], 'Put point towards, move and the if block inside a forever loop.') },
+  { id: 'operators', title: 'Operators', emoji: '🔢', challenge: C('Math quiz bot', 'Make a sprite ask a random addition question and say if the answer is right.',
+    ['sensing ask [What is 3 + 4?] and wait', 'operators pick random (1) to (10)', 'control if <(answer :: sensing) = (7)> then', 'looks say [Correct!] for (2) seconds'], 'Store two random numbers in variables, use join to build the question, then compare answer with their sum.') },
+  { id: 'data', title: 'Variables, Lists & My Blocks', emoji: '📦', challenge: C('Click counter', 'Make a score that goes up by 1 each time you click a sprite, and a My Block that celebrates every 10 clicks.',
+    ['variables set [score v] to (0)', 'variables change [score v] by (1)', 'myblocks define celebrate', 'control if <((score :: variables) mod (10) :: operators) = (0)> then'], 'Set the score to 0 on the green flag. In "when this sprite clicked", change the score, then check mod 10.') },
+  { id: 'extensions', title: 'Pen & Extensions', emoji: '🖊️', challenge: C('Rainbow flower', 'Use the Pen to draw a flower of colorful circles that turn around the middle.',
+    ['pen pen down', 'pen change pen [color v] by (10)', 'control repeat (36)', 'motion turn right (10) degrees'], 'Draw one circle with repeat 36 (move, turn 10), then turn a little and draw the next circle in a new color.') },
+  { id: 'projects', title: 'Making Projects', emoji: '🎮', challenge: C('Catch the apples', 'Make a game: move a bowl with the arrow keys, catch falling apples for points, and win at 10.',
+    ['control if <key [left arrow v] pressed? :: sensing> then', 'control if <touching [Bowl v]? :: sensing> then', 'variables change [score v] by (1)', 'events broadcast [you win v]'], 'Build one part at a time: the bowl first, then one falling apple, then the score, then the win screen.') },
 ];
 
 const U = (id, section, title, emoji, lessons, questions) => ({ id, section, title, emoji, lessons, questions });
