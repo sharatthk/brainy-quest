@@ -442,3 +442,15 @@ test('count trophies report progress toward their goal, capped at the goal', asy
     assert.ok(have === 0 && goal > 0, `${x.id} progress on a new profile`);
   }
 });
+
+test('the home nudge picks the started count trophy closest to unlocking', async () => {
+  const { nextTrophy } = await import('../js/shared/achievements.js');
+  const base = { achievements: {}, stats: {}, streak: { best: 6 }, math: { skills: {} }, english: { units: {} }, spelling: { cards: {} } };
+  assert.equal(nextTrophy(base), null, 'nothing started: no nudge (streaks never nudge)');
+  const p = { ...base, stats: { sharpEye: 3, answered: 350 } };
+  assert.equal(nextTrophy(p).a.id, 'answers-500', '350/500 beats 3/5');
+  p.stats.sharpEye = 4;
+  assert.deepEqual([nextTrophy(p).a.id, nextTrophy(p).have, nextTrophy(p).goal], ['sharp-eye', 4, 5]);
+  p.achievements = { 'sharp-eye': 1 };
+  assert.equal(nextTrophy(p).a.id, 'answers-500', 'an unlocked trophy is skipped');
+});

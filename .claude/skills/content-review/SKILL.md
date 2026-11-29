@@ -21,7 +21,7 @@ node tools/content-review.mjs --audit 20 --seed 3              # 20 random lesso
 node tools/content-review.mjs --audit-math 20 --seed 3         # 20 random math skill tiers: one problem each with choices, answer and steps
 ```
 
-Other options: `--samples N` (default 300 per tier), `--no-python`, `--strict` (list every lesson explanation under 25 characters).
+Other options: `--samples N` (default 300 per tier), `--no-python`, `--strict` (list every lesson explanation under 25 characters), `--fail-on-warn` (exit 1 on any WARN: used by tools/release-check.sh and CI, so warnings stay at 0).
 
 ## Quality bar (what "good" means for a kid)
 
@@ -41,7 +41,7 @@ Learning should feel like a game: see it, try it with the answer one tap away, t
 ## What it checks
 
 - **Math, per skill and tier**: generator errors, answer missing from choices, duplicate choices, NaN answers, missing steps, em dashes; WARN for single short explanations, problems with 0 or 1 operands, inline `a + b = ?` (use `stacked()`), Big Numbers × and ÷ with long digit strings (use `shortBig()` K / M / B), and low variety.
-- **Lessons**: lesson cards over 80 words or with no example (WARN), units where the answer is often by far the longest choice (WARN, a giveaway), fewer than 7 questions, duplicate questions, mc answer not in choices, tap answers that do not appear exactly once, fill without `___`, missing explanations, code lines over 32 characters, em dashes. Python units: runs each snippet with `python3 -I` and compares "What does this program print?" answers with the real output.
+- **Lessons**: lesson cards over 80 words or with no example (WARN), units where the answer is often by far the longest choice and single questions where it is twice as long as every other choice (WARN, a giveaway; `LONG_BY_NATURE` lists the few that must be long, with the reason), math steps over 140 characters (WARN), fewer than 7 questions, duplicate questions, mc answer not in choices, tap answers that do not appear exactly once, fill without `___`, missing explanations, code lines over 32 characters, em dashes. Python units: runs each snippet with `python3 -I` and compares "What does this program print?" answers with the real output.
 - **Spelling**: duplicate words, definitions containing the word, em dashes.
 - **Source overlap** (`--source`): any 8 words in a row shared with the source book.
 - **Coverage**: `tools/coverage.json` lists the middle school topics (names only) and the skills or units that teach each one. A topic with no skills is a WARN (a gap), an unknown id is an ERROR. When you add a skill or unit, add its id to the matching topic; for a new source book, add its topics in your own words.

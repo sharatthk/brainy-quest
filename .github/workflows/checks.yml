@@ -33,7 +33,7 @@ jobs:
       - name: Unit tests
         run: node --test tests/*.test.mjs
       - name: Content review
-        run: node tools/content-review.mjs
+        run: node tools/content-review.mjs --fail-on-warn  # warnings are at 0: keep them there
       - name: Questions to glance at (a new random sample each run)
         run: |
           node tools/content-review.mjs --audit 5 --seed ${{ github.run_number }}

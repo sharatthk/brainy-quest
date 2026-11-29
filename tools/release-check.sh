@@ -21,7 +21,7 @@ fi
 trap '[[ -n "$started_server" ]] && kill "$started_server" 2>/dev/null' EXIT
 
 node --test tests/*.test.mjs >"$LOG/unit.txt" 2>&1; unit=$?
-node tools/content-review.mjs >"$LOG/content.txt" 2>&1; content=$?
+node tools/content-review.mjs --fail-on-warn >"$LOG/content.txt" 2>&1; content=$?
 (cd tests/e2e && /usr/bin/python3 bq_regression.py --parallel "$@") >"$LOG/e2e.txt" 2>&1; e2e=$?
 sync=0
 [[ -n $sync_check ]] && { tools/sync-check.sh >"$LOG/sync.txt" 2>&1; sync=$?; }

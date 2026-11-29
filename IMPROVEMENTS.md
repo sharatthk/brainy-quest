@@ -8,14 +8,18 @@ Proposals from the end of each working session (see CLAUDE.md). Pick one with "d
    - Proposed: 2026-11-28.
 2. **Order questions in English.** The steps kind fits English too: putting sentences of a short story or the writing-process steps in order.
    - Proposed: 2026-11-28.
-3. **(Experience) Progress on the home screen.** Trophy progress now shows in the trophy case and on Watch first; the home screen could show the one trophy closest to unlocking ("2 more lessons for Sharp Eye") as a daily nudge.
-   - Proposed: 2026-11-29, after trophy progress.
-4. **(Content) Easy-guess check for topic and passage questions.** The audit still finds one-off giveaways in units below the unit-level warning (a long answer among short choices); a per-question warning when the answer is twice as long as every other choice would catch them.
+3. **(Experience) Celebrate a near trophy on the results screen.** The home nudge shows the closest trophy; the results screen could say "1 more lesson for Sharp Eye!" right after the step that moved it, while the kid is still in the flow.
+   - Proposed: 2026-11-29, after the home nudge.
+4. **(Content) Check that the "why" names the answer.** Many explanations restate the answer, some do not (the audit read a few that only gave a rule); a soft check listing mc explanations that never mention the answer would point to the ones to strengthen.
    - Proposed: 2026-11-29, after this session's audit.
-5. **(Process) Fail CI on new content warnings.** The Checks workflow passes with content WARN lines; failing on any WARN (they are at 0 now) would keep the quality bar from slipping.
+5. **(Process) A weekly scheduled quality run.** A scheduled GitHub Action could run the full browser suite against the live site once a week (not only the smoke check), catching drift from browser updates.
    - Proposed: 2026-11-29.
 
 ## Done
+
+- **Closest trophy on the home screen**: under today's quests, a card shows the started count trophy closest to unlocking ("🎯 20 more lessons for Eagle Eye", with a bar) and opens the trophy case; streak trophies are left out (a best streak cannot say how many more days in a row). Shipped in the "Home trophy nudge, per-question giveaways, warnings fail checks" commit.
+- **Per-question giveaways**: content review warns when one answer is twice as long as every other choice; it found 14, 11 were rewritten and 3 are long by nature (a URL, the strongest password, "compound-complex"), listed with reasons. Same commit.
+- **Warnings fail the checks**: `content-review --fail-on-warn` exits 1 on any WARN, used by tools/release-check.sh and the Checks workflow, so the quality bar cannot slip unnoticed. Same commit.
 
 - **Trophy progress**: count trophies (Sharp Eye, Eagle Eye, Big Brain, Star Collector, Honey Collector and 8 more) show a "3 / 5" bar in the trophy case while locked, and the Watch first card shows the next eye trophy ("🎯 Sharp Eye trophy: 4 of 5 lessons with every guess right"). Shipped in the "Trophy progress, short math steps, audit in CI" commit.
 - **Short math steps**: content review warns on a math step over 140 characters (about 3 phone lines); the 4 it found (shape families, number families, properties, comparing fractions, transversal angles) were split or shortened. Step counts per ★ tier were measured too (at most 6, one per digit in column work), so no count rule was needed. Same commit.

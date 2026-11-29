@@ -6,11 +6,23 @@ import { award, questUpdate } from '../shared/rewards.js';
 import { ensureQuests, questById, questText, ALL_DONE_BONUS } from '../shared/quests.js';
 import { PAGES, PAGE_REWARD, ensureStickers, stickersForStars, completePages, pageOf } from '../shared/stickers.js';
 import { dayKey } from '../shared/util.js';
+import { nextTrophy } from '../shared/achievements.js';
 import { sfx } from '../shared/sound.js';
 
 const bar = pct => h('div', { class: 'qbar' }, h('div', { class: 'qbar-fill', style: { width: `${Math.round(pct * 100)}%` } }));
 
 // Home: today's three quests with progress.
+// Home: the trophy closest to unlocking, as a daily nudge ("🎯 2 more lessons for Sharp Eye").
+export function trophyNudge(p) {
+  const n = nextTrophy(p);
+  if (!n) return null;
+  const left = n.goal - n.have;
+  return h('a', { class: 'card trophy-nudge', href: '#/trophies' },
+    h('span', { class: 'quest-emoji' }, n.a.emoji),
+    h('div', { class: 'quest-body' }, h('b', {}, `${left} more ${n.a.unit[left === 1 ? 0 : 1]} for ${n.a.title}`), bar(n.have / n.goal)),
+    h('span', { class: 'quest-reward' }, `${n.have}/${n.goal} · ${n.a.coins} 🪙`));
+}
+
 export function questsCard(p) {
   const qs = ensureQuests(p, dayKey());
   save();

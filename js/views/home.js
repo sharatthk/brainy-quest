@@ -11,7 +11,7 @@ import { MASTERED_BOX } from '../shared/mastery.js';
 import { go, render as rerender } from '../router.js';
 import { syncCard } from './syncCard.js';
 import { heroBuddy, buddyStrip, celebrateGrowth } from './buddy.js';
-import { questsCard } from './progressCards.js';
+import { questsCard, trophyNudge } from './progressCards.js';
 
 export const FREE_AVATARS = ['🦊', '🐼', '🐯', '🐸', '🐨', '🐰', '🐶', '🐱'];
 
@@ -40,6 +40,7 @@ export function viewHome() {
       h('div', { class: 'hero-goal' }, ring(today / goal, today >= goal ? '✓' : `${today}`), h('small', {}, today >= goal ? 'Goal done!' : `Daily goal ${goal} XP`)),
       buddyStrip(p, () => rerender())),
     questsCard(p),
+    trophyNudge(p),
     h('div', { class: 'hub' },
       hubCard('#/math', 'math', '🧮', 'Math Quest', 'Carry, borrow, multiply, divide, fractions, percents', `${mathStars}/${SKILLS.length * 3} ★`),
       hubCard('#/spelling', 'spell', '🐝', 'Spelling Bee', 'Hear it, spell it, master it', `${mastered} words mastered`),

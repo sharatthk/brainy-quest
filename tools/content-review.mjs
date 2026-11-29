@@ -12,7 +12,7 @@
 //          check by hand that the answer is right and the why is clear; --seed S picks a different sample)
 //          --audit-math [N] (math only: N random skill tiers (default 20), one generated problem each with its choices,
 //          answer and steps, for the same hand check; --seed S as above)
-// ERROR lines (broken content) exit 1. WARN lines are for a human to look at.
+// ERROR lines (broken content) exit 1. WARN lines are for a human to look at; --fail-on-warn makes them exit 1 too (CI).
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { SKILLS } from '../js/math/skills.js';
@@ -127,6 +127,12 @@ function reviewMath() {
 
 // ---- Lessons: English, Science, Coding, Scratch ----
 const CARD_WORDS = 80;
+// Questions whose answer is long by nature, so the single-question giveaway check skips them.
+const LONG_BY_NATURE = [
+  'Which is the strongest password?', // long is the lesson
+  'Which one is a URL?', // a URL has to look like one
+  'What kind of sentence is "After the game ended, we cheered, and the coach smiled."?', // compound-complex is the term
+];
 // What counts as showing an example on a lesson card: italics, a list, code, a picture or block script, a worked
 // arrow or equals sign, "for example / such as / like", quoted words, or a colon followed by a list (a: b, c).
 const EXAMPLE = /<i>|<li>|<pre|<code|<table|<svg|lesson-pic|sb-script|→|=|e\.g\.|for example|such as|\blike |"[^"<]{2,}"|: [^.<:]+, [^.<]+/i;
@@ -153,6 +159,11 @@ function reviewLessons() {
         const prose = plain(l.body.replace(/<svg[\s\S]*?<\/svg>|<pre[\s\S]*?<\/pre>|<div class="sb-script">[\s\S]*?<\/div><\/div>/g, ' ')).split(' ').length;
         if (prose > CARD_WORDS) warn(where, `lesson card "${l.title}" has ${prose} words (keep it under ${CARD_WORDS}: one idea, an example, a tip)`);
         if (!EXAMPLE.test(l.body)) warn(where, `lesson card "${l.title}" shows no example: add one in <i>, a list, code or a picture`);
+      }
+      // One question where the answer is twice as long as every other choice gives itself away.
+      for (const q of u.questions.filter(q => q.t === 'mc' && q.c.length > 2 && !LONG_BY_NATURE.includes(q.q))) {
+        const other = Math.max(...q.c.filter(c => c !== q.a).map(c => c.length));
+        if (q.a.length >= 15 && q.a.length >= 2 * other) warn(`${where} "${q.q.slice(0, 50)}"`, `the answer is twice as long as every other choice (a giveaway): "${q.a}"`);
       }
       // A kid should not win by picking the longest choice: flag units where the answer often is much longer.
       const mcs = u.questions.filter(q => q.t === 'mc' && q.c.length > 2);
@@ -290,4 +301,4 @@ if (everything || spellingOnly) await reviewSpelling();
 if (AUDIT) auditLessons();
 if (AUDIT_MATH) auditMath();
 console.log(`\n${errors} error(s), ${warns} warning(s).`);
-process.exit(errors ? 1 : 0);
+process.exit(errors || (opt('fail-on-warn') && warns) ? 1 : 0);

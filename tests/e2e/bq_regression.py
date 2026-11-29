@@ -818,6 +818,14 @@ def t_sharp_eye(f):
     f.check('5 / 25' in eagle.inner_text() and eagle.locator('.trophy-bar').count() == 1, f'Eagle Eye progress in the trophy case: {eagle.inner_text()!r}')
     f.check(f.page.locator('.trophy.on', has_text='Sharp Eye').locator('.trophy-progress').count() == 0, 'an unlocked trophy still shows progress')
     f.shot('trophy-progress')
+    # Home nudges toward the closest trophy: Eagle Eye is 5 of 25, so "20 more lessons for Eagle Eye".
+    f.goto('/', wait='.hero')
+    nudge = f.page.locator('a.trophy-nudge')
+    f.check(nudge.count() == 1 and '20 more lessons for Eagle Eye' in nudge.inner_text(), f'home trophy nudge: {nudge.all_inner_texts()}')
+    f.shot('home-nudge')
+    nudge.click()
+    f.page.wait_for_selector('.trophy-grid')
+    f.check(f.hash() == '#/trophies', 'the nudge does not open the trophy case')
 
 
 def t_english(f):
