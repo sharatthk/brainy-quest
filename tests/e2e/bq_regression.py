@@ -798,6 +798,9 @@ def t_sharp_eye(f):
         while forward.count():
             forward.click()
         exs = f.page.locator('.watch .worked-ex')
+        if visit == 1:
+            goal = f.page.locator('.watch-goal').inner_text()
+            f.check('Sharp Eye trophy: 4 of 5 lessons' in goal, f'Watch first goal line before guessing: {goal!r}')
         for k, ans in enumerate(answers):
             exs.nth(k).locator('.ex-chip', has_text=ans).first.click()
         f.check('Sharp eye!' in f.page.locator('.watch-sharp').inner_text(), 'no "Sharp eye!" after guessing every example right')
@@ -807,6 +810,14 @@ def t_sharp_eye(f):
     st = cur_profile(f)
     f.check(st['stats']['sharpEye'] == 5, f'sharpEye counted {st["stats"]["sharpEye"]} (the same lesson twice?)')
     f.check('sharp-eye' in st['achievements'], 'Sharp Eye trophy not unlocked')
+    goal = f.page.locator('.watch-goal').inner_text()
+    f.check('Eagle Eye trophy: 5 of 25 lessons' in goal, f'goal line does not move on to Eagle Eye: {goal!r}')
+    # The trophy case shows how far along a locked count trophy is.
+    f.goto('/trophies')
+    eagle = f.page.locator('.trophy', has_text='Eagle Eye')
+    f.check('5 / 25' in eagle.inner_text() and eagle.locator('.trophy-bar').count() == 1, f'Eagle Eye progress in the trophy case: {eagle.inner_text()!r}')
+    f.check(f.page.locator('.trophy.on', has_text='Sharp Eye').locator('.trophy-progress').count() == 0, 'an unlocked trophy still shows progress')
+    f.shot('trophy-progress')
 
 
 def t_english(f):

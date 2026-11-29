@@ -25,7 +25,7 @@ export function genNumTypes(rng, level = 1) {
       [(randInt(rng, 11, 99) / 10).toFixed(1), 'rational number', 'a decimal that ends'],
     ], rng);
     return choice(`What is the best name for ${big(v)}?`, shuffle(['whole number', 'integer', 'rational number', 'irrational number'], rng), ans,
-      ['Whole numbers: 0, 1, 2, 3, ... Integers add the negatives: ..., −2, −1, 0, 1, 2, ... Rational numbers can be written as a fraction of integers.', `${v} is ${why}, so the best (smallest) group is: ${ans}.`]);
+      ['Whole numbers: 0, 1, 2, 3, ... Integers add the negatives: −2, −1, 0, 1, 2.', 'Rational numbers can be written as a fraction of integers.', `${v} is ${why}, so the best (smallest) group is: ${ans}.`]);
   }
   if (level === 2) {
     const sq = randInt(rng, 2, 12);
@@ -101,7 +101,7 @@ export function genProperties(rng, level = 1) {
       [`${a} × 1 = ${a}`, 'identity', 'multiplying by 1 keeps the number the same'],
     ], rng);
     return choice(`Which property is shown? ${big(shown)}`, shuffle(['commutative', 'associative', 'distributive', 'identity'], rng), ans,
-      ['Commutative: change the order. Associative: change the grouping. Distributive: multiply into parentheses. Identity: add 0 or multiply by 1.', `Here ${why}, so it is the ${ans} property.`]);
+      ['Commutative: change the order. Associative: change the grouping.', 'Distributive: multiply into parentheses. Identity: add 0 or multiply by 1.', `Here ${why}, so it is the ${ans} property.`]);
   }
   if (level === 2) {
     const [shown, ans, how] = pick([
@@ -261,7 +261,7 @@ export function genShapes(rng, level = 1) {
     ['sides 4, 7, 4 and 7, with opposite sides parallel and angles of 70° and 110°', 'parallelogram'],
   ], rng);
   return choice(`A quadrilateral has <b>${desc}</b>. What is its best name?`, shuffle([ans, ...shuffle(['square', 'rectangle', 'rhombus', 'trapezoid', 'parallelogram'].filter(x => x !== ans), rng).slice(0, 3)], rng), ans,
-    ['Square: 4 equal sides and 4 right angles. Rectangle: 4 right angles. Rhombus: 4 equal sides. Parallelogram: 2 pairs of parallel sides. Trapezoid: exactly 1 pair.', `${desc} fits the ${ans} best.`]);
+    ['Square: 4 equal sides and 4 right angles. Rectangle: 4 right angles. Rhombus: 4 equal sides.', 'Parallelogram: 2 pairs of parallel sides. Trapezoid: exactly 1 pair.', `${desc} fits the ${ans} best.`]);
 }
 
 // ---------------- 3D figures ----------------
@@ -336,7 +336,7 @@ const RULE = {
   corresponding: 'Corresponding angles sit in the same spot at each crossing, so they are equal',
   vertical: 'Vertical angles are opposite each other at one crossing, so they are equal',
   'a linear pair': 'Angles that make a straight line (a linear pair) add to 180°',
-  'alternate interior': 'Alternate interior angles are between the parallel lines on opposite sides of the transversal, so they are equal',
+  'alternate interior': 'Alternate interior angles are between the parallel lines, on opposite sides, so they are equal',
   'alternate exterior': 'Alternate exterior angles are outside the parallel lines on opposite sides, so they are equal',
   'same-side interior': 'Same-side interior angles are between the lines on the same side, so they add to 180°',
 };

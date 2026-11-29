@@ -513,7 +513,7 @@ export function genFracCompare(rng, types = ['sameD', 'sameN', 'equal']) {
   } else if (type === 'sameN') {
     n1 = n2 = randInt(rng, 1, 4);
     [d1, d2] = until(() => [randInt(rng, n1 + 1, 12), randInt(rng, n1 + 1, 12)], ([x, y]) => x !== y);
-    why = `Same top number (${n1}). A bigger bottom number means smaller pieces, so the smaller bottom number wins: ${d1} or ${d2}, the smaller is [[${Math.min(d1, d2)}]]. ${n1}/${Math.min(d1, d2)} is the bigger fraction.`;
+    why = `Same top number (${n1}), so the smaller bottom number means bigger pieces: ${d1} or ${d2}, the smaller is [[${Math.min(d1, d2)}]]. ${n1}/${Math.min(d1, d2)} is bigger.`;
   } else if (type === 'multiple') {
     const b = randInt(rng, 2, 6), k = randInt(rng, 2, 3), D = b * k, a = randInt(rng, 1, b - 1);
     const m = until(() => randInt(rng, 1, D - 1), x => x !== a * k);

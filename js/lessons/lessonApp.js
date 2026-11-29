@@ -11,6 +11,7 @@ import { cleanWord, normalizeText } from '../english/content.js';
 import { newCard, grade, isDue, currentTier } from '../shared/mastery.js';
 import { LESSON_TIERS, quizItems, needFor, passedQuiz } from './tiers.js';
 import { award, recordAnswer, finishSession, starUp, runAchievements } from '../shared/rewards.js';
+import { ACHIEVEMENTS } from '../shared/achievements.js';
 import { sfx } from '../shared/sound.js';
 import { speak, speechSupported, stopSpeaking } from '../shared/speech.js';
 import { shuffle, dayKey } from '../shared/util.js';
@@ -132,6 +133,15 @@ export function lessonViews(subj) {
     const marked = s => s.split(/\[\[(.+?)\]\]/).map((part, k) => (k % 2 ? h('b', { class: 'ex-ans' }, part) : part));
     const mcCount = examples.filter(ex => ex.choices).length, guesses = [];
     const sharp = h('p', { class: 'watch-sharp', 'aria-live': 'polite' });
+    // The next eye trophy to chase: "🎯 Sharp Eye trophy: 3 of 5 lessons" (nothing once both are won).
+    const goal = h('p', { class: 'watch-goal muted small' });
+    const showGoal = () => {
+      const p = profile(), next = ['sharp-eye', 'eagle-eye'].map(id => ACHIEVEMENTS.find(a => a.id === id)).find(a => !p.achievements[a.id]);
+      if (!next) return goal.remove();
+      const [have, need] = next.progress(p);
+      goal.textContent = `${next.emoji} ${next.title} trophy: ${have} of ${need} lessons with every guess right`;
+    };
+    if (mcCount) showGoal();
     const guessed = right => {
       guesses.push(right);
       if (guesses.length < mcCount || guesses.includes(false)) return;
@@ -142,9 +152,10 @@ export function lessonViews(subj) {
       p.stats.sharpEye = (p.stats.sharpEye || 0) + 1;
       save();
       runAchievements({ announce: true });
+      showGoal();
     };
     return h('div', { class: 'lesson-body watch' },
-      h('p', { class: 'muted' }, 'Guess each one, then check. No points, just practice!'),
+      h('p', { class: 'muted' }, 'Guess each one, then check. No points, just practice!'), mcCount ? goal : null,
       examples.map((ex, k) => {
         const reveal = h('div', { class: 'watch-reveal', hidden: true },
           ex.code && ex.t === 'order' ? h('pre', { class: 'code-block' }, h('code', {}, ex.code)) : null,

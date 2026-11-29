@@ -65,6 +65,7 @@ const copied = (where, text) => {
 };
 
 // ---- Math: every skill x tier ----
+const STEP_CHARS = 140; // one explanation step should fit about 3 lines on a phone
 function reviewMath() {
   const readOnlyWalk = []; // tiers where the walk-through finds nothing to ask (see stepBlank in js/math/walk.js)
   for (const s of SKILLS) {
@@ -73,7 +74,7 @@ function reviewMath() {
       const where = `math ${s.id} ★${t} (${tierLabel(s, t)})`;
       const rng = seeded(1000 + t);
       const seen = new Set();
-      let thin = 0, trivial = 0, inline = 0, longBig = 0, noResult = 0;
+      let thin = 0, trivial = 0, inline = 0, longBig = 0, noResult = 0, longStep = '';
       const shown = [];
       for (let i = 0; i < SAMPLES; i++) {
         let p;
@@ -98,12 +99,14 @@ function reviewMath() {
         if (p.kind !== 'column' && !String(p.prompt).includes('stack-sum') && /^\d[\d,.]*\s*[+−]\s*\d[\d,.]*\s*= \?$/.test(txt)) inline++;
         if (s.unit === 'big' && /[×÷]/.test(txt) && /\d{1,3},\d{3},\d{3}/.test(txt)) longBig++;
         if (p.kind !== 'column' && !(p.walkSteps || p.steps || []).some(st => stepBlank(st, givenNumbers(p)))) noResult++;
+        longStep = (p.steps || []).find(st => st.length > STEP_CHARS && st.length > longStep.length) || longStep;
         if (shown.length < SHOW) shown.push(p);
       }
       if (thin > SAMPLES * 0.5) warn(where, `${thin}/${SAMPLES} explanations are a single short step: add a why or a check step`);
       const ZERO_ONE_BY_NATURE = ['alg-props 1']; // the identity property is about + 0 and × 1
       if (trivial > SAMPLES * 0.05 && !ZERO_ONE_BY_NATURE.includes(`${s.id} ${t}`)) warn(where, `${trivial}/${SAMPLES} problems use 0 or 1 (too easy?)`);
       if (noResult > SAMPLES * 0.3) readOnlyWalk.push(`${s.id}★${t}`);
+      if (longStep) warn(where, `a step of ${longStep.length} characters (over ${STEP_CHARS}, about 3 phone lines): split it or say it shorter: "${longStep}"`);
       if (inline) warn(where, `${inline} + or − problems are written inline: use stacked() so the numbers are one below the other`);
       if (longBig) warn(where, `${longBig} × or ÷ problems show millions as digits: use K / M / B symbols (shortBig)`);
       // Tiers whose topic only has a handful of problems (sums to 5, halves and thirds, √ of small squares, 2³).

@@ -85,6 +85,10 @@ export function viewTrophies() {
   main.append(h('p', { class: 'muted' }, `${got} of ${ACHIEVEMENTS.length} unlocked`),
     h('div', { class: 'trophy-grid' }, ACHIEVEMENTS.map(a => {
       const on = !!p.achievements[a.id];
-      return h('div', { class: `trophy ${on ? 'on' : ''}` }, h('span', { class: 'trophy-emoji' }, on ? a.emoji : '🔒'), h('b', {}, a.title), h('small', {}, a.desc), h('small', { class: 'muted' }, `+${a.coins} 🪙`));
+      const [have, goal] = !on && a.progress ? a.progress(p) : [0, 0];
+      return h('div', { class: `trophy ${on ? 'on' : ''}` }, h('span', { class: 'trophy-emoji' }, on ? a.emoji : '🔒'), h('b', {}, a.title), h('small', {}, a.desc),
+        have ? h('div', { class: 'trophy-progress', role: 'progressbar', 'aria-valuenow': have, 'aria-valuemax': goal, 'aria-label': `${have} of ${goal}` },
+          h('span', { class: 'trophy-bar' }, h('span', { style: { width: `${(100 * have) / goal}%` } })), h('small', {}, `${have} / ${goal}`)) : null,
+        h('small', { class: 'muted' }, `+${a.coins} 🪙`));
     })));
 }

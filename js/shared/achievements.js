@@ -17,18 +17,20 @@ const levelOf = xp => {
 };
 
 const A = (id, emoji, title, desc, test, coins = 20) => ({ id, emoji, title, desc, test, coins });
+// A trophy for reaching a count: also reports progress ([have, goal]) for the trophy case and the Watch first card.
+const C = (id, emoji, title, desc, count, goal, coins = 20) => ({ id, emoji, title, desc, coins, test: p => count(p) >= goal, progress: p => [Math.min(count(p), goal), goal] });
 
 export const ACHIEVEMENTS = [
   A('first-steps', '👣', 'First Steps', 'Finish your first session', p => p.stats.sessions >= 1, 10),
   A('explorer', '🧭', 'Explorer', 'Play Math, English and Spelling', p => p.stats.mathSessions > 0 && p.stats.englishSessions > 0 && p.stats.spellingSessions > 0),
   A('perfect', '💎', 'Flawless', 'Get every answer right in a session', p => p.stats.perfectSessions >= 1),
-  A('perfect-10', '👑', 'Perfection Pro', 'Have 10 perfect sessions', p => p.stats.perfectSessions >= 10, 50),
+  C('perfect-10', '👑', 'Perfection Pro', 'Have 10 perfect sessions', p => p.stats.perfectSessions || 0, 10, 50),
   A('combo-10', '🔥', 'On Fire', '10 right answers in a row', p => p.stats.bestCombo >= 10),
   A('combo-25', '☄️', 'Unstoppable', '25 right answers in a row', p => p.stats.bestCombo >= 25, 50),
-  A('answers-500', '🧠', 'Big Brain', 'Answer 500 questions', p => p.stats.answered >= 500, 50),
+  C('answers-500', '🧠', 'Big Brain', 'Answer 500 questions', p => p.stats.answered || 0, 500, 50),
   A('streak-3', '📅', 'Habit Builder', 'Play 3 days in a row', p => p.streak.best >= 3),
-  A('streak-7', '🗓️', 'Week Warrior', 'Play 7 days in a row', p => p.streak.best >= 7, 50),
-  A('streak-30', '🏆', 'Monthly Master', 'Play 30 days in a row', p => p.streak.best >= 30, 200),
+  C('streak-7', '🗓️', 'Week Warrior', 'Play 7 days in a row', p => p.streak.best || 0, 7, 50),
+  C('streak-30', '🏆', 'Monthly Master', 'Play 30 days in a row', p => p.streak.best || 0, 30, 200),
   A('level-5', '⭐', 'Rising Star', 'Reach level 5', p => levelOf(p.xp) >= 5, 30),
   A('level-10', '🌟', 'Superstar', 'Reach level 10', p => levelOf(p.xp) >= 10, 100),
   A('shopper', '🛍️', 'Shopper', 'Buy something in the shop', p => p.stats.purchases >= 1, 10),
@@ -43,21 +45,21 @@ export const ACHIEVEMENTS = [
   A('speed-first', '⏱️', 'Beat the Clock', 'Finish a Speed Challenge', p => speedRuns(p).some(r => r.plays >= 1), 10),
   A('speed-20', '💨', 'Lightning Fingers', 'Get 20 right in a 1-minute Sprint', p => speedRuns(p, 60).some(r => r.bestCorrect >= 20), 50),
   A('speed-500', '🚀', 'Point Rocket', 'Score 500 points in one Speed Challenge', p => speedRuns(p).some(r => r.best >= 500), 40),
-  A('speed-records', '🥇', 'Record Breaker', 'Beat your own speed record 5 times', p => (p.stats.speedRecords || 0) >= 5, 50),
-  A('math-25', '🧮', 'Star Collector', 'Collect 25 math stars', p => mathStars(p) >= 25, 50),
+  C('speed-records', '🥇', 'Record Breaker', 'Beat your own speed record 5 times', p => p.stats.speedRecords || 0, 5, 50),
+  C('math-25', '🧮', 'Star Collector', 'Collect 25 math stars', mathStars, 25, 50),
   A('math-all', '🏅', 'Math Legend', 'Collect every math star', p => mathStars(p) >= SKILLS.length * 3, 300),
 
-  A('sharp-eye', '🎯', 'Sharp Eye', 'Guess every Watch first example right in 5 lessons', p => (p.stats.sharpEye || 0) >= 5, 20),
-  A('eagle-eye', '🦅', 'Eagle Eye', 'Guess every Watch first example right in 25 lessons', p => (p.stats.sharpEye || 0) >= 25, 50),
+  C('sharp-eye', '🎯', 'Sharp Eye', 'Guess every Watch first example right in 5 lessons', p => p.stats.sharpEye || 0, 5, 20),
+  C('eagle-eye', '🦅', 'Eagle Eye', 'Guess every Watch first example right in 25 lessons', p => p.stats.sharpEye || 0, 25, 50),
 
-  A('bookworm', '🐛', 'Bookworm', 'Pass 5 English units', p => engDone(p) >= 5, 30),
-  A('grammar-guru', '📜', 'Grammar Guru', 'Get 3 stars on 5 English units', p => engDone(p, 3) >= 5, 40),
+  C('bookworm', '🐛', 'Bookworm', 'Pass 5 English units', p => engDone(p), 5, 30),
+  C('grammar-guru', '📜', 'Grammar Guru', 'Get 3 stars on 5 English units', p => engDone(p, 3), 5, 40),
   A('word-wizard', '🧙', 'Word Wizard', 'Pass every English unit', p => engDone(p) >= ENGLISH_UNITS.length, 150),
 
   A('first-bee', '🐝', 'First Buzz', 'Spell your first word right', p => spellRight(p) >= 1, 10),
-  A('spell-25', '🍯', 'Honey Collector', 'Master 25 spelling words', p => spellMastered(p) >= 25, 30),
-  A('spell-100', '🏵️', 'Hive Hero', 'Master 100 spelling words', p => spellMastered(p) >= 100, 80),
-  A('spell-500', '👑', 'Queen Bee', 'Master 500 spelling words', p => spellMastered(p) >= 500, 250),
+  C('spell-25', '🍯', 'Honey Collector', 'Master 25 spelling words', spellMastered, 25, 30),
+  C('spell-100', '🏵️', 'Hive Hero', 'Master 100 spelling words', spellMastered, 100, 80),
+  C('spell-500', '👑', 'Queen Bee', 'Master 500 spelling words', spellMastered, 500, 250),
   A('bee-10', '🎤', 'Stage Ready', 'Spell 10 in a row in Bee Challenge', p => p.spelling.bestChallenge >= 10, 30),
   A('bee-25', '🏆', 'Champion Speller', 'Spell 25 in a row in Bee Challenge', p => p.spelling.bestChallenge >= 25, 80),
 ];

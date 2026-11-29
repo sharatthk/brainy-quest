@@ -8,14 +8,18 @@ Proposals from the end of each working session (see CLAUDE.md). Pick one with "d
    - Proposed: 2026-11-28.
 2. **Order questions in English.** The steps kind fits English too: putting sentences of a short story or the writing-process steps in order.
    - Proposed: 2026-11-28.
-3. **(Experience) Show Sharp Eye progress.** The trophy case shows Sharp Eye only when unlocked; a "3 of 5 lessons" line on the Watch first card or in the trophy case would give kids a goal to chase.
-   - Proposed: 2026-11-29, after the Sharp Eye trophies.
-4. **(Content) Shorter math steps.** The math audit found one roundabout explanation (50% of 3M via 1%); a check that flags steps longer than a phone line or more than 4 steps for ★ tiers would find the rest.
-   - Proposed: 2026-11-29, after the math audit.
-5. **(Process) Audit samples in CI logs.** The Checks workflow could print a small `--audit 5 --seed <run number>` so each push shows a few questions to glance at in the run log.
+3. **(Experience) Progress on the home screen.** Trophy progress now shows in the trophy case and on Watch first; the home screen could show the one trophy closest to unlocking ("2 more lessons for Sharp Eye") as a daily nudge.
+   - Proposed: 2026-11-29, after trophy progress.
+4. **(Content) Easy-guess check for topic and passage questions.** The audit still finds one-off giveaways in units below the unit-level warning (a long answer among short choices); a per-question warning when the answer is twice as long as every other choice would catch them.
+   - Proposed: 2026-11-29, after this session's audit.
+5. **(Process) Fail CI on new content warnings.** The Checks workflow passes with content WARN lines; failing on any WARN (they are at 0 now) would keep the quality bar from slipping.
    - Proposed: 2026-11-29.
 
 ## Done
+
+- **Trophy progress**: count trophies (Sharp Eye, Eagle Eye, Big Brain, Star Collector, Honey Collector and 8 more) show a "3 / 5" bar in the trophy case while locked, and the Watch first card shows the next eye trophy ("🎯 Sharp Eye trophy: 4 of 5 lessons with every guess right"). Shipped in the "Trophy progress, short math steps, audit in CI" commit.
+- **Short math steps**: content review warns on a math step over 140 characters (about 3 phone lines); the 4 it found (shape families, number families, properties, comparing fractions, transversal angles) were split or shortened. Step counts per ★ tier were measured too (at most 6, one per digit in column work), so no count rule was needed. Same commit.
+- **Audit samples in CI**: every Checks run prints 5 random lesson questions and 5 math problems (seeded by the run number) to read in the log. Same commit.
 
 - **Sharp Eye trophies**: guessing every multiple choice Watch first example right shows "🎯 Sharp eye!"; doing it in 5 lessons unlocks the Sharp Eye trophy (+20 coins, once) and in 25 the Eagle Eye trophy (+50); each lesson counts once. Shipped in the "Sharp Eye trophies, example check, math audit" commit.
 - **Every lesson card shows an example**: content review warns on cards with no example; the 10 it found got one (guide words, matter and not matter, weather vs climate, a paragraph sandwich, ...). Same commit.

@@ -430,3 +430,15 @@ test('Sharp Eye and Eagle Eye trophies count lessons with every Watch first exam
   assert.ok(!a('eagle-eye').test(p(24)) && a('eagle-eye').test(p(25)));
   assert.ok(!a('sharp-eye').test({ stats: {} }), 'an old profile without the count does not unlock it');
 });
+
+test('count trophies report progress toward their goal, capped at the goal', async () => {
+  const { ACHIEVEMENTS } = await import('../js/shared/achievements.js');
+  const a = id => ACHIEVEMENTS.find(x => x.id === id);
+  assert.deepEqual(a('sharp-eye').progress({ stats: { sharpEye: 3 } }), [3, 5]);
+  assert.deepEqual(a('sharp-eye').progress({ stats: { sharpEye: 9 } }), [5, 5]);
+  assert.deepEqual(a('eagle-eye').progress({ stats: {} }), [0, 25]);
+  for (const x of ACHIEVEMENTS.filter(x => x.progress)) {
+    const [have, goal] = x.progress({ stats: {}, streak: {}, math: { skills: {} }, english: { units: {} }, spelling: { cards: {} } });
+    assert.ok(have === 0 && goal > 0, `${x.id} progress on a new profile`);
+  }
+});

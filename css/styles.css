@@ -815,3 +815,7 @@ body:has(.speed-hud) #toasts { top: calc(9.5rem + env(safe-area-inset-top)); } /
 .watch-choices .ex-chip.ok { color: #fff; }
 .watch-sharp { font-weight: 800; color: var(--good); text-align: center; margin: 0; }
 .watch-sharp:empty { display: none; }
+.watch-goal { margin: -0.3rem 0 0; }
+.trophy-progress { display: flex; align-items: center; gap: 0.4rem; width: 100%; }
+.trophy-bar { flex: 1; height: 0.45rem; border-radius: 99px; background: var(--bg2); overflow: hidden; }
+.trophy-bar > span { display: block; height: 100%; background: var(--brand); border-radius: 99px; }
