@@ -217,7 +217,7 @@ export function viewPlay({ mode, skill: skillId, tier: tierParam }) {
     const stage = f.stage;
     let advanced = false;
     const go = () => {
-      if (advanced) return;
+      if (advanced || !f.stage.isConnected) return; // left the session: never finish it in the background
       advanced = true;
       next();
     };

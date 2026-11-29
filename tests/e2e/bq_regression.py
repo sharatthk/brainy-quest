@@ -1780,6 +1780,22 @@ def t_lesson_subjects(f):
     f.shot('scratch-order-drag')
     card.get_by_role('button', name='Check ✓').click()
     card.locator('.fb.good').wait_for(timeout=3000)
+    # Leaving right after the last answer must not finish the quiz in the background (it used to, paying coins later)
+    f.goto('/scratch/quiz/sc-say/1', wait='.stage .q-card')
+    total = 6
+    for k in range(total):
+        f.page.wait_for_selector('.stage .q-card')
+        f.mark()
+        if k < total - 1:
+            eng_answer(f, unit='sc-say', subject='scratch')
+            f.wait_next()
+        else:
+            before = cur_profile(f)
+            eng_answer(f, unit='sc-say', subject='scratch')
+            f.page.evaluate("location.hash = '#/'")  # leave at once, before the short pause to the results
+    f.page.wait_for_timeout(1500)
+    after = cur_profile(f)
+    f.check(after['stats']['sessions'] == before['stats']['sessions'], f'leaving after the last answer still finished the quiz ({before["stats"]["sessions"]} -> {after["stats"]["sessions"]} sessions)')
     # The "Make it in Scratch" challenge: tick it off for coins, and grown-ups see it in This week
     f.goto('/scratch', wait='.make-card')
     f.check(f.page.locator('.make-card').count() == 10, f'Scratch Studio shows {f.page.locator(".make-card").count()} Make it cards, expected 10')
@@ -1792,7 +1808,8 @@ def t_lesson_subjects(f):
     f.shot('scratch-make-it', full=False)
     mk.get_by_label('I made Say hello').uncheck()
     mk.get_by_label('I made Say hello').check()
-    f.check(cur_profile(f)['coins'] == coins + 25, 'ticking the same challenge again gave coins twice')
+    after = cur_profile(f)
+    f.check(after['coins'] == coins + 25, f'ticking the same challenge again gave coins twice ({coins} -> {after["coins"]}, quests {[(q["id"], q["done"]) for q in after.get("quests", {}).get("list", [])]})')
     link = mk.get_by_label('Link to your Say hello project')
     link.fill('https://example.com/not-scratch')
     link.press('Enter')

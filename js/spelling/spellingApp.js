@@ -277,7 +277,7 @@ export function viewPractice({ list: listId, tier: tierParam }) {
     const item = items[i];
     let advanced = false;
     const go = () => {
-      if (advanced) return;
+      if (advanced || !f.stage.isConnected) return; // left the session: never finish it in the background
       advanced = true;
       i++;
       next();
@@ -372,7 +372,7 @@ export function viewChallenge({ list: listId, tier: tierParam }) {
     else f.setProgress(right, goal);
     let advanced = false;
     const go = () => {
-      if (advanced) return;
+      if (advanced || !f.stage.isConnected) return; // left the session: never finish it in the background
       advanced = true;
       next();
     };
@@ -479,7 +479,7 @@ export function viewMeaningQuiz({ list: listId, start }) {
     const card = h('div', { class: 'q-card card' }, h('div', { class: 'q-tag' }, `📖 ${list.name}`));
     const fb = h('div', { class: 'feedback' });
     let answered = false;
-    const go = () => { i++; next(); };
+    const go = () => { if (!f.stage.isConnected) return; i++; next(); }; // left the quiz: never finish it in the background
     const box = h('div', { class: 'choices' });
     it.choices.forEach((c, k) => {
       const b = h('button', { class: 'choice', 'data-key': String(k + 1), onclick: () => {

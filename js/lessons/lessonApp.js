@@ -205,7 +205,7 @@ export function lessonViews(subj) {
       const fb = h('div', { class: 'feedback' });
       let advanced = false;
       const go = () => {
-        if (advanced) return;
+        if (advanced || !f.stage.isConnected) return; // left the session: never finish it in the background
         advanced = true;
         i++;
         next();
