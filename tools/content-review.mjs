@@ -10,6 +10,8 @@
 //          or hear; --seed S picks a different sample)
 //          --audit [N] (lessons only: print N random questions (default 20) with every choice, the answer and the why, to
 //          check by hand that the answer is right and the why is clear; --seed S picks a different sample)
+//          --audit-math [N] (math only: N random skill tiers (default 20), one generated problem each with its choices,
+//          answer and steps, for the same hand check; --seed S as above)
 // ERROR lines (broken content) exit 1. WARN lines are for a human to look at.
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -37,7 +39,9 @@ const strict = !!opt('strict');
 const coverageOnly = !!opt('coverage');
 const auditOpt = opt('audit');
 const AUDIT = auditOpt ? (auditOpt === true ? 20 : Number(auditOpt)) : 0;
-const everything = !onlySkills && !onlyUnits && !spellingOnly && !coverageOnly && !AUDIT;
+const auditMathOpt = opt('audit-math');
+const AUDIT_MATH = auditMathOpt ? (auditMathOpt === true ? 20 : Number(auditMathOpt)) : 0;
+const everything = !onlySkills && !onlyUnits && !spellingOnly && !coverageOnly && !AUDIT && !AUDIT_MATH;
 
 let errors = 0, warns = 0;
 const err = (where, msg) => { errors++; console.log(`ERROR ${where}: ${msg}`); };
@@ -120,6 +124,9 @@ function reviewMath() {
 
 // ---- Lessons: English, Science, Coding, Scratch ----
 const CARD_WORDS = 80;
+// What counts as showing an example on a lesson card: italics, a list, code, a picture or block script, a worked
+// arrow or equals sign, "for example / such as / like", quoted words, or a colon followed by a list (a: b, c).
+const EXAMPLE = /<i>|<li>|<pre|<code|<table|<svg|lesson-pic|sb-script|→|=|e\.g\.|for example|such as|\blike |"[^"<]{2,}"|: [^.<:]+, [^.<]+/i;
 function python(code) {
   try {
     return execFileSync('python3', ['-I', '-c', code], { timeout: 5000, maxBuffer: 1 << 20, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
@@ -142,6 +149,7 @@ function reviewLessons() {
         // Short cards keep kids reading: pictures, code and block scripts do not count.
         const prose = plain(l.body.replace(/<svg[\s\S]*?<\/svg>|<pre[\s\S]*?<\/pre>|<div class="sb-script">[\s\S]*?<\/div><\/div>/g, ' ')).split(' ').length;
         if (prose > CARD_WORDS) warn(where, `lesson card "${l.title}" has ${prose} words (keep it under ${CARD_WORDS}: one idea, an example, a tip)`);
+        if (!EXAMPLE.test(l.body)) warn(where, `lesson card "${l.title}" shows no example: add one in <i>, a list, code or a picture`);
       }
       // A kid should not win by picking the longest choice: flag units where the answer often is much longer.
       const mcs = u.questions.filter(q => q.t === 'mc' && q.c.length > 2);
@@ -206,6 +214,22 @@ function auditLessons() {
   }
 }
 
+// --audit-math: random skill tiers, one problem each, with choices, answer and the steps a kid sees after a miss.
+function auditMath() {
+  const tiers = SKILLS.filter(sk => !onlySkills || onlySkills.includes(sk.id)).flatMap(sk => [1, 2, 3].map(t => ({ sk, t })));
+  const rng = seeded(Number(opt('seed', 1)) || 1);
+  const sample = tiers.map(x => [rng(), x]).sort((a, b) => a[0] - b[0]).slice(0, AUDIT_MATH).map(([, x]) => x);
+  console.log(`Math audit: ${sample.length} of ${tiers.length} skill tiers. Check: is the answer right, is every wrong choice really wrong, do the steps explain it clearly?\n`);
+  for (const { sk, t } of sample) {
+    const p = genAt(sk, t, rng);
+    console.log(`math ${sk.id} ★${t} (${tierLabel(sk, t)})  ${plain(p.prompt ?? `${p.a} ${p.op} ${p.b} = ?`)}`);
+    if (p.choices) console.log(`    choices: ${p.choices.map(c => (c === p.answer ? `[${c}]` : c)).join(' | ')}`);
+    console.log(`    answer: ${answerText(p)}`);
+    for (const st of p.steps || []) console.log(`    step: ${st}`);
+    console.log('');
+  }
+}
+
 // ---- Spelling lists ----
 async function reviewSpelling() {
   for (const l of BUILTIN_LISTS) {
@@ -261,5 +285,6 @@ if (everything || onlySkills) reviewMath();
 if (everything || onlyUnits) reviewLessons();
 if (everything || spellingOnly) await reviewSpelling();
 if (AUDIT) auditLessons();
+if (AUDIT_MATH) auditMath();
 console.log(`\n${errors} error(s), ${warns} warning(s).`);
 process.exit(errors ? 1 : 0);

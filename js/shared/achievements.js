@@ -47,6 +47,9 @@ export const ACHIEVEMENTS = [
   A('math-25', '🧮', 'Star Collector', 'Collect 25 math stars', p => mathStars(p) >= 25, 50),
   A('math-all', '🏅', 'Math Legend', 'Collect every math star', p => mathStars(p) >= SKILLS.length * 3, 300),
 
+  A('sharp-eye', '🎯', 'Sharp Eye', 'Guess every Watch first example right in 5 lessons', p => (p.stats.sharpEye || 0) >= 5, 20),
+  A('eagle-eye', '🦅', 'Eagle Eye', 'Guess every Watch first example right in 25 lessons', p => (p.stats.sharpEye || 0) >= 25, 50),
+
   A('bookworm', '🐛', 'Bookworm', 'Pass 5 English units', p => engDone(p) >= 5, 30),
   A('grammar-guru', '📜', 'Grammar Guru', 'Get 3 stars on 5 English units', p => engDone(p, 3) >= 5, 40),
   A('word-wizard', '🧙', 'Word Wizard', 'Pass every English unit', p => engDone(p) >= ENGLISH_UNITS.length, 150),

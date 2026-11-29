@@ -421,3 +421,12 @@ test('"Watch first" shows 2 solved examples per unit, kept out of the Warm-up an
     }
   }
 });
+
+test('Sharp Eye and Eagle Eye trophies count lessons with every Watch first example guessed right', async () => {
+  const { ACHIEVEMENTS } = await import('../js/shared/achievements.js');
+  const a = id => ACHIEVEMENTS.find(x => x.id === id);
+  const p = n => ({ stats: { sharpEye: n } });
+  assert.ok(!a('sharp-eye').test(p(4)) && a('sharp-eye').test(p(5)));
+  assert.ok(!a('eagle-eye').test(p(24)) && a('eagle-eye').test(p(25)));
+  assert.ok(!a('sharp-eye').test({ stats: {} }), 'an old profile without the count does not unlock it');
+});

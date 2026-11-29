@@ -8,14 +8,19 @@ Proposals from the end of each working session (see CLAUDE.md). Pick one with "d
    - Proposed: 2026-11-28.
 2. **Order questions in English.** The steps kind fits English too: putting sentences of a short story or the writing-process steps in order.
    - Proposed: 2026-11-28.
-3. **(Experience) A badge for guessing Watch first.** Kids guess the two worked examples before each quiz; a small "guessed both" badge or sticker (no coins to farm) would make the try-it step feel like part of the game.
-   - Proposed: 2026-11-29, after Watch first.
-4. **(Content) Hand-written examples per lesson card.** Watch first picks two of the unit's own questions; some units (Tone, Summary, Know the problem) gained a hand-written example on the card itself. Content review could flag cards with no `<i>`, list, code or picture, so every card shows one before the quiz.
-   - Proposed: 2026-11-29, after the 22 example-less cards were reviewed (5 fixed).
-5. **(Process) Audit math explanations too.** `--audit` reads lesson questions only; a math sample per tier (prompt, answer, steps) would bring the same regular hand check to the generated questions.
+3. **(Experience) Show Sharp Eye progress.** The trophy case shows Sharp Eye only when unlocked; a "3 of 5 lessons" line on the Watch first card or in the trophy case would give kids a goal to chase.
+   - Proposed: 2026-11-29, after the Sharp Eye trophies.
+4. **(Content) Shorter math steps.** The math audit found one roundabout explanation (50% of 3M via 1%); a check that flags steps longer than a phone line or more than 4 steps for ★ tiers would find the rest.
+   - Proposed: 2026-11-29, after the math audit.
+5. **(Process) Audit samples in CI logs.** The Checks workflow could print a small `--audit 5 --seed <run number>` so each push shows a few questions to glance at in the run log.
    - Proposed: 2026-11-29.
 
 ## Done
+
+- **Sharp Eye trophies**: guessing every multiple choice Watch first example right shows "🎯 Sharp eye!"; doing it in 5 lessons unlocks the Sharp Eye trophy (+20 coins, once) and in 25 the Eagle Eye trophy (+50); each lesson counts once. Shipped in the "Sharp Eye trophies, example check, math audit" commit.
+- **Every lesson card shows an example**: content review warns on cards with no example; the 10 it found got one (guide words, matter and not matter, weather vs climate, a paragraph sandwich, ...). Same commit.
+- **Flaky shop test fixed**: the buddy gear flow failed about 1 run in 20 because its mystery chest can give the cap the test then "buys" (owned, so no coins spent); the test now starts the shop part with no gear owned. Same commit.
+- **Math audit**: `content-review --audit-math N --seed S` prints one problem per random skill tier with choices, answer and steps. The first audit (20 tiers) found every answer right; 10%, 20%, 25% and 50% of millions now divide directly instead of going through 1%, and the last step no longer just repeats a plain answer. Same commit.
 
 - **Watch first (user request: enough examples before the quiz)**: after the lesson cards, every unit shows two worked examples to guess (tap a choice or "Show me") with the answer and why, before any score counts; they stay out of the Warm-up and Quiz when the unit has enough questions (`watchFirst` in `js/lessons/examples.js`). Shipped in the "Watch first examples, answer audit, theme and class checks" commit.
 - **Answer audit of every lesson question (user request)**: all 1,343 English, Science, Coding and Scratch questions were read: no wrong answers found. About 100 questions in 30 units let a kid win by picking the longest choice; their wrong choices were rewritten to match. Content review now warns on such giveaways and on lesson cards over 80 words (10 cards trimmed, 5 cards got an example), and `--audit N --seed S` prints a random sample to check by hand. Same commit.

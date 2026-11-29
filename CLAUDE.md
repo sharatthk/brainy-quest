@@ -19,5 +19,5 @@ Gamified math, English and spelling PWA for kids (about 6 to 11). Vanilla JS ES 
 - No em dash characters anywhere.
 - `js/spelling/woc2024.js` is generated (tools/build-woc.py); never edit by hand.
 - Source books or study guides are a topic checklist only: write all content yourself, never commit them, delete them when done.
-- Content quality bar (correct, concise, crystal clear, examples before every quiz, no giveaway choices): the `content-review` skill. Any session that touches lessons also runs `node tools/content-review.mjs --audit 20 --seed <new>` and fixes what it finds.
+- Content quality bar (correct, concise, crystal clear, examples before every quiz, no giveaway choices): the `content-review` skill. Any session that touches lessons also runs `node tools/content-review.mjs --audit 20 --seed <new>` (math: `--audit-math 20`) and fixes what it finds.
 - Self-improving process: end every task report with 2-3 concrete next improvements, grounded in what happened that session, covering content quality, the work process (skills, checks, workflow) and the kid's experience (fun, clarity, motivation). Add them to Pending in IMPROVEMENTS.md (skip duplicates), and move items to Done with the commit when they ship.

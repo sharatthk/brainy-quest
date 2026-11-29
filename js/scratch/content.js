@@ -445,7 +445,7 @@ export const SCRATCH_UNITS = [
   ]),
 
   U('sc-share', 'projects', 'Sharing and Remixing', '🌍', [
-    L('Saving and sharing', `<p>Save often! With an online Scratch account your project saves to the cloud; you can also <b>save to your computer</b> as a file.</p><p>When it is ready, click <b>Share</b> so others can see and play it. Add <b>instructions</b> (how to play) and <b>notes and credits</b> (who helped, what you used).</p>`),
+    L('Saving and sharing', `<p>Save often! With an online Scratch account your project saves to the cloud; you can also <b>save to your computer</b> as a file.</p><p>When it is ready, click <b>Share</b> so others can see and play it. Add <b>instructions</b> (how to play) and <b>notes and credits</b> (who helped, what you used).</p><p><i>Instructions: use the arrow keys to catch apples. Credits: music by Sam.</i></p>`),
     L('Remixing', `<p>A <b>remix</b> is your own version of someone else's shared project. Scratch keeps a link to the original, and it is kind to say thank you in your credits.</p><p>Example: you remix a cat game and add a dog level. Credits: <i>Thanks to Mia for the cat game!</i></p>`),
     L('Being a good Scratcher', `<ul><li>Be kind and respectful in comments.</li><li>Keep personal information private: no real full name, address, phone number or school.</li><li>Give credit when you use others' work.</li><li>Help others learn.</li></ul><p class="tip">Ask a grown-up before making an account or sharing online.</p>`),
   ], [

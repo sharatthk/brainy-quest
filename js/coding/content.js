@@ -169,7 +169,7 @@ export const CODING_UNITS = [
   ]),
   U('ct', 'algorithms', 'Computational Thinking', '🧠', [
     L('Decomposition', `<p><b>Computational thinking</b> is a way to solve problems like a computer scientist. It has four big ideas.</p><p><b>Decomposition</b>: break a big problem into small parts. Making a game? Split it into the player, the enemies, the score and the levels.</p>`),
-    L('Patterns and algorithms', `<p><b>Pattern recognition</b>: look for things that are the same or that repeat. If you know how to draw one tree, you can reuse that idea for a whole forest.</p><p><b>Algorithms</b>: write clear steps to solve each small part.</p>`),
+    L('Patterns and algorithms', `<p><b>Pattern recognition</b>: look for things that are the same or that repeat. If you know how to draw one tree, you can reuse that idea for a whole forest.</p><p><b>Algorithms</b>: write clear steps to solve each small part.</p><p><i>Tree: draw a trunk, draw green leaves on top. Repeat 5 times = a forest.</i></p>`),
     L('Abstraction', `<p><b>Abstraction</b>: keep the important details and leave out the rest.</p><p>A subway map shows the stops and the lines, but not every street or building. That makes it easier to use.</p><p class="tip">Break it down, find patterns, keep what matters, then write the steps.</p>`),
   ], [
     { t: 'mc', q: 'Splitting "plan a party" into food, games and invitations is...', c: ['decomposition', 'abstraction', 'debugging', 'a loop'], a: 'decomposition', e: 'You broke one big job into smaller parts.' },
@@ -373,7 +373,7 @@ export const CODING_UNITS = [
 
   // ---------------- The Web, HTML & CSS ----------------
   U('internet', 'web', 'The Internet & the Web', '🌍', [
-    L('A network of networks', `<p>A <b>network</b> is two or more computers connected so they can share information.</p><p>The <b>internet</b> is a giant network that links networks all over the world, using cables, fiber lines under the oceans, Wi-Fi and cell towers.</p><p>A <b>router</b> connects the devices in your home to the internet.</p>`),
+    L('A network of networks', `<p>A <b>network</b> is two or more computers connected so they can share information.</p><p>The <b>internet</b> is a giant network that links networks all over the world, using cables, fiber lines under the oceans, Wi-Fi and cell towers.</p><p>A <b>router</b> connects the devices in your home to the internet: <i>your tablet → router → internet → a video website</i>.</p>`),
     L('Packets and addresses', `<p>Every device online has an address called an <b>IP address</b>, like ${K('192.168.1.5')}.</p><p>Messages are split into small pieces called <b>packets</b>. They may travel different paths and are put back together at the end.</p><p>A <b>protocol</b> is a set of rules for how computers talk. Web pages use <b>HTTP</b>.</p>`),
     L('The web', `<p>The <b>World Wide Web</b> is the pages and sites you visit. The internet is like the roads, and the web is one thing that travels on them. Email and online games use the internet too.</p><p>A <b>browser</b> (like Chrome, Safari or Firefox) shows web pages. A <b>URL</b> is a page's address, like ${K('https://example.com/games')}. A <b>server</b> is a computer that stores websites and sends them when asked.</p>`),
   ], [

@@ -10,7 +10,7 @@ import { profile, save } from '../store.js';
 import { cleanWord, normalizeText } from '../english/content.js';
 import { newCard, grade, isDue, currentTier } from '../shared/mastery.js';
 import { LESSON_TIERS, quizItems, needFor, passedQuiz } from './tiers.js';
-import { award, recordAnswer, finishSession, starUp } from '../shared/rewards.js';
+import { award, recordAnswer, finishSession, starUp, runAchievements } from '../shared/rewards.js';
 import { sfx } from '../shared/sound.js';
 import { speak, speechSupported, stopSpeaking } from '../shared/speech.js';
 import { shuffle, dayKey } from '../shared/util.js';
@@ -126,8 +126,23 @@ export function lessonViews(subj) {
 
   // "Watch first": solved examples to guess before any quiz. Multiple choice: tap your guess, then see the answer
   // and why. Other types: think first, then tap Show me. Nothing is scored; it is practice with the answer one tap away.
-  function watchCard(examples) {
+  // Guessing every multiple choice example right shows "Sharp eye!" and, the first time per unit, counts toward the
+  // Sharp Eye and Eagle Eye trophies (p.stats.sharpEye: units guessed; trophies pay once, so nothing to farm).
+  function watchCard(examples, u) {
     const marked = s => s.split(/\[\[(.+?)\]\]/).map((part, k) => (k % 2 ? h('b', { class: 'ex-ans' }, part) : part));
+    const mcCount = examples.filter(ex => ex.choices).length, guesses = [];
+    const sharp = h('p', { class: 'watch-sharp', 'aria-live': 'polite' });
+    const guessed = right => {
+      guesses.push(right);
+      if (guesses.length < mcCount || guesses.includes(false)) return;
+      sharp.textContent = mcCount > 1 ? '🎯 Sharp eye! You guessed every example.' : '🎯 Sharp eye! You guessed it.';
+      const rec = unitRec(u.id), p = profile();
+      if (rec.sharpEye) return;
+      rec.sharpEye = dayKey();
+      p.stats.sharpEye = (p.stats.sharpEye || 0) + 1;
+      save();
+      runAchievements({ announce: true });
+    };
     return h('div', { class: 'lesson-body watch' },
       h('p', { class: 'muted' }, 'Guess each one, then check. No points, just practice!'),
       examples.map((ex, k) => {
@@ -149,6 +164,7 @@ export function lessonViews(subj) {
             verdict.textContent = right ? '🎉 You got it!' : `Good try! It is "${ex.answer}".`;
             if (right) sfx.correct();
             open();
+            guessed(right);
           },
         }, c))) : null;
         if (!chips) showBtn = h('button', { class: 'btn alt small', onclick: open }, 'Show me 👀');
@@ -159,7 +175,7 @@ export function lessonViews(subj) {
           ex.blocks && ex.t !== 'order' ? blocksEl(ex.blocks) : null,
           ex.t === 'fill' || ex.t === 'tap' ? h('p', { class: 'ex-sentence' }, ex.sentence.replace(/\[\[(.+?)\]\]/g, ex.t === 'fill' ? '___' : '$1')) : null,
           chips, verdict, showBtn, reveal);
-      }));
+      }), sharp);
   }
 
   function viewLesson({ id }) {
@@ -178,7 +194,7 @@ export function lessonViews(subj) {
     const show = () => {
       const watch = i === u.lessons.length;
       const l = watch ? { title: '👀 Watch first', body: '' } : u.lessons[i];
-      const content = watch ? watchCard(examples) : h('div', { class: 'lesson-body', html: l.body });
+      const content = watch ? watchCard(examples, u) : h('div', { class: 'lesson-body', html: l.body });
       const p = profile(), r = book(p, subj).units[u.id];
       const startQuiz = tier => {
         unitRec(u.id).lessonSeen = true;

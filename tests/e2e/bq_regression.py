@@ -203,25 +203,13 @@ def cur_profile(f):
 
 
 def set_profile_fields(f, **fields):
-    """Test setup shortcut: edit the current player in localStorage, then reload so the app reads it. A save the app
-    still had pending can land after the edit and undo it (seen under load: the shop then had too few coins), so the
-    edit is checked after the reload and made again if it was lost."""
-    write = """fields => {
+    """Test setup shortcut: edit the current player in localStorage, then reload so the app reads it."""
+    f.page.evaluate("""fields => {
       const s = JSON.parse(localStorage.getItem('brainyquest.v1'));
       Object.assign(s.profiles.find(p => p.id === s.currentId), fields);
       localStorage.setItem('brainyquest.v1', JSON.stringify(s));
-    }"""
-    stuck = """fields => {
-      const s = JSON.parse(localStorage.getItem('brainyquest.v1'));
-      const p = s.profiles.find(p => p.id === s.currentId);
-      return Object.entries(fields).every(([k, v]) => JSON.stringify(p[k]) === JSON.stringify(v));
-    }"""
-    for _ in range(3):
-        f.page.evaluate(write, fields)
-        f.reload()
-        if f.page.evaluate(stuck, fields):
-            return
-    f.check(False, f'test setup: could not set {sorted(fields)} on the player')
+    }""", fields)
+    f.reload()
 
 
 def math_oracle(f, sel='.stage .q-card', skill=None, tier=None):
@@ -794,6 +782,33 @@ def watch_first(f):
     f.shot('watch-first')
 
 
+def t_sharp_eye(f):
+    """Guessing every Watch first example right says "Sharp eye!"; the fifth such lesson unlocks the Sharp Eye trophy,
+    once (guessing the same lesson again does not count twice)."""
+    new_player(f, 'Ada')
+    set_profile_fields(f, stats={**cur_profile(f)['stats'], 'sharpEye': 4})
+    unit = 'synonyms'  # both of its Watch first examples are multiple choice
+    answers = f.page.evaluate("""async u => { const base = location.href.split('#')[0];
+      const E = await import(new URL('js/lessons/examples.js', base)), S = await import(new URL('js/lessons/subjects.js', base));
+      return E.watchFirst(S.subjectById('english').units.find(x => x.id === u)).map(x => x.choices ? x.answer : null); }""", unit)
+    f.check(all(answers), f'{unit}: Watch first examples are not all multiple choice: {answers}')
+    for visit in (1, 2):
+        f.goto(f'/english/unit/{unit}')
+        forward = f.page.locator('.lesson .row .btn', has_text='›')
+        while forward.count():
+            forward.click()
+        exs = f.page.locator('.watch .worked-ex')
+        for k, ans in enumerate(answers):
+            exs.nth(k).locator('.ex-chip', has_text=ans).first.click()
+        f.check('Sharp eye!' in f.page.locator('.watch-sharp').inner_text(), 'no "Sharp eye!" after guessing every example right')
+        if visit == 1:
+            f.page.locator('.toast', has_text='Sharp Eye').wait_for()
+            f.shot('sharp-eye')
+    st = cur_profile(f)
+    f.check(st['stats']['sharpEye'] == 5, f'sharpEye counted {st["stats"]["sharpEye"]} (the same lesson twice?)')
+    f.check('sharp-eye' in st['achievements'], 'Sharp Eye trophy not unlocked')
+
+
 def t_english(f):
     new_player(f, 'Eli')
     f.goto('/english')
@@ -1350,7 +1365,9 @@ def t_buddy_gear_chest(f):
     f.check(f.page.locator('.hero .stage-badge').inner_text() == 'Baby', 'home stage badge is not Baby')
     f.check(f.page.locator('.hero .buddy.st-baby').count() == 1, 'hero buddy lacks the baby stage class')
     # Gear
-    set_profile_fields(f, coins=300)
+    # The mystery chest above gives gear 12% of the time; a cap won there would make the cap purchase below a plain
+    # "wear it" with no coins spent. Start the shop part with no gear owned.
+    set_profile_fields(f, coins=300, owned=[x for x in cur_profile(f)['owned'] if not x.startswith('gear:')])
     f.goto('/shop')
     f.check('Hats & gear' in f.text(), 'shop has no "Hats & gear" section')
     nogear = f.page.locator('.shop-item', has=f.page.locator('.shop-icon', has_text='🚫'))  # label reads "Using ✓" while active
@@ -1954,6 +1971,7 @@ TESTS = [
     ('math_coach_mix_gym', t_math_coach_mix_gym),
     ('speed', t_speed),
     ('english', t_english),
+    ('sharp_eye', t_sharp_eye),
     ('spelling', t_spelling),
     ('shop_trophies_parent', t_shop_trophies_parent),
     ('persistence_routes', t_persistence_routes),
@@ -1971,7 +1989,7 @@ TESTS = [
 
 # Which flows cover which files, for --changed. First match wins; a file matching nothing runs everything.
 MATH = ['math_map', 'math_practice_tiers', 'math_non_column', 'math_coach_mix_gym', 'speed', 'new_math', 'middle_math', 'walk_through', 'book_topics', 'learn_and_families']
-LESSONS = ['english', 'lesson_subjects', 'book_topics']
+LESSONS = ['english', 'sharp_eye', 'lesson_subjects', 'book_topics']
 AFFECTS = [
     (r'^(README\.md|IMPROVEMENTS\.md|CLAUDE\.md|\.claude/|tools/|tests/[^/]+\.test\.mjs$|tests/e2e/(README\.md|shots/))', []),
     (r'^js/math/middle\.js$', ['math_map', 'middle_math', 'book_topics']),

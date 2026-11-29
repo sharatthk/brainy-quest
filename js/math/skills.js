@@ -780,7 +780,8 @@ export function bigWords(n) {
 }
 const bigAnswer = (prompt, answer, steps) => ({
   kind: 'input', answerType: 'big', prompt, answer, answerText: bigWords(answer),
-  steps: [...steps, `${bigWords(answer) === fmt(answer) ? '' : `${bigWords(answer)} = `}${fmt(answer)}.`],
+  // A last step only when the answer has a shorter name (1.2 million = 1,200,000); otherwise it would just repeat it.
+  steps: bigWords(answer) === fmt(answer) ? steps : [...steps, `${bigWords(answer)} = ${fmt(answer)}.`],
 });
 
 // level 1: millions in words and digits. 2: halves of millions, thousands in a million. 3: billions.
@@ -883,11 +884,16 @@ export function genBigMulDiv(rng, level = 1) {
   };
 }
 
+// Percents that are a simple fraction: one division instead of going through 1%.
+const SHORTCUT = { 50: ['one half', 2], 25: ['one quarter', 4], 20: ['one fifth', 5], 10: ['one tenth', 10] };
+
 // level 1: 10% and 50% of millions. 2: 25%, 20%, 5%. 3: 15%, 35%, 75%, 12%.
 export function genBigPct(rng, level = 1) {
   const p = pick([[10, 50], [25, 20, 5], [15, 35, 75, 12]][level - 1], rng), m = randInt(rng, 2, 9), N = m * 1e6;
   return bigAnswer(`What is <span class="big-num">${p}%</span> of <span class="big-num">${m}M</span>?${SYMBOLS}`, (N * p) / 100,
-    [`${m}M = ${m} million = ${fmt(N)}.`, `1% is 1 out of 100, so divide by 100: 1% of ${fmt(N)} is ${fmt(N / 100)}.`, `${p}% is ${p} times that: ${p} × ${fmt(N / 100)} = ${fmt((N * p) / 100)}.`]);
+    [`${m}M = ${m} million = ${fmt(N)}.`, ...(SHORTCUT[p]
+      ? [`${p}% is ${SHORTCUT[p][0]}, so divide by ${SHORTCUT[p][1]}: ${fmt(N)} ÷ ${SHORTCUT[p][1]} = ${fmt((N * p) / 100)}.`]
+      : [`1% is 1 out of 100, so divide by 100: 1% of ${fmt(N)} is ${fmt(N / 100)}.`, `${p}% is ${p} times that: ${p} × ${fmt(N / 100)} = ${fmt((N * p) / 100)}.`])]);
 }
 
 // Percent of hundreds and thousands: level 1 10%/50%, 2 20%/25%/5%, 3 15%-75% of thousands.

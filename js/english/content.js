@@ -181,7 +181,7 @@ export const ENGLISH_UNITS = [
   U('connectors', 'pos', 'Prepositions, Conjunctions & Interjections', '🔗', [
     L('Prepositions', '<p>A <b>preposition</b> shows where or when something is, compared to something else.</p><p><b>in, on, under, over, between, behind, beside, after, before, during, through</b></p><p><i>The cat hid <b>under</b> the bed.</i></p>'),
     L('Conjunctions', '<p>A <b>conjunction</b> joins words or sentences. Remember <b>FANBOYS</b>: <b>F</b>or, <b>A</b>nd, <b>N</b>or, <b>B</b>ut, <b>O</b>r, <b>Y</b>et, <b>S</b>o.</p><p>Others: <b>because, although, when, if, while</b>.</p><p><i>I was hungry, <b>so</b> I made a sandwich.</i></p>'),
-    L('Interjections', '<p>An <b>interjection</b> shows strong feeling: <b>Wow! Oops! Hooray! Ouch! Yikes!</b></p><p>Use an exclamation point or a comma after it.</p>'),
+    L('Interjections', '<p>An <b>interjection</b> shows strong feeling: <b>Wow! Oops! Hooray! Ouch! Yikes!</b></p><p>Use an exclamation point or a comma after it: <i>Oops, I dropped my spoon!</i></p>'),
   ], [
     { t: 'tap', q: 'Tap the preposition.', s: 'The cat hid under the bed.', a: ['under'], e: 'Under shows where the cat hid.' },
     { t: 'tap', q: 'Tap the conjunction.', s: 'I wanted to play, but it was raining.', a: ['but'], e: 'But joins two ideas that contrast.' },
@@ -623,7 +623,7 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: '"Math is the most fun subject."', c: ['fact', 'opinion'], a: 'opinion', e: 'Fun is a feeling (but we agree!).' },
   ]),
   U('paragraphs', 'read', 'Writing Great Paragraphs', '📝', [
-    L('The paragraph sandwich', '<p>🍞 <b>Topic sentence</b> - tells the main idea.</p><p>🥬🧀🍅 <b>Supporting details</b> - 3 or more sentences with reasons, facts or examples.</p><p>🍞 <b>Concluding sentence</b> - wraps it up.</p>'),
+    L('The paragraph sandwich', '<p>🍞 <b>Topic sentence</b> - tells the main idea.</p><p>🥬🧀🍅 <b>Supporting details</b> - 3 or more sentences with reasons, facts or examples.</p><p>🍞 <b>Concluding sentence</b> - wraps it up.</p><p><i>Dogs make great pets. They play fetch. They keep you warm. They guard the house. A dog is a true friend.</i></p>'),
     L('Transition words', '<p>Transitions help readers follow along.</p><ul><li>Order: <b>first, next, then, finally</b></li><li>Adding: <b>also, in addition, another</b></li><li>Contrast: <b>however, but, on the other hand</b></li><li>Example: <b>for example, for instance</b></li><li>Reason/result: <b>because, so, as a result</b></li></ul>'),
   ], [
     { t: 'mc', q: 'What is the job of a topic sentence?', c: ['tell the main idea of the paragraph', 'end the story', 'list every detail', 'ask a question'], a: 'tell the main idea of the paragraph', e: 'It is the top slice of bread.' },
@@ -868,7 +868,7 @@ export const ENGLISH_UNITS = [
   ]),
   U('reference', 'words', 'Dictionary, Thesaurus & Glossary', '📕', [
     L('Where to look', '<ul><li>A <b>dictionary</b> gives a word\'s meanings, how to say it, its part of speech and where it came from.</li><li>A <b>thesaurus</b> lists <b>synonyms</b> (and often antonyms) to help you pick a better word.</li><li>A <b>glossary</b> is a mini dictionary at the back of one book, with only that book\'s special words.</li></ul>'),
-    L('Reading an entry', '<p>Dictionary words are in <b>ABC order</b>. <b>Guide words</b> at the top of a page show the first and last word on it: a word goes on that page if it fits between them.</p><p>Many words have several numbered meanings. Pick the one that fits your sentence.</p>'),
+    L('Reading an entry', '<p>Dictionary words are in <b>ABC order</b>. <b>Guide words</b> at the top of a page show the first and last word on it: a word goes on that page if it fits between them.</p><p>Guide words <i>cat</i> and <i>cow</i>: <i>cloud</i> is on the page, <i>dog</i> is not.</p><p>Many words have several numbered meanings. Pick the one that fits your sentence.</p>'),
   ], [
     { t: 'mc', q: 'You want a stronger word than "big." Where should you look?', c: ['a thesaurus', 'a glossary', 'an atlas', 'an index'], a: 'a thesaurus', e: 'A thesaurus lists synonyms like huge, enormous and giant.' },
     { t: 'mc', q: 'Your science book uses the word "photosynthesis." Where in the book can you find its meaning?', c: ['the glossary', 'the title page', 'the table of contents', 'the cover'], a: 'the glossary', e: "A glossary explains the special words used in that book." },

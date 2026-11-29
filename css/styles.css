@@ -813,3 +813,5 @@ body:has(.speed-hud) #toasts { top: calc(9.5rem + env(safe-area-inset-top)); } /
 .watch-verdict:empty { display: none; }
 .watch-reveal { animation: fade 0.25s ease; }
 .watch-choices .ex-chip.ok { color: #fff; }
+.watch-sharp { font-weight: 800; color: var(--good); text-align: center; margin: 0; }
+.watch-sharp:empty { display: none; }
