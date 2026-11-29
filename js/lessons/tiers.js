@@ -1,6 +1,7 @@
 // Star tiers for lesson units (English, Science, Coding): ★ Warm-up, ★★ Quiz, ★★★ Expert. Pure module (no DOM), unit tested.
 import { shuffle, pick } from '../shared/util.js';
 import { passed, needToPass } from '../shared/mastery.js';
+import { watchFirst } from './examples.js';
 
 export const LESSON_TIERS = [
   { name: 'Warm-up', label: '6 questions with extra help', count: 6 },
@@ -11,7 +12,10 @@ export const LESSON_TIERS = [
 // The questions of one tier quiz: [{ idx, choices?, hint?, given? }]. The Warm-up trims multiple choice to
 // two options, says how many words to tap or what a fill-in starts with, and places the first piece of an order question.
 export function quizItems(unit, tier, rng = Math.random) {
-  const order = shuffle(unit.questions.map((_, k) => k), rng).slice(0, LESSON_TIERS[tier - 1].count);
+  // The Warm-up and Quiz skip the "Watch first" examples (already seen solved) when enough other questions are left.
+  const count = LESSON_TIERS[tier - 1].count, seen = watchFirst(unit).map(x => x.idx);
+  const all = unit.questions.map((_, k) => k), fresh = all.filter(k => !seen.includes(k));
+  const order = shuffle(tier < 3 && fresh.length >= count ? fresh : all, rng).slice(0, count);
   return order.map(idx => {
     const q = unit.questions[idx];
     if (tier !== 1) return { idx };

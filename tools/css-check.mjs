@@ -1,9 +1,13 @@
 #!/usr/bin/env node
-// CSS class clash check: a class used as a variant of a component (`.hub-card.scratch`) that is also styled on its own
+// CSS checks.
+// 1. Class clashes: a class used as a variant of a component (`.hub-card.scratch`) that is also styled on its own
 // somewhere else (`.scratch { width: ... }`) picks up both styles. That squashed the Scratch Studio home card once.
-//   node tools/css-check.mjs        # lists clashes; exit 1 if there is one not in ALLOWED
+// 2. Unstyled classes: a class the app sets in JS (`h('div', { class: 'x' })`, `class="x"`, `classList.add('x')`) that no
+//    CSS rule styles and nothing looks up (tests/e2e or a querySelector) is a typo or a leftover.
+//   node tools/css-check.mjs        # lists both; exit 1 on a clash not in ALLOWED or an unstyled class not in UNSTYLED_OK
 // Also run by tests/css.test.mjs (so by `node --test` and tools/release-check.sh).
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 
 // Classes that are meant to work both ways, each with the reason.
 export const ALLOWED = {
@@ -36,6 +40,43 @@ export function classClashes(css) {
   return out;
 }
 
+// Classes set in JS on purpose with no style and no lookup, each with the reason.
+// Example: hook: 'set for screen readers only'. Empty: every class set in JS is styled or looked up today.
+export const UNSTYLED_OK = {};
+
+const ROOT = new URL('..', import.meta.url).pathname;
+const filesIn = (dir, ext) => readdirSync(dir).flatMap(f => {
+  const p = join(dir, f);
+  return statSync(p).isDirectory() ? filesIn(p, ext) : p.endsWith(ext) ? [p] : [];
+});
+
+// Classes set in JS: { class: [files] }. Pieces next to a ${...} (like `st-${stage}`) are built at run time and skipped.
+export function classesSetInJs(sources) {
+  const out = {};
+  const add = (c, f) => /^[a-z][\w-]*[a-z0-9]$/i.test(c) && (out[c] ||= new Set()).add(f);
+  for (const [f, src] of Object.entries(sources)) {
+    for (const m of src.matchAll(/class(?:Name)?:\s*(['"`])((?:(?!\1)[^\n])*)\1/g)) m[2].replace(/\S*\$\{[^}]*\}\S*/g, ' ').split(/\s+/).forEach(c => add(c, f));
+    for (const m of src.matchAll(/class="([^"$]*)"/g)) m[1].split(/\s+/).forEach(c => add(c, f));
+    for (const m of src.matchAll(/classList\.(?:add|toggle)\(\s*'([\w-]+)'/g)) add(m[1], f);
+  }
+  return Object.fromEntries(Object.entries(out).map(([c, fs]) => [c, [...fs]]));
+}
+
+// Classes set in JS that no CSS rule mentions and no lookup uses: { class: [files] }.
+export function unstyledClasses(css, sources, lookups) {
+  const styled = new Set([...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/\.([a-zA-Z][\w-]*)/g)].map(m => m[1]));
+  const looked = c => new RegExp(`\\.${c}(?![\\w-])|classList\\.contains\\('${c}'\\)`).test(lookups);
+  return Object.fromEntries(Object.entries(classesSetInJs(sources)).filter(([c]) => !styled.has(c) && !looked(c)));
+}
+
+// The app's real files: CSS, JS sources, and everything that looks classes up (the JS itself and the browser tests).
+export function appFiles() {
+  const read = f => readFileSync(f, 'utf8');
+  const sources = Object.fromEntries(filesIn(join(ROOT, 'js'), '.js').map(f => [f.slice(ROOT.length), read(f)]));
+  const lookups = Object.values(sources).join('\n') + filesIn(join(ROOT, 'tests'), '.py').concat(filesIn(join(ROOT, 'tests'), '.js')).map(read).join('\n');
+  return { css: read(join(ROOT, 'css/styles.css')), sources, lookups };
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const clashes = classClashes(readFileSync(new URL('../css/styles.css', import.meta.url), 'utf8'));
   let bad = 0;
@@ -45,5 +86,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log(`${ok ? 'OK   ' : 'CLASH'} .${c}: styled alone (${alone[0]}) and as a variant of ${variantOf.map(b => `.${b}`).join(', ')}${ok ? ` (${ok})` : ''}`);
   }
   console.log(bad ? `\n${bad} class clash(es): rename the variant class, or add it to ALLOWED in tools/css-check.mjs with the reason.` : 'No class clashes.');
-  process.exit(bad ? 1 : 0);
+  const { css, sources, lookups } = appFiles();
+  let unstyled = 0;
+  for (const [c, files] of Object.entries(unstyledClasses(css, sources, lookups))) {
+    const ok = UNSTYLED_OK[c];
+    if (!ok) unstyled++;
+    console.log(`${ok ? 'OK   ' : 'UNUSED'} .${c} is set in ${files.join(', ')} but has no style and no lookup${ok ? ` (${ok})` : ''}`);
+  }
+  console.log(unstyled ? `${unstyled} unstyled class(es): fix the typo, style it, or remove it.` : 'No unstyled classes.');
+  process.exit(bad || unstyled ? 1 : 0);
 }

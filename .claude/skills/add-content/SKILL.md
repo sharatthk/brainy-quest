@@ -26,6 +26,8 @@ Every stage has three star tiers (★ Easy, ★★ Medium, ★★★ Hard). Ever
 
 All three use the shared lesson engine (`js/lessons/lessonApp.js`, registry in `js/lessons/subjects.js`). Units live in `js/english/content.js`, `js/science/content.js` or `js/coding/content.js`: `U(id, section, title, emoji, [L(title, html), ...], questions)`. New section? Add it to `ENGLISH_SECTIONS` (order = page order).
 - At least 7 questions (Expert asks all, Warm-up asks 6, Quiz asks 8).
+- Follow the quality bar in the `content-review` skill: lesson cards under 80 words with an example each, every answer double-checked, wrong choices as long and believable as the answer.
+- Two questions per unit become the "Watch first" worked examples shown before the quiz (`watchFirst` in `js/lessons/examples.js`, picked from questions without a passage). With 10 or more questions they stay out of the Warm-up and Quiz, so give each unit at least 10.
 - `mc`: `{ t:'mc', q, c:[...], a, e }`. The Warm-up keeps the answer plus one random wrong choice, so every wrong choice must be plausible on its own.
 - `tap`: `{ t:'tap', q, s, a:[words], e }`. Each answer word must appear exactly once in `s`.
 - `fill`: `{ t:'fill', q, s:'... ___ ...', a:[accepted answers], e }`. Warm-up hints "It starts with x", so put the most natural answer first.

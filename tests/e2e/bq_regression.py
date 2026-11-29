@@ -203,13 +203,25 @@ def cur_profile(f):
 
 
 def set_profile_fields(f, **fields):
-    """Test setup shortcut: edit the current player in localStorage, then reload so the app reads it."""
-    f.page.evaluate("""fields => {
+    """Test setup shortcut: edit the current player in localStorage, then reload so the app reads it. A save the app
+    still had pending can land after the edit and undo it (seen under load: the shop then had too few coins), so the
+    edit is checked after the reload and made again if it was lost."""
+    write = """fields => {
       const s = JSON.parse(localStorage.getItem('brainyquest.v1'));
       Object.assign(s.profiles.find(p => p.id === s.currentId), fields);
       localStorage.setItem('brainyquest.v1', JSON.stringify(s));
-    }""", fields)
-    f.reload()
+    }"""
+    stuck = """fields => {
+      const s = JSON.parse(localStorage.getItem('brainyquest.v1'));
+      const p = s.profiles.find(p => p.id === s.currentId);
+      return Object.entries(fields).every(([k, v]) => JSON.stringify(p[k]) === JSON.stringify(v));
+    }"""
+    for _ in range(3):
+        f.page.evaluate(write, fields)
+        f.reload()
+        if f.page.evaluate(stuck, fields):
+            return
+    f.check(False, f'test setup: could not set {sorted(fields)} on the player')
 
 
 def math_oracle(f, sel='.stage .q-card', skill=None, tier=None):
@@ -761,6 +773,27 @@ def play_eng(f, unit=None, wrong=(), warmup=False, seen=None, max_q=30, subject=
     return i
 
 
+def watch_first(f):
+    """The "Watch first" card before the quiz: two worked examples to guess. A wrong guess shows the answer kindly,
+    with its why, and nothing waits or scores; "Show me" reveals the others."""
+    f.check(f.page.locator('h2', has_text='Watch first').count() == 1, 'no Watch first card before the quiz')
+    exs = f.page.locator('.watch .worked-ex')
+    f.check(exs.count() == 2, f'Watch first shows {exs.count()} examples, expected 2')
+    for k in range(exs.count()):
+        ex = exs.nth(k)
+        chips = ex.locator('.watch-choices .ex-chip')
+        if chips.count():
+            chips.first.click()
+            verdict = ex.locator('.watch-verdict').inner_text()
+            f.check(verdict.startswith('🎉') or verdict.startswith('Good try!'), f'Watch first verdict: {verdict!r}')
+            f.check(ex.locator('.ex-chip.ok').count() == 1, 'Watch first does not mark the right choice')
+            f.check(chips.evaluate_all('cs => cs.every(c => c.disabled)'), 'Watch first choices stay open after a guess')
+        else:
+            ex.get_by_role('button', name='Show me 👀').click()
+        f.check(ex.locator('.watch-reveal').is_visible(), 'Watch first answer not revealed')
+    f.shot('watch-first')
+
+
 def t_english(f):
     new_player(f, 'Eli')
     f.goto('/english')
@@ -769,11 +802,13 @@ def t_english(f):
     f.check(f.page.locator('.quick.gym.dim', has_text='Fix my mistakes (0)').count() == 1, 'review link should be dim with 0')
     unit = 'naming-doing'
     f.goto(f'/english/unit/{unit}')
-    f.check('Card 1 of 2' in f.text(), 'lesson card counter missing')
+    f.check('Card 1 of 3' in f.text(), 'lesson card counter missing (2 lesson cards + Watch first)')
     f.check(f.page.locator('button.link-btn', has_text='Skip to quiz').count() == 0, '"Skip to quiz" shown before the lesson was seen')
     f.shot('lesson-1')
     f.page.get_by_role('button', name='Next ›').click()
+    f.page.get_by_role('button', name='Watch first ›').click()
     f.wait_text('Pick your quiz')
+    watch_first(f)
     rows = f.page.locator('.tier-row')
     f.check(rows.count() == 3, 'lesson tier picker does not have 3 tiers')
     f.shot('lesson-tiers')
@@ -798,7 +833,7 @@ def t_english(f):
     f.check(skip.count() == 1, '"Skip to quiz" missing after the lesson was seen')
     skip.click()
     f.wait_text('Pick your quiz')
-    f.check('Card 2 of 2' in f.text(), 'Skip to quiz did not jump to the last card')
+    f.check('Card 3 of 3' in f.text(), 'Skip to quiz did not jump to the last card')
     f.shot('skip-to-quiz')
     f.page.locator('.tier-row').nth(1).click()
     f.page.wait_for_selector('.stage .q-card')
@@ -1453,15 +1488,62 @@ SMOKE_ROUTES = [
 ]
 
 
-def t_smoke(f):
-    """Quick post-deploy check: every main screen loads with no page or console errors and no sideways scroll."""
-    new_player(f, 'Sky')
+def smoke_routes(f, theme):
     for path, sel in SMOKE_ROUTES:
         f.goto(path, wait=sel)
-        f.check(f.page.evaluate('document.documentElement.scrollWidth') <= f.page.viewport_size['width'], f'{path}: page scrolls sideways')
+        f.check(f.page.evaluate('document.documentElement.scrollWidth') <= f.page.viewport_size['width'], f'{theme} {path}: page scrolls sideways')
         squashed = f.page.evaluate(SQUASHED_JS)
-        f.check(not squashed, f'{path}: cards much smaller than the others in their grid (a style clash?): {squashed}')
-    f.shot('smoke-last')
+        f.check(not squashed, f'{theme} {path}: cards much smaller than the others in their grid (a style clash?): {squashed}')
+        faint = f.page.evaluate(FAINT_TEXT_JS)
+        f.check(not faint, f'{theme} {path}: text too faint to read on its background: {faint}')
+    f.shot(f'smoke-last-{theme}')
+
+
+def t_smoke(f):
+    """Quick post-deploy check: every main screen loads with no page or console errors, no sideways scroll, no squashed
+    cards and no hard-to-read text, in the light theme and again in the dark "space" theme."""
+    new_player(f, 'Sky')
+    smoke_routes(f, 'light')
+    f.goto('/', wait='.hero')
+    f.page.evaluate("""() => { const s = JSON.parse(localStorage.getItem('brainyquest.v1'));
+      s.profiles.find(p => p.id === s.currentId).theme = 'space'; localStorage.setItem('brainyquest.v1', JSON.stringify(s)); }""")
+    f.page.reload()
+    f.page.wait_for_selector('.hero')
+    f.check(f.page.evaluate('document.documentElement.dataset.theme') == 'space', 'the space theme did not apply')
+    smoke_routes(f, 'space')
+
+
+# Text must stand out from what is behind it: the contrast ratio of each visible text's color against the first solid
+# background up its parents (WCAG formula). 3 is the large-text minimum; below it is white-on-white territory. Text over a
+# gradient or picture is skipped (no single background color to compare with).
+FAINT_TEXT_JS = '''() => {
+  // rgb(r, g, b[, a]) or color(srgb r g b[ / a]) (what color-mix() computes to), as [r, g, b, a?] in 0-255
+  const rgb = c => { const n = (c.match(/[\\d.]+/g) || []).map(Number); return c.startsWith('color(') ? [...n.slice(0, 3).map(v => v * 255), ...n.slice(3)] : n; };
+  const lum = ([r, g, b]) => [r, g, b].map(v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const out = [], seen = new Set();
+  const walker = document.createTreeWalker(document.querySelector('main') || document.body, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const el = walker.currentNode.parentElement;
+    if (!/[\\p{L}\\p{N}]/u.test(walker.currentNode.textContent) || seen.has(el)) continue; // words and numbers (not ★ icons)
+    seen.add(el);
+    const cs = getComputedStyle(el);
+    if (el.offsetParent === null || cs.visibility === 'hidden' || +cs.opacity === 0 || el.closest('.ghost, svg, [aria-hidden="true"]')) continue;
+    const fg = rgb(cs.color);
+    if (fg.length > 3 && fg[3] === 0) continue;
+    let bg = null;
+    for (let p = el; p; p = p.parentElement) {
+      const ps = getComputedStyle(p);
+      if (ps.backgroundImage !== 'none') break;
+      const c = rgb(ps.backgroundColor);
+      if (c.length === 3 || c[3] > 0.6) { bg = c; break; }
+    }
+    if (!bg) continue;
+    const r = ratio(fg, bg);
+    if (r < 3) out.push(`"${el.textContent.trim().slice(0, 30)}" (${el.className || el.tagName}) ${r.toFixed(1)}:1`);
+  }
+  return out.slice(0, 5);
+}'''
 
 
 # Cards in one grid should be about the same size: a card far narrower or shorter than its neighbours usually means it
@@ -1677,8 +1759,10 @@ def t_lesson_subjects(f):
         f.page.locator('.skill.eng').first.click()
         f.page.wait_for_selector('.lesson')
         f.shot(f'{subj}-lesson')
-        while f.page.get_by_role('button', name='Next ›').count():
-            f.page.get_by_role('button', name='Next ›').click()
+        forward = f.page.locator('.lesson .row .btn', has_text='›')  # Next › and, on the last lesson card, Watch first ›
+        while forward.count():
+            forward.click()
+        watch_first(f)
         f.page.locator('.tier-row').first.click()
         f.page.wait_for_selector('.stage .q-card')
         play_eng(f, unit=unit, wrong=(1,), warmup=True, subject=subj)

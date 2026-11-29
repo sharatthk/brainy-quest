@@ -399,3 +399,25 @@ test('Scratch project links: only scratch.mit.edu projects, cleaned', async () =
   assert.equal(scratchLink('www.scratch.mit.edu/projects/7/#player'), 'https://scratch.mit.edu/projects/7/');
   assert.equal(scratchLink(''), null);
 });
+
+test('"Watch first" shows 2 solved examples per unit, kept out of the Warm-up and Quiz when the unit has enough questions', async () => {
+  const { SUBJECTS } = await import('../js/lessons/subjects.js');
+  const { watchFirst } = await import('../js/lessons/examples.js');
+  const rng = seeded(11);
+  for (const subj of SUBJECTS) {
+    for (const u of subj.units) {
+      const ex = watchFirst(u);
+      assert.equal(ex.length, 2, `${u.id}: 2 examples`);
+      assert.deepEqual(watchFirst(u).map(x => x.idx), ex.map(x => x.idx), `${u.id}: the same examples every visit`);
+      for (const x of ex) {
+        assert.ok(x.prompt && x.answer && !u.questions[x.idx].p, `${u.id}: a short solved example`);
+        if (x.t === 'mc') assert.ok(x.choices.includes(x.answer), `${u.id}: the answer is one of the choices`);
+      }
+      if (new Set(u.questions.map(q => q.t)).size > 1) assert.notEqual(ex[0].t, ex[1].t, `${u.id}: two kinds of question`);
+      for (const tier of [1, 2]) {
+        const items = quizItems(u, tier, rng);
+        if (u.questions.length - 2 >= LESSON_TIERS[tier - 1].count) assert.ok(items.every(it => !ex.some(x => x.idx === it.idx)), `${u.id} ★${tier} repeats a Watch first example`);
+      }
+    }
+  }
+});

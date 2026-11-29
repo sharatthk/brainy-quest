@@ -8,6 +8,8 @@
 //          --coverage (only check tools/coverage.json: every checklist topic is taught by real skills or units)
 //          --sentences [N] (spelling only: print N random words per list (default 30) with meaning and sentence, to read
 //          or hear; --seed S picks a different sample)
+//          --audit [N] (lessons only: print N random questions (default 20) with every choice, the answer and the why, to
+//          check by hand that the answer is right and the why is clear; --seed S picks a different sample)
 // ERROR lines (broken content) exit 1. WARN lines are for a human to look at.
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -33,7 +35,9 @@ const SAMPLES = Number(opt('samples', 300)), SHOW = Number(opt('show', 0));
 const runPython = !opt('no-python');
 const strict = !!opt('strict');
 const coverageOnly = !!opt('coverage');
-const everything = !onlySkills && !onlyUnits && !spellingOnly && !coverageOnly;
+const auditOpt = opt('audit');
+const AUDIT = auditOpt ? (auditOpt === true ? 20 : Number(auditOpt)) : 0;
+const everything = !onlySkills && !onlyUnits && !spellingOnly && !coverageOnly && !AUDIT;
 
 let errors = 0, warns = 0;
 const err = (where, msg) => { errors++; console.log(`ERROR ${where}: ${msg}`); };
@@ -114,7 +118,8 @@ function reviewMath() {
   if (readOnlyWalk.length) console.log(`INFO  ${readOnlyWalk.length} tiers give the walk-through nothing to work out (steps are read, not typed): ${readOnlyWalk.join(', ')}.`);
 }
 
-// ---- Lessons: English, Science, Coding ----
+// ---- Lessons: English, Science, Coding, Scratch ----
+const CARD_WORDS = 80;
 function python(code) {
   try {
     return execFileSync('python3', ['-I', '-c', code], { timeout: 5000, maxBuffer: 1 << 20, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
@@ -134,7 +139,14 @@ function reviewLessons() {
       for (const l of u.lessons) {
         if (EMDASH.test(l.body)) err(where, `em dash in lesson "${l.title}"`);
         copied(`${where} lesson "${l.title}"`, l.body);
+        // Short cards keep kids reading: pictures, code and block scripts do not count.
+        const prose = plain(l.body.replace(/<svg[\s\S]*?<\/svg>|<pre[\s\S]*?<\/pre>|<div class="sb-script">[\s\S]*?<\/div><\/div>/g, ' ')).split(' ').length;
+        if (prose > CARD_WORDS) warn(where, `lesson card "${l.title}" has ${prose} words (keep it under ${CARD_WORDS}: one idea, an example, a tip)`);
       }
+      // A kid should not win by picking the longest choice: flag units where the answer often is much longer.
+      const mcs = u.questions.filter(q => q.t === 'mc' && q.c.length > 2);
+      const longest = mcs.filter(q => q.a.length >= 15 && q.a.length >= 1.3 * Math.max(...q.c.filter(c => c !== q.a).map(c => c.length)));
+      if (longest.length >= 2 && longest.length >= mcs.length * 0.3) warn(where, `in ${longest.length} of ${mcs.length} multiple choice questions the answer is by far the longest choice (a giveaway): make the wrong choices as long and as believable (${longest.map(q => `"${q.q.slice(0, 30)}"`).join(', ')})`);
       for (const q of u.questions) {
         const qw = `${where} "${q.q.slice(0, 50)}"`;
         const key = JSON.stringify([q.q, q.s, q.code, q.p, q.c]);
@@ -176,6 +188,22 @@ function reviewLessons() {
     }
   }
   if (shortE && !strict) console.log(`INFO  ${shortE} lesson explanations are under 25 characters (--strict lists them).`);
+}
+
+// --audit: random lesson questions with every choice, the answer and the why, to check by hand (see the
+// content-review skill: read a fresh sample every session that touches lessons).
+function auditLessons() {
+  const all = SUBJECTS.flatMap(subj => subj.units.filter(u => !onlyUnits || onlyUnits.includes(u.id)).flatMap(u => u.questions.map(q => ({ subj, u, q }))));
+  const rng = seeded(Number(opt('seed', 1)) || 1);
+  const sample = all.map(x => [rng(), x]).sort((a, b) => a[0] - b[0]).slice(0, AUDIT).map(([, x]) => x);
+  console.log(`Audit: ${sample.length} of ${all.length} lesson questions. Check: is the answer right, is every wrong choice really wrong, is the why short and clear?\n`);
+  for (const { subj, u, q } of sample) {
+    console.log(`${subj.id} ${u.id}  [${q.t}] ${plain(q.q)}`);
+    for (const [k, v] of [['passage', q.p], ['sentence', q.s], ['code', q.code], ['blocks', q.blocks && q.blocks.join(' / ')]]) if (v) console.log(`    ${k}: ${String(v).replace(/\n/g, ' / ')}`);
+    if (q.c) console.log(`    choices: ${q.c.map(c => (c === q.a ? `[${c}]` : c)).join(' | ')}`);
+    else console.log(`    answer: ${Array.isArray(q.a) ? q.a.join(q.t === 'order' ? ' → ' : ' | ') : q.a}`);
+    console.log(`    why: ${q.e || '(none)'}\n`);
+  }
 }
 
 // ---- Spelling lists ----
@@ -232,5 +260,6 @@ if (everything || coverageOnly) reviewCoverage();
 if (everything || onlySkills) reviewMath();
 if (everything || onlyUnits) reviewLessons();
 if (everything || spellingOnly) await reviewSpelling();
+if (AUDIT) auditLessons();
 console.log(`\n${errors} error(s), ${warns} warning(s).`);
 process.exit(errors ? 1 : 0);

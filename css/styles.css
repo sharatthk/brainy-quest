@@ -5,9 +5,10 @@
   --ink: #2b2140;
   --muted: #6b6280;
   --line: rgba(43, 33, 64, 0.12);
-  --brand: #ff8a00;
+  --brand: #e87500;
   --brand2: #ffb703;
   --brand-ink: #ffffff;
+  --brand-text: color-mix(in srgb, var(--brand) 75%, var(--ink)); /* brand-colored text: stays readable on cards in every theme */
   --good: #22a861;
   --good-bg: #e3f8ec;
   --bad: #e5484d;
@@ -27,7 +28,7 @@
 [data-theme="candy"] { --bg: #fff0f7; --bg2: #ffd3e9; --brand: #e93d93; --brand2: #ff99c8; }
 [data-theme="space"] {
   --bg: #15122c; --bg2: #2a2456; --card: #221d47; --ink: #f3f0ff; --muted: #b9b1e3; --line: rgba(255, 255, 255, 0.14);
-  --brand: #8f6bff; --brand2: #5ee6ff; --good-bg: #173d2c; --bad-bg: #4a1d24; --warn-bg: #4a3d14;
+  --brand: #8f6bff; --brand2: #5ee6ff; --eng: #b38bff; --good-bg: #173d2c; --bad-bg: #4a1d24; --warn-bg: #4a3d14;
   --shadow: 0 4px 0 rgba(0, 0, 0, 0.35), 0 10px 24px rgba(0, 0, 0, 0.3);
   color-scheme: dark;
 }
@@ -215,7 +216,7 @@ section + section, .card + .card { margin-top: 1rem; }
 .session-top { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
 .progress { flex: 1; height: 16px; background: var(--bg2); border-radius: 999px; overflow: hidden; }
 .progress-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--good), #6ee7a8); border-radius: 999px; transition: width 0.4s ease; }
-.combo { text-align: right; font-weight: 800; color: var(--brand); }
+.combo { text-align: right; font-weight: 800; color: var(--brand-text); }
 .combo.hot { animation: pulse 0.8s infinite alternate; }
 .q-card { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; text-align: center; animation: slidein 0.25s ease; }
 .q-tag { align-self: flex-start; font-size: 0.85rem; font-weight: 700; color: var(--muted); background: var(--bg2); padding: 0.15rem 0.6rem; border-radius: 999px; }
@@ -238,10 +239,10 @@ section + section, .card + .card { margin-top: 1rem; }
 .star-up.miss { background: var(--bg2); }
 .q-hint { color: var(--muted); font-size: 0.9rem; }
 .big-num { font-size: 2rem; font-weight: 800; letter-spacing: 0.5px; }
-.hl { color: var(--brand); text-decoration: underline; text-decoration-thickness: 3px; }
+.hl { color: var(--brand-text); text-decoration: underline; text-decoration-thickness: 3px; }
 .q-hint.block { display: block; margin-top: 0.3rem; }
 .big-num.long { font-size: clamp(1.25rem, 5.6vw, 2rem); white-space: nowrap; }
-.var { font-family: Georgia, 'Times New Roman', serif; font-weight: 700; color: var(--brand); padding: 0 0.05em; }
+.var { font-family: Georgia, 'Times New Roman', serif; font-weight: 700; color: var(--brand-text); padding: 0 0.05em; }
 .io-table { margin: 0.7rem auto 0; border-collapse: collapse; font-size: 1.3rem; font-weight: 800; }
 .io-table th, .io-table td { border: 2px solid var(--line); padding: 0.3rem 1.2rem; text-align: center; }
 .io-table th { background: var(--bg2); font-size: 0.95rem; }
@@ -294,7 +295,7 @@ section + section, .card + .card { margin-top: 1rem; }
 /* + and − written one number below the other (places and decimal points lined up) */
 .stack-sum { display: inline-grid; grid-template-columns: auto auto; column-gap: 0.35em; align-items: center; margin: 0.2rem auto; font-size: 2rem; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; vertical-align: middle; }
 .stack-sum .sn { text-align: right; white-space: nowrap; }
-.stack-sum .so { color: var(--brand); text-align: left; }
+.stack-sum .so { color: var(--brand-text); text-align: left; }
 .stack-sum .sr { grid-column: 1 / -1; height: 4px; background: var(--ink); border-radius: 2px; margin: 0.15rem 0 0.25rem; }
 .stack-sum .sa .qbox { margin: 0; }
 .stack-sum .ghost { visibility: hidden; }
@@ -344,7 +345,7 @@ section + section, .card + .card { margin-top: 1rem; }
 .col-grid.hide-scratch .scratch { display: none; }
 .scratch.unused { visibility: hidden; }
 .digit { font-size: 2.1rem; font-weight: 800; width: var(--cell); text-align: center; font-variant-numeric: tabular-nums; border-radius: 10px; transition: background 0.2s; }
-.digit.op { color: var(--brand); }
+.digit.op { color: var(--brand-text); }
 .digit.struck { text-decoration: line-through; text-decoration-color: var(--bad); text-decoration-thickness: 3px; color: var(--muted); }
 .digit.fix { color: var(--good); font-size: 1.6rem; }
 .rule { height: 4px; width: 100%; background: var(--ink); border-radius: 2px; margin: 0.15rem 0; }
@@ -602,7 +603,7 @@ body:has(.speed-hud) #toasts { top: calc(9.5rem + env(safe-area-inset-top)); } /
 .timer-card b { font-size: 1.15rem; }
 .timer-card small { color: var(--muted); }
 .timer-emoji { font-size: 2rem; }
-.timer-card .timer-best { color: var(--brand); font-weight: 700; }
+.timer-card .timer-best { color: var(--brand-text); font-weight: 700; }
 .leaderboard { margin: 1rem 0; text-align: left; }
 .results .leaderboard { width: min(26rem, 100%); margin: 1rem auto; }
 .leaderboard h3 { margin: 0 0 0.5rem; }
@@ -691,7 +692,7 @@ body:has(.speed-hud) #toasts { top: calc(9.5rem + env(safe-area-inset-top)); } /
 @media (max-width: 520px) { .sticker-grid { grid-template-columns: repeat(4, 1fr); } }
 
 /* ---------- Number families cheat sheet ---------- */
-.unit-link { display: inline-block; margin: -0.2rem 0 0.6rem; font-weight: 700; color: var(--brand); }
+.unit-link { display: inline-block; margin: -0.2rem 0 0.6rem; font-weight: 700; color: var(--brand-text); }
 .fam-actions { gap: 0.6rem; flex-wrap: wrap; }
 .fam-picker { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .fam-num { min-width: 2.4rem; padding: 0.35rem 0.5rem; text-align: center; border-radius: 12px; border: 2px solid var(--line); background: var(--card); color: var(--ink); font-weight: 800; text-decoration: none; }
@@ -800,3 +801,15 @@ body:has(.speed-hud) #toasts { top: calc(9.5rem + env(safe-area-inset-top)); } /
 .order-script.steps .step-piece { counter-increment: step; margin-bottom: 0.3rem; }
 .order-script.steps .step-piece::before { content: counter(step) ". "; color: var(--muted); }
 .fb-steps { text-align: left; margin: 0.3rem 0; }
+
+/* ---------- Watch first (worked examples before the quiz) ---------- */
+.lesson-body.watch { display: flex; flex-direction: column; gap: 0.6rem; }
+.lesson-body.watch .worked-ex { text-align: left; }
+.watch-choices { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0; }
+.watch-choices .ex-chip { border: 0; font: inherit; font-weight: 700; color: var(--ink); padding: 0.4rem 0.8rem; cursor: pointer; }
+.watch-choices .ex-chip:disabled { cursor: default; opacity: 1; }
+.watch-choices .ex-chip.no { background: var(--bad-bg); }
+.watch-verdict { font-weight: 800; margin: 0.2rem 0; }
+.watch-verdict:empty { display: none; }
+.watch-reveal { animation: fade 0.25s ease; }
+.watch-choices .ex-chip.ok { color: #fff; }

@@ -4,18 +4,25 @@ Proposals from the end of each working session (see CLAUDE.md). Pick one with "d
 
 ## Pending
 
-1. **Sync check in CI.** `tools/sync-check.sh` runs locally; the GitHub Action could run it too (Node, Java and Playwright are available on ubuntu-latest), so sync never breaks unnoticed.
-   - Proposed: 2026-11-28, after the emulator test.
-2. **Fix reported words from the report view.** `tools/reports.mjs` shows each reported word with its current meaning and sentence; a `--file` hint (which js/spelling file and line holds it) would make the fix one jump away.
+1. **Fix reported words from the report view.** `tools/reports.mjs` shows each reported word with its current meaning and sentence; a `--file` hint (which js/spelling file and line holds it) would make the fix one jump away.
    - Proposed: 2026-11-28.
-3. **Order questions in English.** The steps kind fits English too: putting sentences of a short story or the writing-process steps in order.
+2. **Order questions in English.** The steps kind fits English too: putting sentences of a short story or the writing-process steps in order.
    - Proposed: 2026-11-28.
-4. **Check the space theme in the browser suite.** Screens are tested in the light theme only; a smoke pass in the dark "space" theme (contrast of card text, no white-on-white) would catch theme-only bugs.
-   - Proposed: 2026-11-29, after the card colors.
-5. **Spot style clashes in JS too.** `tools/css-check.mjs` reads the CSS; class names set in JS (`h('div', { class: ... })`) that have no CSS rule at all are typos or dead styles, and could be listed the same way.
+3. **(Experience) A badge for guessing Watch first.** Kids guess the two worked examples before each quiz; a small "guessed both" badge or sticker (no coins to farm) would make the try-it step feel like part of the game.
+   - Proposed: 2026-11-29, after Watch first.
+4. **(Content) Hand-written examples per lesson card.** Watch first picks two of the unit's own questions; some units (Tone, Summary, Know the problem) gained a hand-written example on the card itself. Content review could flag cards with no `<i>`, list, code or picture, so every card shows one before the quiz.
+   - Proposed: 2026-11-29, after the 22 example-less cards were reviewed (5 fixed).
+5. **(Process) Audit math explanations too.** `--audit` reads lesson questions only; a math sample per tier (prompt, answer, steps) would bring the same regular hand check to the generated questions.
    - Proposed: 2026-11-29.
 
 ## Done
+
+- **Watch first (user request: enough examples before the quiz)**: after the lesson cards, every unit shows two worked examples to guess (tap a choice or "Show me") with the answer and why, before any score counts; they stay out of the Warm-up and Quiz when the unit has enough questions (`watchFirst` in `js/lessons/examples.js`). Shipped in the "Watch first examples, answer audit, theme and class checks" commit.
+- **Answer audit of every lesson question (user request)**: all 1,343 English, Science, Coding and Scratch questions were read: no wrong answers found. About 100 questions in 30 units let a kid win by picking the longest choice; their wrong choices were rewritten to match. Content review now warns on such giveaways and on lesson cards over 80 words (10 cards trimmed, 5 cards got an example), and `--audit N --seed S` prints a random sample to check by hand. Same commit.
+- **Quality bar and process (user request)**: the content-review skill lists what good content means (correct, concise, clear, examples first, no giveaways, kind and fun) and asks for a fresh `--audit 20` every session that touches lessons; CLAUDE.md asks every task report for content, process and experience ideas. Same commit.
+- **Space theme in the smoke check**: every main screen is also checked in the dark "space" theme, and both themes now fail on text too faint to read (contrast under 3:1). It found white text on the light orange (now a deeper orange, `#e87500`), orange text on cards (now `--brand-text`) and the coach line in space (lighter purple). Same commit.
+- **Unstyled classes**: `tools/css-check.mjs` also lists classes set in JS with no CSS rule and no lookup (found a leftover `chips`). Same commit.
+- **Sync check in CI**: `.github/workflows/checks.yml` runs the unit tests, content review and the Firebase emulator sync check on every push and pull request. Same commit.
 
 - **CSS class clash check**: `tools/css-check.mjs` (run by `tests/css.test.mjs`, so by every release check) flags a class that is both a variant of one component and styled on its own; each allowed case is listed with its reason. It found one more clash (`.btn.ghost` vs the hidden `.ghost` placeholders), renamed to `.btn.outline`. Shipped in the "CSS clash check, squashed-card smoke check, Scratch card color" commit.
 - **Squashed cards in the smoke check**: every main screen now checks that cards of one kind in a grid are about the same size (it reports the Scratch card bug when the old class is put back). Same commit.

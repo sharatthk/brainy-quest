@@ -118,7 +118,7 @@ export function viewSpellingHome() {
       h('a', { class: 'btn alt', href: '#/spelling/import' }, '➕ Import word list')));
   if (!speechSupported()) main.append(h('p', { class: 'warn' }, 'This browser cannot speak words out loud. Try Chrome, Edge or Safari.'));
   const tricky = trickyMeanings(p);
-  if (tricky.length) main.append(h('div', { class: 'chips tricky-chips' }, tricky.map(({ list, count }) =>
+  if (tricky.length) main.append(h('div', { class: 'tricky-chips' }, tricky.map(({ list, count }) =>
     h('a', { class: 'chip', href: `#/spelling/meanings/${list.id}/tricky` }, `🔁 ${count} tricky meaning${count === 1 ? '' : 's'} · ${list.name}`))));
   const groups = new Map();
   for (const list of allLists()) {

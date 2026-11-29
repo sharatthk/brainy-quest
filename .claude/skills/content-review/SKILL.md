@@ -17,14 +17,30 @@ node tools/content-review.mjs --unit grammar-x --source ~/book.txt   # flag 8-wo
 node tools/content-review.mjs --spelling                       # spelling lists only
 node tools/content-review.mjs --sentences 30 --seed 2          # read 30 random meanings + sentences per list (new seed = new sample)
 node tools/content-review.mjs --coverage                       # topic checklist only (tools/coverage.json)
+node tools/content-review.mjs --audit 20 --seed 3              # 20 random lesson questions with choices, answer and why, to check by hand
 ```
 
 Other options: `--samples N` (default 300 per tier), `--no-python`, `--strict` (list every lesson explanation under 25 characters).
 
+## Quality bar (what "good" means for a kid)
+
+Learning should feel like a game: see it, try it with the answer one tap away, then play for stars.
+1. **Correct.** Every answer is right, every wrong choice is really wrong, and only one answer fits. Check facts you are not sure of; run code.
+2. **Concise.** A lesson card is one idea, one example, one tip, under 80 words (pictures, code and block scripts do not count). Explanations (`e`) say why in one or two short sentences.
+3. **Crystal clear.** Short words, short sentences, no double negatives; the question says exactly what to do ("Tap the two verbs").
+4. **Examples before the quiz.** Every card shows an example (`<i>`, a list, code or a picture), and the unit's "Watch first" card gives two worked examples to guess before any score counts.
+5. **No giveaways.** Wrong choices are as long, as specific and as believable as the answer; the answer is not always the longest or most detailed one.
+6. **Kind and fun.** Encouraging words, kid-world examples (pets, games, snacks), and a little humor; a miss shows the answer, the why and two more examples.
+
+## Every session that touches lessons
+
+- Run `--audit 20` with a new `--seed` (the date works) and read every item against the quality bar; fix what fails. This keeps a steady, small quality pass going instead of rare big ones.
+- Report what the audit found in the task report, with at least one content idea, one process idea and one experience idea (see CLAUDE.md).
+
 ## What it checks
 
 - **Math, per skill and tier**: generator errors, answer missing from choices, duplicate choices, NaN answers, missing steps, em dashes; WARN for single short explanations, problems with 0 or 1 operands, inline `a + b = ?` (use `stacked()`), Big Numbers × and ÷ with long digit strings (use `shortBig()` K / M / B), and low variety.
-- **Lessons**: fewer than 7 questions, duplicate questions, mc answer not in choices, tap answers that do not appear exactly once, fill without `___`, missing explanations, code lines over 32 characters, em dashes. Python units: runs each snippet with `python3 -I` and compares "What does this program print?" answers with the real output.
+- **Lessons**: lesson cards over 80 words (WARN), units where the answer is often by far the longest choice (WARN, a giveaway), fewer than 7 questions, duplicate questions, mc answer not in choices, tap answers that do not appear exactly once, fill without `___`, missing explanations, code lines over 32 characters, em dashes. Python units: runs each snippet with `python3 -I` and compares "What does this program print?" answers with the real output.
 - **Spelling**: duplicate words, definitions containing the word, em dashes.
 - **Source overlap** (`--source`): any 8 words in a row shared with the source book.
 - **Coverage**: `tools/coverage.json` lists the middle school topics (names only) and the skills or units that teach each one. A topic with no skills is a WARN (a gap), an unknown id is an ERROR. When you add a skill or unit, add its id to the matching topic; for a new source book, add its topics in your own words.

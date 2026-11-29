@@ -1,0 +1,45 @@
+# On every push to main and every pull request: unit tests, content review, and cloud sync end to end in the Firebase
+# emulators (tools/sync-check.sh), so sync never breaks unnoticed. The full browser suite stays a local release step
+# (tools/release-check.sh); the live site gets its own smoke check after each Pages build (live-smoke.yml).
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Playwright
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Unit tests
+        run: node --test tests/*.test.mjs
+      - name: Content review
+        run: node tools/content-review.mjs
+      - name: Cloud sync in the Firebase emulators
+        env:
+          PYTHON: python
+        run: tools/sync-check.sh
+      - name: Keep sync screenshots on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sync-shots
+          path: tests/e2e/shots/sync

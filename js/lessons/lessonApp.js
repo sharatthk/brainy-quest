@@ -2,7 +2,7 @@
 // One engine for every subject in js/lessons/subjects.js; each keeps its progress in p[subject.id].
 import { script, block, scratchLink, isScript } from '../scratch/blocks.js';
 import { h, onEnter, advanceDelay } from '../ui.js';
-import { lessonExamples } from './examples.js';
+import { lessonExamples, watchFirst } from './examples.js';
 import { suggestedUnit } from './grades.js';
 import { playerGrade, gradeName } from '../math/grades.js';
 import { screen, stars, sessionFrame, resultsView, cheer, praise, tierList, starText } from '../views/common.js';
@@ -124,6 +124,44 @@ export function lessonViews(subj) {
     return card;
   }
 
+  // "Watch first": solved examples to guess before any quiz. Multiple choice: tap your guess, then see the answer
+  // and why. Other types: think first, then tap Show me. Nothing is scored; it is practice with the answer one tap away.
+  function watchCard(examples) {
+    const marked = s => s.split(/\[\[(.+?)\]\]/).map((part, k) => (k % 2 ? h('b', { class: 'ex-ans' }, part) : part));
+    return h('div', { class: 'lesson-body watch' },
+      h('p', { class: 'muted' }, 'Guess each one, then check. No points, just practice!'),
+      examples.map((ex, k) => {
+        const reveal = h('div', { class: 'watch-reveal', hidden: true },
+          ex.code && ex.t === 'order' ? h('pre', { class: 'code-block' }, h('code', {}, ex.code)) : null,
+          ex.blocks && ex.t === 'order' ? blocksEl(ex.blocks) : null,
+          ex.sentence ? h('p', { class: 'ex-sentence' }, marked(ex.sentence)) : null,
+          ex.sentence || ex.t === 'mc' ? null : h('p', { class: 'ex-answer' }, 'Answer: ', h('b', { class: 'ex-ans' }, ex.answer)),
+          ex.why ? h('p', { class: 'ex-why' }, `💡 ${ex.why}`) : null);
+        const verdict = h('p', { class: 'watch-verdict', 'aria-live': 'polite' });
+        const open = () => { reveal.hidden = false; showBtn?.remove(); };
+        let showBtn = null;
+        const chips = ex.choices ? h('div', { class: 'watch-choices' }, ex.choices.map(c => h('button', {
+          class: 'ex-chip', onclick: e => {
+            if (!reveal.hidden) return;
+            const right = c === ex.answer;
+            chips.querySelectorAll('button').forEach(b => { b.disabled = true; if (b.textContent === ex.answer) b.classList.add('ok'); });
+            if (!right) e.currentTarget.classList.add('no');
+            verdict.textContent = right ? '🎉 You got it!' : `Good try! It is "${ex.answer}".`;
+            if (right) sfx.correct();
+            open();
+          },
+        }, c))) : null;
+        if (!chips) showBtn = h('button', { class: 'btn alt small', onclick: open }, 'Show me 👀');
+        return h('div', { class: 'worked-ex' },
+          h('p', { class: 'ex-label' }, `Example ${k + 1}`),
+          h('p', { class: 'ex-q' }, ex.prompt),
+          ex.code && ex.t !== 'order' ? h('pre', { class: 'code-block' }, h('code', {}, ex.code)) : null,
+          ex.blocks && ex.t !== 'order' ? blocksEl(ex.blocks) : null,
+          ex.t === 'fill' || ex.t === 'tap' ? h('p', { class: 'ex-sentence' }, ex.sentence.replace(/\[\[(.+?)\]\]/g, ex.t === 'fill' ? '___' : '$1')) : null,
+          chips, verdict, showBtn, reveal);
+      }));
+  }
+
   function viewLesson({ id }) {
     const u = unitById(id);
     if (!u) {
@@ -134,10 +172,13 @@ export function lessonViews(subj) {
     const main = screen({ title: u.title, back: `#${base}` });
     const body = h('div', { class: 'lesson card' });
     main.append(body);
-    const last = u.lessons.length - 1;
+    const examples = watchFirst(u);
+    const cards = u.lessons.length + (examples.length ? 1 : 0), last = cards - 1;
+    const go = k => () => { i = k; stopSpeaking(); show(); };
     const show = () => {
-      const l = u.lessons[i];
-      const content = h('div', { class: 'lesson-body', html: l.body });
+      const watch = i === u.lessons.length;
+      const l = watch ? { title: '👀 Watch first', body: '' } : u.lessons[i];
+      const content = watch ? watchCard(examples) : h('div', { class: 'lesson-body', html: l.body });
       const p = profile(), r = book(p, subj).units[u.id];
       const startQuiz = tier => {
         unitRec(u.id).lessonSeen = true;
@@ -146,13 +187,13 @@ export function lessonViews(subj) {
         location.hash = `${base}/quiz/${u.id}/${tier}`;
       };
       body.replaceChildren(
-        h('div', { class: 'lesson-top' }, h('span', { class: 'lesson-count' }, `${u.emoji} Card ${i + 1} of ${u.lessons.length}`),
-          r?.lessonSeen && i < last ? h('button', { class: 'link-btn', onclick: () => { i = last; stopSpeaking(); show(); } }, 'Skip to quiz ›') : null,
-          speechSupported() ? h('button', { class: 'icon-btn', title: 'Read aloud', 'aria-label': 'Read aloud', onclick: () => speak(`${l.title}. ${spokenText(content)}`, { rate: 0.95 }) }, '🔊') : null),
+        h('div', { class: 'lesson-top' }, h('span', { class: 'lesson-count' }, `${u.emoji} Card ${i + 1} of ${cards}`),
+          r?.lessonSeen && i < last ? h('button', { class: 'link-btn', onclick: go(last) }, 'Skip to quiz ›') : null,
+          speechSupported() && !watch ? h('button', { class: 'icon-btn', title: 'Read aloud', 'aria-label': 'Read aloud', onclick: () => speak(`${l.title}. ${spokenText(content)}`, { rate: 0.95 }) }, '🔊') : null),
         h('h2', {}, l.title), content,
         h('div', { class: 'row spread' },
-          h('button', { class: 'btn alt', disabled: i === 0, onclick: () => { i--; stopSpeaking(); show(); } }, '‹ Back'),
-          i < last ? h('button', { class: 'btn', onclick: () => { i++; stopSpeaking(); show(); } }, 'Next ›') : null),
+          h('button', { class: 'btn alt', disabled: i === 0, onclick: go(i - 1) }, '‹ Back'),
+          i < last ? h('button', { class: 'btn', onclick: go(i + 1) }, i === last - 1 && examples.length ? 'Watch first ›' : 'Next ›') : null),
         i === last ? h('div', { class: 'stack quiz-pick' }, h('h3', {}, '🎯 Pick your quiz'),
           tierList({ tiers: LESSON_TIERS, got: r?.stars || 0, onPick: startQuiz })) : '');
     };
