@@ -7,19 +7,9 @@ import { sfx } from '../shared/sound.js';
 import { runAchievements } from '../shared/rewards.js';
 import { confetti } from '../shared/confetti.js';
 import { render as rerender } from '../router.js';
-import { FREE_AVATARS } from './home.js';
-import { GEAR, SLOTS, gearId, ensureBuddy, isWorn, toggleWear, wearItem, takeAllOff, wornList } from '../shared/buddy.js';
+import { FREE_AVATARS, AVATARS, THEMES } from '../shared/shop.js';
+import { SLOTS, gearInSlot, gearId, ensureBuddy, isWorn, toggleWear, wearItem, takeAllOff, wornList, OUTFITS, sameOutfit, saveOutfit, wearOutfit, forgetOutfit } from '../shared/buddy.js';
 import { buddyFace } from './buddy.js';
-
-export const AVATARS = [
-  ['🐧', 30], ['🐞', 30], ['🐙', 40], ['🦁', 40], ['🐢', 40], ['🐝', 50], ['🦄', 50], ['🦉', 50], ['🦔', 50],
-  ['🦖', 60], ['🤖', 60], ['🐬', 60], ['🦦', 60], ['👾', 70], ['🦩', 70], ['🐉', 80], ['🐳', 90],
-  ['🦸', 100], ['🧙', 120], ['🚀', 150], ['🐲', 200], ['👑', 300],
-];
-export const THEMES = [
-  ['sunny', 'Sunny', 0, '#ffb703'], ['ocean', 'Ocean', 100, '#0096c7'], ['forest', 'Forest', 100, '#2d9d4f'],
-  ['candy', 'Candy', 150, '#ff4fa3'], ['space', 'Space (dark)', 200, '#9d7bff'],
-];
 
 function buy(id, price, apply) {
   const p = profile();
@@ -68,19 +58,39 @@ function gearSection(p) {
   return [
     h('h3', { class: 'unit-title' }, 'Hats & gear'),
     h('div', { class: 'gear-head' }, buddyFace(p, { size: 'md' }), h('p', { class: 'muted small' }, `Dress up ${b.name}! Wear one thing in each group at the same time: tap an item you own to put it on or take it off. Some items hide in mystery chests.`)),
-    h('div', { class: 'shop-grid' }, item('🚫', worn.length ? 'Take all off' : 'No gear', !worn.length, true, () => {
+    h('h4', { class: 'gear-slot-title' }, 'My outfits'),
+    h('div', { class: 'shop-grid' }, Array.from({ length: OUTFITS }, (_, i) => outfitCard(p, b, i, worn)), item('🚫', worn.length ? 'Take all off' : 'No gear', !worn.length, true, () => {
       takeAllOff(b);
       save();
       rerender();
     })),
     SLOTS.map(([slot, title]) => [
       h('h4', { class: 'gear-slot-title' }, title),
-      h('div', { class: 'shop-grid' }, GEAR.filter(g => g[3] === slot).map(([g, name, price]) => {
+      h('div', { class: 'shop-grid' }, gearInSlot(slot).map(([g, name, price]) => {
         const owned = p.owned.includes(gearId(g));
         return item(g, `${name} · ${owned ? 'Owned' : `${price} 🪙`}`, isWorn(b, g), owned, owned ? toggle(g) : () => buy(gearId(g), price, x => wearItem(ensureBuddy(x), g)));
       })),
     ]),
   ];
+}
+
+// One saved look: tap to wear it, ✕ to forget it. An empty card saves what the buddy wears now.
+function outfitCard(p, b, i, worn) {
+  const o = b.outfits[i];
+  const done = () => (save(), rerender());
+  if (!o) {
+    return h('button', { class: `shop-item ${worn.length ? 'owned' : ''}`, onclick: () => {
+      if (!saveOutfit(b, i)) return toast(`Put something on ${b.name} first`, '👕');
+      sfx.click();
+      toast(`Saved outfit ${i + 1}!`, '💾');
+      done();
+    } }, h('span', { class: 'shop-icon' }, '💾'), h('small', {}, worn.length ? `Save as outfit ${i + 1}` : `Outfit ${i + 1}: empty`));
+  }
+  const on = sameOutfit(o, b.wear);
+  return h('div', { class: 'outfit-wrap' },
+    h('button', { class: `shop-item owned ${on ? 'active' : ''}`, onclick: () => (wearOutfit(b, i, p.owned), done()) },
+      h('span', { class: 'shop-icon outfit-icons' }, SLOTS.map(([s]) => o[s]).filter(Boolean).join('')), h('small', {}, on ? 'Wearing ✓' : `Outfit ${i + 1}`)),
+    h('button', { class: 'outfit-forget', 'aria-label': `Forget outfit ${i + 1}`, title: 'Forget this outfit', onclick: () => (forgetOutfit(b, i), done()) }, '✕'));
 }
 
 const item = (icon, label, active, owned, onclick) =>

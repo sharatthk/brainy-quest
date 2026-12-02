@@ -29,6 +29,8 @@ export const GEAR = [
 ];
 export const gearSlot = emoji => GEAR.find(g => g[0] === emoji)?.[3] || 'hat';
 export const gearId = emoji => `gear:${emoji}`;
+// One group's items, cheapest first (the order the shop shows them).
+export const gearInSlot = slot => GEAR.filter(g => g[3] === slot).sort((x, y) => x[2] - y[2]);
 
 // What the buddy wears, slot by slot: { hat: '🧢', eyes: '🕶️' }. Worn items in slot order.
 export const wornList = b => SLOTS.map(([s]) => b?.wear?.[s]).filter(Boolean);
@@ -52,6 +54,29 @@ export function takeAllOff(b) {
   b.gear = null;
 }
 
+// Saved outfits: up to 3 looks (a copy of `wear`) the kid can put back on with one tap.
+export const OUTFITS = 3;
+export const sameOutfit = (a, b) => SLOTS.every(([s]) => (a?.[s] || null) === (b?.[s] || null));
+
+export function saveOutfit(b, i) {
+  if (!wornList(b).length) return false;
+  b.outfits[i] = { ...b.wear };
+  return true;
+}
+
+// Only items still owned go on (an outfit may come from another device or an older profile).
+export function wearOutfit(b, i, owned = []) {
+  const o = b.outfits[i];
+  if (!o) return false;
+  b.wear = Object.fromEntries(SLOTS.map(([s]) => [s, o[s]]).filter(([s, e]) => e && gearSlot(e) === s && owned.includes(gearId(e))));
+  b.gear = wornList(b)[0] || null;
+  return true;
+}
+
+export function forgetOutfit(b, i) {
+  b.outfits[i] = null;
+}
+
 // Fills in missing buddy fields (profiles from older versions or other devices may lack them).
 export function ensureBuddy(p) {
   p.buddy ||= {};
@@ -61,6 +86,7 @@ export function ensureBuddy(p) {
   b.gear ||= null;
   // Older profiles (and older app versions on other devices) keep a single `gear` item.
   if (!b.wear || typeof b.wear !== 'object') b.wear = b.gear ? { [gearSlot(b.gear)]: b.gear } : {};
+  if (!Array.isArray(b.outfits)) b.outfits = [];
   b.fedDay ||= null;
   if (b.stage == null) b.stage = stageFor(buddyFood(p));
   return b;

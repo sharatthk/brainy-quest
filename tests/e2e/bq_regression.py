@@ -1338,7 +1338,7 @@ def bubble_shot(f, label):
 
 
 def shop_item(f, icon):
-    return f.page.locator('.shop-item', has=f.page.locator('.shop-icon', has_text=icon))
+    return f.page.locator('.shop-grid > .shop-item', has=f.page.locator('.shop-icon', has_text=icon))  # not the saved outfit cards
 
 
 def t_buddy_gear_chest(f):
@@ -1417,6 +1417,18 @@ def t_buddy_gear_chest(f):
     f.check(f.page.locator('.gear-head .buddy-gear').all_inner_texts() == ['🧢'], 'tapping the worn shades did not take them off')
     shop_item(f, '🕶️').click()
     f.page.wait_for_timeout(200)
+    # Save cap + shades as outfit 1, take everything off, then put the outfit back on with one tap
+    f.page.locator('.shop-item', has_text='Save as outfit 1').click()
+    f.page.locator('.toast', has_text='Saved outfit 1').wait_for()
+    outfit = f.page.locator('.outfit-wrap .shop-item').first
+    f.check(outfit.locator('.shop-icon').inner_text() == '🧢🕶️' and 'Wearing ✓' in outfit.inner_text(), f'outfit 1 not saved: {outfit.inner_text()!r}')
+    nogear.click()
+    f.page.wait_for_timeout(200)
+    f.page.locator('.outfit-wrap .shop-item').first.click()
+    f.page.wait_for_timeout(200)
+    f.check(f.page.locator('.gear-head .buddy-gear').all_inner_texts() == ['🧢', '🕶️'], 'outfit 1 did not put cap and shades back on')
+    f.page.locator('.gear-head').scroll_into_view_if_needed()
+    f.shot('shop-outfit')
     nogear.click()
     f.page.wait_for_timeout(200)
     f.check(f.page.locator('.gear-head .buddy-gear').count() == 0, '"No gear" did not take the gear off')
@@ -1425,6 +1437,7 @@ def t_buddy_gear_chest(f):
     f.check(f.page.locator('.gear-head .buddy-gear').inner_text() == '🧢', 'owned cap could not be worn again')
     f.check(coins_shown(f, '170'), 'wearing owned gear cost coins')
     p = cur_profile(f)
+    f.check(p['buddy']['outfits'] == [{'hat': '🧢', 'eyes': '🕶️'}], f'outfit not stored: {p["buddy"].get("outfits")}')
     f.check({'gear:🧢', 'gear:🕶️'} <= set(p['owned']) and p['buddy']['wear'] == {'hat': '🧢'} and p['buddy']['gear'] == '🧢', f'gear not stored: {p["owned"]} {p["buddy"]}')
     f.goto('/')
     f.check(f.page.locator('.hero .buddy-gear').inner_text() == '🧢', 'home buddy does not wear the cap')
@@ -1711,6 +1724,7 @@ def t_word_sounds(f):
           return [...document.querySelectorAll('.lesson-body .tiles, .lesson-body .hear-word, .lesson-body li')]
             .filter(e => { const r = e.getBoundingClientRect(); return r.left < card.left - 1 || r.right > card.right + 1; }).map(e => e.textContent.slice(0, 30)); }''')
         f.check(not out, f'{unit}: card 1 has words sticking out of the card: {out}')
+        f.page.evaluate('document.getAnimations().forEach(a => a.finish())')  # shoot the settled card, not words mid-pop
         f.shot(f'card1-{unit}')
     for unit in PATTERNS:
         f.goto(f'/english/quiz/{unit}/1', wait='.stage .q-card')

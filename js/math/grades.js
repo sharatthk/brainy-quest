@@ -10,7 +10,7 @@ export const SKILL_GRADE = {
   'num-place': 2, 'num-round': 3, 'word-add-sub': 3, 'word-mul-div': 4,
   'add-2d-nc': 1, 'add-2d-c': 2, 'add-3d-nc': 2, 'add-3d-c1': 3, 'add-3d-c2': 3, 'add-4d': 4,
   'sub-2d-nb': 1, 'sub-2d-b': 2, 'sub-3d-nb': 2, 'sub-3d-b1': 3, 'sub-3d-b2': 3, 'sub-3d-bz': 3, 'sub-4d': 4,
-  'mul-2s': 2, 'mul-10s': 2, 'mul-5s': 2, 'mul-9s': 3, 'mul-11s': 3, 'mul-facts': 3, 'mul-2x1': 4, 'mul-3x1': 4, 'mul-2x2': 4,
+  'mul-2s': 2, 'mul-10s': 2, 'mul-5s': 2, 'mul-9s': 3, 'mul-11s': 3, 'mul-3s': 3, 'mul-4s': 3, 'mul-6s': 3, 'mul-7s': 3, 'mul-8s': 3, 'mul-facts': 3, 'mul-2x1': 4, 'mul-3x1': 4, 'mul-2x2': 4,
   'div-facts': 3, 'div-2x1': 4, 'div-2x1r': 4, 'div-3x1': 4, 'div-3x2': 5,
   'frac-id': 3, 'frac-equiv': 3, 'frac-compare': 3, 'frac-add': 4, 'frac-of': 4, 'frac-muldiv': 5,
   'dec-place': 4, 'dec-add': 5, 'dec-muldiv': 5, 'pct-intro': 6, 'pct-of': 6, 'pct-big': 6,

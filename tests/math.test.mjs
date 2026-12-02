@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SKILLS, UNITS, skillById, checkAnswer, diagnose, guidedPlan, countCarries, countBorrows, borrowsAcrossZero, makeAdd, makeSub, makeMul, addSolution, subSolution, dls } from '../js/math/skills.js';
+import { SKILLS, UNITS, skillById, checkAnswer, diagnose, guidedPlan, countCarries, countBorrows, borrowsAcrossZero, makeAdd, makeSub, makeMul, addSolution, subSolution, dls, TABLES } from '../js/math/skills.js';
 import { seeded } from '../js/shared/util.js';
 import { TIERS, genAt } from '../js/math/tiers.js';
 import { currentTier, passed, needToPass } from '../js/shared/mastery.js';
@@ -163,7 +163,7 @@ test('star tiers generate exactly the shape each tier promises', () => {
   assert.ok(sample('sub-3d-b2', 3).every(p => countBorrows(p.a, p.b) === 2 && p.answer < 100));
   for (const t of [1, 2, 3]) assert.ok(sample('sub-3d-bz', t).every(p => borrowsAcrossZero(p.a, p.b)), `across zero ★${t}`);
   assert.ok(sample('mul-facts', 1).every(p => /\b(2|5|10)\b/.test(p.prompt)), '2s, 5s and 10s');
-  for (const n of [2, 5, 9, 10, 11]) {
+  for (const n of TABLES) {
     const id = `mul-${n}s`, nums = p => p.prompt.replace(/<[^>]+>/g, ' ').match(/\d+/g).map(Number);
     assert.ok(sample(id, 1).every(p => p.prompt.includes(`>${n} × `) && p.answer % n === 0 && p.answer <= 10 * n), `${id} ★ is the table in order`);
     assert.ok(sample(id, 2).every(p => nums(p).includes(n) && !p.prompt.includes('qbox')), `${id} ★★ multiplies by ${n}`);

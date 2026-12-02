@@ -458,12 +458,17 @@ export function genMulFacts(rng, as = span(2, 12), bs = as) {
   };
 }
 
-// One times table (2, 5, 9, 10 or 11), taught with its own trick.
+// One times table (2 to 11), each taught with its own trick.
 // level 1: the table in order (5 × 2 to 5 × 10). 2: mixed up to 12, either order (10s: 2-digit numbers × 10).
 // 3: missing factor (5 × ? = 35) or an equal-groups story (hands have 5 fingers, packs hold 10 crayons).
 const STORY = {
   2: [['bike', 'bikes', 'wheels', '🚲'], ['pair', 'pairs', 'socks', '🧦'], ['bird', 'birds', 'wings', '🐦']],
   5: [['hand', 'hands', 'fingers', '🖐️'], ['star', 'stars', 'points', '⭐'], ['flower', 'flowers', 'petals', '🌼']],
+  3: [['clover', 'clovers', 'leaves', '☘️'], ['triangle', 'triangles', 'sides', '🔺'], ['bunch', 'bunches', 'bananas', '🍌']],
+  4: [['car', 'cars', 'wheels', '🚗'], ['dog', 'dogs', 'legs', '🐕'], ['table', 'tables', 'legs', '🪑']],
+  6: [['ladybug', 'ladybugs', 'legs', '🐞'], ['cube', 'cubes', 'faces', '🎲'], ['box', 'boxes', 'donuts', '🍩']],
+  7: [['week', 'weeks', 'days', '📅'], ['rainbow', 'rainbows', 'colors', '🌈'], ['bag', 'bags', 'apples', '🍎']],
+  8: [['spider', 'spiders', 'legs', '🕷️'], ['octopus', 'octopuses', 'arms', '🐙'], ['box', 'boxes', 'crayons', '🖍️']],
   9: [['baseball team', 'baseball teams', 'players', '⚾'], ['tray', 'trays', 'muffins', '🧁'], ['row', 'rows', 'seats', '💺']],
   10: [['pack', 'packs', 'crayons', '🖍️'], ['box', 'boxes', 'eggs', '🥚'], ['bag', 'bags', 'marbles', '🔮']],
   11: [['soccer team', 'soccer teams', 'players', '⚽'], ['sheet', 'sheets', 'stickers', '🌟'], ['box', 'boxes', 'pencils', '✏️']],
@@ -473,6 +478,11 @@ const countBy = (n, k) => Array.from({ length: k }, (_, i) => (i + 1) * n).join(
 function tableSteps(n, k, shown = `${k} × ${n}`) {
   const ans = n * k;
   if (n === 2) return [`Times 2 means double: ${k} + ${k}.`, `So ${shown} = ${ans}.`];
+  if (n === 3) return [`Double ${k}: ${k} + ${k} = ${2 * k}.`, `Add one more ${k}: ${2 * k} + ${k} = ${ans}.`, `So ${shown} = ${ans}.`];
+  if (n === 4) return [`Double ${k}: ${k} + ${k} = ${2 * k}.`, `Double again: ${2 * k} + ${2 * k} = ${ans}.`, `So ${shown} = ${ans}.`];
+  if (n === 8) return [`Double ${k}: ${k} + ${k} = ${2 * k}.`, `Double again: ${2 * k} + ${2 * k} = ${4 * k}.`, `Double a third time: ${4 * k} + ${4 * k} = ${ans}.`, `So ${shown} = ${ans}.`];
+  if (n === 6) return [`Start with 5 groups: ${k} × 5 = ${5 * k}.`, `Add one more ${k}: ${5 * k} + ${k} = ${ans}.`, `So ${shown} = ${ans}.`];
+  if (n === 7) return [`Split 7 into 5 and 2: ${k} × 5 = ${5 * k} and ${k} × 2 = ${2 * k}.`, `Add them: ${5 * k} + ${2 * k} = ${ans}.`, `So ${shown} = ${ans}.`];
   if (n === 10) return [`${shown} means ${k} tens.`, `Times 10 slides every digit one place to the left, so put a 0 on the end of ${k}: ${shown} = ${ans}.`];
   if (n === 9) return [`Use the 10s trick: ${k} × 10 = ${k * 10}.`, `9 groups is one group less than 10 groups, so take away one ${k}: ${k * 10} − ${k} = ${ans}.`, `So ${shown} = ${ans}.`];
   if (n === 11) {
@@ -487,6 +497,7 @@ function tableSteps(n, k, shown = `${k} × ${n}`) {
 function missingSteps(n, k) {
   const t = n * k;
   if (n === 2) return [`Which number doubled makes ${t}?`, `Take half: ${t} ÷ 2 = ${k}.`];
+  if (n === 4) return [`Which number doubled twice makes ${t}?`, `Take half, then half again: ${t} ÷ 2 = ${t / 2}, ${t / 2} ÷ 2 = ${k}.`];
   if (n === 10) return [`Which number, with a 0 on the end, makes ${t}?`, `Take the 0 off ${t}: ${t} ÷ 10 = ${k}.`];
   if (n === 11 && k <= 9) return [`${t} is the digit ${k} written twice, so it is ${k} elevens.`, `Check: ${t} ÷ 11 = ${k}.`];
   return [`Count by ${n}s until you reach ${t}: ${countBy(n, k)}.`, `Count the jumps: ${t} ÷ ${n} = ${k}.`];
@@ -1107,8 +1118,13 @@ export const SKILLS = [
   S('mul-2s', 'mul', 'Times 2s', '🧦', ['basic-skip'], 'Just double: 2 × 7 = 7 + 7', rng => genTable(rng, 2, 1)),
   S('mul-10s', 'mul', 'Times 10s', '🔟', ['mul-2s'], 'Put a 0 on the end: 7 × 10 = 70', rng => genTable(rng, 10, 1)),
   S('mul-5s', 'mul', 'Times 5s', '🖐️', ['mul-10s'], 'Count by 5s: 5, 10, 15, 20', rng => genTable(rng, 5, 1)),
+  S('mul-3s', 'mul', 'Times 3s', '☘️', ['mul-2s'], 'Double, then one more: 3 × 6 = 12 + 6', rng => genTable(rng, 3, 1)),
+  S('mul-4s', 'mul', 'Times 4s', '🚗', ['mul-2s'], 'Double, then double again: 4 × 6 = 12 + 12', rng => genTable(rng, 4, 1)),
   S('mul-9s', 'mul', 'Times 9s', '🧁', ['mul-10s'], 'Times 10, take one away: 9 × 7 = 70 − 7', rng => genTable(rng, 9, 1)),
   S('mul-11s', 'mul', 'Times 11s', '⚽', ['mul-10s'], 'The digit twice: 11 × 4 = 44', rng => genTable(rng, 11, 1)),
+  S('mul-6s', 'mul', 'Times 6s', '🐞', ['mul-5s'], 'Times 5, plus one more: 6 × 4 = 20 + 4', rng => genTable(rng, 6, 1)),
+  S('mul-8s', 'mul', 'Times 8s', '🐙', ['mul-4s'], 'Double three times: 4, 8, 16, 32', rng => genTable(rng, 8, 1)),
+  S('mul-7s', 'mul', 'Times 7s', '🌈', ['mul-6s'], 'Times 5 plus times 2: 7 × 6 = 30 + 12', rng => genTable(rng, 7, 1)),
   S('mul-facts', 'mul', 'Times tables', '⚡', ['add-2d-c', 'mul-5s'], 'Facts from 2 × 2 to 12 × 12', genMulFacts),
   S('mul-2x1', 'mul', '2-digit × 1-digit', '🚲', ['mul-facts'], 'Multiply and carry: 47 × 6', rng => makeMul(randInt(rng, 12, 99), randInt(rng, 2, 9))),
   S('mul-3x1', 'mul', '3-digit × 1-digit', '🚗', ['mul-2x1'], 'Longer: 358 × 4', rng => makeMul(randInt(rng, 101, 999), randInt(rng, 2, 9))),

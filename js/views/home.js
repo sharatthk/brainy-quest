@@ -13,7 +13,8 @@ import { syncCard } from './syncCard.js';
 import { heroBuddy, buddyStrip, celebrateGrowth } from './buddy.js';
 import { questsCard, trophyNudge } from './progressCards.js';
 
-export const FREE_AVATARS = ['🦊', '🐼', '🐯', '🐸', '🐨', '🐰', '🐶', '🐱'];
+import { FREE_AVATARS } from '../shared/shop.js';
+export { FREE_AVATARS };
 
 function ring(pct, label) {
   const r = 34, c = 2 * Math.PI * r;

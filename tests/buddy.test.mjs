@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { STAGES, GEAR, SLOTS, gearId, gearSlot, toggleWear, wearItem, takeAllOff, wornList, isWorn, buddyFood, stageFor, stageProgress, mood, reaction, ensureBuddy, LINES, DEFAULT_NAME } from '../js/shared/buddy.js';
+import { STAGES, GEAR, SLOTS, gearId, gearSlot, toggleWear, wearItem, takeAllOff, wornList, isWorn, OUTFITS, sameOutfit, saveOutfit, wearOutfit, forgetOutfit, buddyFood, stageFor, stageProgress, mood, reaction, ensureBuddy, LINES, DEFAULT_NAME } from '../js/shared/buddy.js';
 import { rollChest, ODDS } from '../js/shared/chest.js';
 import { seeded } from '../js/shared/util.js';
 
@@ -125,4 +125,28 @@ test('the buddy wears one item per slot at the same time, and old single-gear pr
   assert.equal(b.gear, null);
   const old = ensureBuddy({ buddy: { name: 'Pip', gear: '🕶️' } });
   assert.deepEqual(old.wear, { eyes: '🕶️' }, 'a profile from before multiple wearables keeps its item');
+});
+
+test('outfits: save up to 3 looks, wear one with a tap, forget one', () => {
+  const b = ensureBuddy({});
+  assert.deepEqual(b.outfits, [], 'a new buddy has no saved outfits');
+  assert.equal(ensureBuddy({ buddy: { name: 'Pip' } }).outfits.length, 0, 'older profiles get an empty list');
+  assert.equal(saveOutfit(b, 0), false, 'nothing worn, nothing to save');
+  wearItem(b, '🧢');
+  wearItem(b, '🎈');
+  assert.ok(saveOutfit(b, 0));
+  wearItem(b, '👑');
+  wearItem(b, '🕶️');
+  assert.ok(saveOutfit(b, OUTFITS - 1));
+  takeAllOff(b);
+  const owned = ['gear:🧢', 'gear:🎈', 'gear:👑'];
+  assert.ok(wearOutfit(b, 0, owned));
+  assert.deepEqual(wornList(b), ['🧢', '🎈'], 'outfit 1 goes back on');
+  assert.equal(b.gear, '🧢', 'older app versions still see one item');
+  assert.ok(sameOutfit(b.wear, b.outfits[0]) && !sameOutfit(b.wear, b.outfits[2]));
+  wearOutfit(b, 2, owned);
+  assert.deepEqual(wornList(b), ['👑', '🎈'], 'shades are no longer owned, so they stay off');
+  forgetOutfit(b, 0);
+  assert.equal(wearOutfit(b, 0, owned), false, 'a forgotten outfit cannot be worn');
+  assert.deepEqual(wornList(b), ['👑', '🎈']);
 });

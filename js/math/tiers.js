@@ -2,7 +2,7 @@
 // Passing a tier's session earns its star and opens the next tier (rules in js/shared/mastery.js). Pure, unit tested.
 import {
   SKILLS, makeAdd, makeSub, makeMul, makeDivision, countCarries, countBorrows, borrowsAcrossZero, until, nd, pair,
-  mulSolution, divSolution, genPctBig, genBigRead, genBigAddSub, genBigMulDiv, genBigPct, genMissing, genOneStep, genTwoStep, genExpr, genRule, genCount, genFact, genBond, genSkip, genPlace, genRound, genMulFacts, genTable, genDivFacts, genFracId, genFracEquiv, genFracCompare,
+  mulSolution, divSolution, genPctBig, genBigRead, genBigAddSub, genBigMulDiv, genBigPct, genMissing, genOneStep, genTwoStep, genExpr, genRule, genCount, genFact, genBond, genSkip, genPlace, genRound, genMulFacts, genTable, TABLES, genDivFacts, genFracId, genFracEquiv, genFracCompare,
   genFracAdd, genFracOf, genDecPlace, genDecAdd, genPctIntro, genPctOf, genWordAddSub, genWordMulDiv,
 } from './skills.js';
 import { randInt, pick } from '../shared/util.js';
@@ -152,31 +152,6 @@ export const TIERS = {
   ],
 
   // ---- Multiplication ----
-  'mul-2s': [
-    T('2 × 2 to 2 × 10', rng => genTable(rng, 2, 1)),
-    T('Mixed up, to 12 × 2', rng => genTable(rng, 2, 2)),
-    T('Missing numbers and stories', rng => genTable(rng, 2, 3)),
-  ],
-  'mul-9s': [
-    T('9 × 2 to 9 × 10', rng => genTable(rng, 9, 1)),
-    T('Mixed up, to 12 × 9', rng => genTable(rng, 9, 2)),
-    T('Missing numbers and stories', rng => genTable(rng, 9, 3)),
-  ],
-  'mul-11s': [
-    T('11 × 2 to 11 × 10', rng => genTable(rng, 11, 1)),
-    T('Mixed up, to 12 × 11', rng => genTable(rng, 11, 2)),
-    T('Missing numbers and stories', rng => genTable(rng, 11, 3)),
-  ],
-  'mul-10s': [
-    T('10 × 2 to 10 × 10', rng => genTable(rng, 10, 1)),
-    T('Bigger numbers: 34 × 10', rng => genTable(rng, 10, 2)),
-    T('Missing numbers and stories', rng => genTable(rng, 10, 3)),
-  ],
-  'mul-5s': [
-    T('5 × 2 to 5 × 10', rng => genTable(rng, 5, 1)),
-    T('Mixed up, to 12 × 5', rng => genTable(rng, 5, 2)),
-    T('Missing numbers and stories', rng => genTable(rng, 5, 3)),
-  ],
   'mul-facts': [
     T('2s, 5s and 10s', rng => genMulFacts(rng, [2, 5, 10], span(2, 10))),
     T('Up to 10 × 10', rng => genMulFacts(rng, span(2, 10))),
@@ -281,4 +256,13 @@ export const genAt = (skill, tier, rng = Math.random) => {
 export const tierLabel = (skill, tier) => TIERS[skill.id][tier - 1].label;
 
 // Every skill must have exactly three tiers (checked at load so a new skill can't be forgotten).
+// Each times table (2s to 11s): in order, mixed up, then missing numbers and stories. 10s practise bigger numbers instead.
+for (const n of TABLES) {
+  TIERS[`mul-${n}s`] = [
+    T(`${n} × 2 to ${n} × 10`, rng => genTable(rng, n, 1)),
+    T(n === 10 ? 'Bigger numbers: 34 × 10' : `Mixed up, to 12 × ${n}`, rng => genTable(rng, n, 2)),
+    T('Missing numbers and stories', rng => genTable(rng, n, 3)),
+  ];
+}
+
 for (const s of SKILLS) if (TIERS[s.id]?.length !== 3) throw new Error(`skill ${s.id} needs 3 tiers`);
