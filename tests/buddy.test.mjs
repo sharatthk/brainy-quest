@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { STAGES, GEAR, gearId, gearSlot, buddyFood, stageFor, stageProgress, mood, reaction, ensureBuddy, LINES, DEFAULT_NAME } from '../js/shared/buddy.js';
+import { STAGES, GEAR, SLOTS, gearId, gearSlot, toggleWear, wearItem, takeAllOff, wornList, isWorn, buddyFood, stageFor, stageProgress, mood, reaction, ensureBuddy, LINES, DEFAULT_NAME } from '../js/shared/buddy.js';
 import { rollChest, ODDS } from '../js/shared/chest.js';
 import { seeded } from '../js/shared/util.js';
 
@@ -68,7 +68,7 @@ test('gear list: unique, priced 40-200, with a slot', () => {
   assert.equal(new Set(GEAR.map(g => g[0])).size, GEAR.length);
   for (const [e, , price] of GEAR) {
     assert.ok(price >= 40 && price <= 200);
-    assert.ok(['hat', 'eyes', 'side'].includes(gearSlot(e)));
+    assert.ok(SLOTS.some(([s]) => s === gearSlot(e)));
   }
 });
 
@@ -102,4 +102,27 @@ test('chest: falls back to coins when every gear item is owned', () => {
   assert.ok(r.coins >= 5);
   // With one item left, a gear roll always gives that one.
   assert.equal(rollChest(() => 0.01, all.slice(1)).emoji, GEAR[0][0]);
+});
+
+test('the buddy wears one item per slot at the same time, and old single-gear profiles carry over', () => {
+  for (const [slot] of SLOTS) assert.ok(GEAR.filter(g => g[3] === slot).length >= 3, `${slot}: at least 3 items to pick from`);
+  const b = ensureBuddy({});
+  assert.deepEqual(b.wear, {});
+  toggleWear(b, '🧢');
+  toggleWear(b, '🕶️');
+  toggleWear(b, '🧣');
+  toggleWear(b, '🎈');
+  assert.deepEqual(wornList(b), ['🧢', '🕶️', '🧣', '🎈'], 'four slots worn together, in slot order');
+  assert.equal(b.gear, '🧢', 'older app versions still see one item');
+  toggleWear(b, '👑');
+  assert.deepEqual(wornList(b), ['👑', '🕶️', '🧣', '🎈'], 'a new hat swaps the old hat');
+  assert.equal(toggleWear(b, '🕶️'), false, 'tapping a worn item takes it off');
+  assert.ok(!isWorn(b, '🕶️'));
+  wearItem(b, '🎈');
+  assert.ok(isWorn(b, '🎈'), 'wearItem never takes an item off');
+  takeAllOff(b);
+  assert.deepEqual(wornList(b), []);
+  assert.equal(b.gear, null);
+  const old = ensureBuddy({ buddy: { name: 'Pip', gear: '🕶️' } });
+  assert.deepEqual(old.wear, { eyes: '🕶️' }, 'a profile from before multiple wearables keeps its item');
 });

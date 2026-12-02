@@ -458,6 +458,62 @@ export function genMulFacts(rng, as = span(2, 12), bs = as) {
   };
 }
 
+// One times table (2, 5, 9, 10 or 11), taught with its own trick.
+// level 1: the table in order (5 × 2 to 5 × 10). 2: mixed up to 12, either order (10s: 2-digit numbers × 10).
+// 3: missing factor (5 × ? = 35) or an equal-groups story (hands have 5 fingers, packs hold 10 crayons).
+const STORY = {
+  2: [['bike', 'bikes', 'wheels', '🚲'], ['pair', 'pairs', 'socks', '🧦'], ['bird', 'birds', 'wings', '🐦']],
+  5: [['hand', 'hands', 'fingers', '🖐️'], ['star', 'stars', 'points', '⭐'], ['flower', 'flowers', 'petals', '🌼']],
+  9: [['baseball team', 'baseball teams', 'players', '⚾'], ['tray', 'trays', 'muffins', '🧁'], ['row', 'rows', 'seats', '💺']],
+  10: [['pack', 'packs', 'crayons', '🖍️'], ['box', 'boxes', 'eggs', '🥚'], ['bag', 'bags', 'marbles', '🔮']],
+  11: [['soccer team', 'soccer teams', 'players', '⚽'], ['sheet', 'sheets', 'stickers', '🌟'], ['box', 'boxes', 'pencils', '✏️']],
+};
+export const TABLES = Object.keys(STORY).map(Number);
+const countBy = (n, k) => Array.from({ length: k }, (_, i) => (i + 1) * n).join(', ');
+function tableSteps(n, k, shown = `${k} × ${n}`) {
+  const ans = n * k;
+  if (n === 2) return [`Times 2 means double: ${k} + ${k}.`, `So ${shown} = ${ans}.`];
+  if (n === 10) return [`${shown} means ${k} tens.`, `Times 10 slides every digit one place to the left, so put a 0 on the end of ${k}: ${shown} = ${ans}.`];
+  if (n === 9) return [`Use the 10s trick: ${k} × 10 = ${k * 10}.`, `9 groups is one group less than 10 groups, so take away one ${k}: ${k * 10} − ${k} = ${ans}.`, `So ${shown} = ${ans}.`];
+  if (n === 11) {
+    return k <= 9
+      ? [`${k} × 11 is ${k} × 10 plus one more ${k}: ${k * 10} + ${k} = ${ans}.`, `See the pattern? It is the digit ${k} written twice.`, `So ${shown} = ${ans}.`]
+      : [`${k} × 11 is ${k} × 10 plus one more ${k}: ${k * 10} + ${k} = ${ans}.`, `So ${shown} = ${ans}.`];
+  }
+  return k <= 12
+    ? [`Count by 5s, ${k} times: ${countBy(5, k)}.`, `Or use the 10s trick: ${k} × 10 = ${k * 10}, and half of ${k * 10} is ${ans}.`, `So ${shown} = ${ans}.`]
+    : [`Use the 10s trick: ${k} × 10 = ${k * 10}.`, `5 is half of 10, so take half: ${k * 10} ÷ 2 = ${ans}.`];
+}
+function missingSteps(n, k) {
+  const t = n * k;
+  if (n === 2) return [`Which number doubled makes ${t}?`, `Take half: ${t} ÷ 2 = ${k}.`];
+  if (n === 10) return [`Which number, with a 0 on the end, makes ${t}?`, `Take the 0 off ${t}: ${t} ÷ 10 = ${k}.`];
+  if (n === 11 && k <= 9) return [`${t} is the digit ${k} written twice, so it is ${k} elevens.`, `Check: ${t} ÷ 11 = ${k}.`];
+  return [`Count by ${n}s until you reach ${t}: ${countBy(n, k)}.`, `Count the jumps: ${t} ÷ ${n} = ${k}.`];
+}
+export function genTable(rng, n, level = 1) {
+  if (level === 1) {
+    const k = randInt(rng, 2, 10);
+    return { kind: 'input', prompt: `<span class="big-num">${n} × ${k} = ?</span>`, answer: n * k, steps: tableSteps(n, k, `${n} × ${k}`) };
+  }
+  if (level === 2) {
+    const k = n === 10 ? until(() => randInt(rng, 11, 99), x => x % 10 !== 0) : randInt(rng, 2, 12);
+    const [a, b] = rng() < 0.5 ? [k, n] : [n, k];
+    return { kind: 'input', prompt: `<span class="big-num">${a} × ${b} = ?</span>`, answer: n * k, steps: tableSteps(n, k, `${a} × ${b}`) };
+  }
+  const k = n === 10 ? randInt(rng, 2, rng() < 0.5 ? 12 : 60) : randInt(rng, 3, 12);
+  if (rng() < 0.5) {
+    const box = '<span class="qbox">?</span>';
+    const l = rng() < 0.5 ? `${n} × ${box}` : `${box} × ${n}`;
+    return { kind: 'input', prompt: `<span class="big-num">${l} = ${n * k}</span>`, answer: k, steps: missingSteps(n, k) };
+  }
+  const [one, many, things, emoji] = pick(STORY[n], rng);
+  return {
+    kind: 'input', prompt: `${emoji} Each ${one} has <b>${n}</b> ${things}. How many ${things} do <b>${k}</b> ${many} have?`, answer: n * k,
+    steps: [`${k} ${many} with ${n} ${things} each is ${k} groups of ${n}: multiply.`, ...tableSteps(n, k)],
+  };
+}
+
 export function genDivFacts(rng, divisors = span(2, 12), quotients = span(2, 12)) {
   const b = pick(divisors, rng), q = pick(quotients, rng), a = b * q;
   return {
@@ -1048,7 +1104,12 @@ export const SKILLS = [
   }, ([a, b]) => Math.floor(a / 10) % 10 === 0 && a > b && borrowsAcrossZero(a, b))), { guided: true, gym: true }),
   S('sub-4d', 'sub', '4-digit subtraction', '🦅', ['sub-3d-bz'], 'Thousands: 6,214 − 3,867', rng => makeSub(...until(() => [nd(rng, 4), nd(rng, pick([3, 4], rng))], ([a, b]) => a > b && countBorrows(a, b) >= 2)), { guided: true }),
 
-  S('mul-facts', 'mul', 'Times tables', '⚡', ['add-2d-c'], 'Facts from 2 × 2 to 12 × 12', genMulFacts),
+  S('mul-2s', 'mul', 'Times 2s', '🧦', ['basic-skip'], 'Just double: 2 × 7 = 7 + 7', rng => genTable(rng, 2, 1)),
+  S('mul-10s', 'mul', 'Times 10s', '🔟', ['mul-2s'], 'Put a 0 on the end: 7 × 10 = 70', rng => genTable(rng, 10, 1)),
+  S('mul-5s', 'mul', 'Times 5s', '🖐️', ['mul-10s'], 'Count by 5s: 5, 10, 15, 20', rng => genTable(rng, 5, 1)),
+  S('mul-9s', 'mul', 'Times 9s', '🧁', ['mul-10s'], 'Times 10, take one away: 9 × 7 = 70 − 7', rng => genTable(rng, 9, 1)),
+  S('mul-11s', 'mul', 'Times 11s', '⚽', ['mul-10s'], 'The digit twice: 11 × 4 = 44', rng => genTable(rng, 11, 1)),
+  S('mul-facts', 'mul', 'Times tables', '⚡', ['add-2d-c', 'mul-5s'], 'Facts from 2 × 2 to 12 × 12', genMulFacts),
   S('mul-2x1', 'mul', '2-digit × 1-digit', '🚲', ['mul-facts'], 'Multiply and carry: 47 × 6', rng => makeMul(randInt(rng, 12, 99), randInt(rng, 2, 9))),
   S('mul-3x1', 'mul', '3-digit × 1-digit', '🚗', ['mul-2x1'], 'Longer: 358 × 4', rng => makeMul(randInt(rng, 101, 999), randInt(rng, 2, 9))),
   S('mul-2x2', 'mul', '2-digit × 2-digit', '🚀', ['mul-3x1'], 'Two parts: 34 × 27', rng => makeMul(...until(() => [randInt(rng, 11, 99), randInt(rng, 11, 99)], ([a, b]) => a % 10 !== 0 && b % 10 !== 0))),

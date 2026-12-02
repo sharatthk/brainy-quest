@@ -8,17 +8,24 @@ Proposals from the end of each working session (see CLAUDE.md). Pick one with "d
    - Proposed: 2026-11-28.
 2. **Order questions in English.** The steps kind fits English too: putting sentences of a short story or the writing-process steps in order.
    - Proposed: 2026-11-28.
-3. **(Experience) Hear the sounds in Word Sounds.** Phonics is about sounds: a 🔊 on each example word (speech synthesis, already used for lesson cards) would let kids hear "ship" vs "chip" instead of only reading them.
-   - Proposed: 2026-11-29, after Word Sounds.
-4. **(Experience) Flash Sums with hands on screen.** Beginners could tap on-screen hands to keep the running total while numbers flash (and see it checked at the end), before moving to real hands only.
+3. **(Experience) Flash Sums with hands on screen.** Beginners could tap on-screen hands to keep the running total while numbers flash (and see it checked at the end), before moving to real hands only.
    - Proposed: 2026-11-29, after Finger Math.
-5. **(Content) Keep strengthening the "why".** 135 short multiple choice explanations still never mention their answer (`content-review --why`); fixing about 20 per session ties each clue to its answer.
+4. **(Content) Keep strengthening the "why".** 135 short multiple choice explanations still never mention their answer (`content-review --why`); fixing about 20 per session ties each clue to its answer.
    - Proposed: 2026-11-29, after 41 were strengthened.
-6. **(Process) Open an issue when the weekly check fails.** The weekly full check uploads screenshots on failure; opening a GitHub issue with the failing flows would make sure nobody misses it.
+5. **(Process) Open an issue when the weekly check fails.** The weekly full check uploads screenshots on failure; opening a GitHub issue with the failing flows would make sure nobody misses it.
    - Proposed: 2026-11-29, after the weekly workflow.
+6. **(Experience) Outfits you can save.** With five slots worn at once, a kid could save 2 or 3 favorite outfits and switch with one tap, or get a "Dress up" quest.
+   - Proposed: 2026-12-01, after multiple wearables.
+7. **(Content) Times 3s, 4s, 6s, 7s and 8s.** Every table up to 12 could get its own short skill (3s: double and one more; 4s: double double; 6s: 5s plus one more group; 8s: double three times; 7s: the last hard ones), so Times tables becomes a review.
+   - Proposed: 2026-12-01, after Times 2s, 9s and 11s.
+8. **(Process) Price ladder check for the shop.** New buddies and wearables were priced by hand; a unit test that the cheapest new item is reachable after about 2 sessions and the priciest after about 2 weeks would keep the economy fair as the shop grows.
+   - Proposed: 2026-12-01, after the shop grew.
 
 ## Done
 
+- **Wear many things at once, a bigger shop, team sounds, Times 2s/9s/11s, card 1 shots (user request + backlog)**: the buddy wears one item per group at the same time (hat, glasses, neck, clip, thing to hold), tapping a worn item takes it off, and older single-gear profiles carry over (`wear` in `js/shared/buddy.js`; `gear` still names one item for older app versions); the shop now has 22 wearables (15 new) grouped by slot and 30 buddies (8 new); tapping a lit-up Spelling Patterns word says the word and its team's sound ("bread. E A says eh."); Times 2s (double), Times 9s (times 10, take one away, with a picture of 9 dots and a faded tenth) and Times 11s (the digit twice) are their own skills; the browser suite screenshots card 1 of all 21 phonics and pattern units and checks nothing sticks out.
+- **Tap to hear, more building pictures, safe lesson strings**: example words in Word Sounds and Spelling Patterns cards can be tapped (or focused and Enter) to hear them, with a hop, and Bea says so on card 1 (`hearable` in `js/shared/teach.js`); new Learn it pictures that build and replay: cookies shared onto 3 plates (Division facts), 3 of 4 groups lit for 3/4 of 20 (Fraction of a number), and the rounding arrow drawing to the closer ten; every lesson card body is a template string now (208 converted), and a unit test keeps it that way, so an apostrophe can no longer break a content file. Also covers the earlier "Hear the sounds in Word Sounds" item.
+- **Times 10s, Times 5s, Spelling Patterns and friendlier tutorials (user request)**: Times 10s and Times 5s are their own skills (★ the table in order, ★★ mixed or 2-digit × 10, ★★★ missing numbers and stories); a new English section, Spelling Patterns, with 9 units (ea, igh/ough/augh, ph/gh/ch, -le/-el/-al/-il, -tion/-sion/-cian, -ture/-sure, ie/ei, eau and French spellings, -cious/-tious/-cial) whose example words light up their letter team; a guide character per subject (Hoot, Bea, Fizz, Bit, Zip) greets and says the tip; skip-counting pictures that build up and replay on tap; lesson cards capped at 65 words (37 trimmed) and every math big idea has an example (41 rewritten, now unit tested).
 - **Word Sounds (user request: vowel combinations, digraphs and the tricky sound rules)**: a new English section with 12 phonics units (grades 1 to 4): short and long vowels, magic e, digraphs, blends (two- and three-letter, endings), -ck/-tch/-dge and the floss rule, vowel teams, oi/ou/aw/oo, bossy r, soft c and g and y as a vowel, silent letters, syllables and schwa, and tricky spellings (ea, ch, ou, ough, -tion, -ture, gh as f, the 3 sounds of -ed). Shipped in the "Word Sounds, Finger Math, near-trophy cheer, weekly check" commit.
 - **Finger Math (user request: finger math tutorials, every combination, rolling sums with levels)**: `#/math/finger` with 7 tutorial cards (hands to 99, every five and ten friends swap, both friends at once, a 10, +15, +22 chain, flash tips) and 12 levels: read the hands, five and ten friends, and 8 Flash Sums levels where numbers appear one at a time and disappear, then the kid types the total; a miss shows the running total and waits for Got it. Same commit.
 

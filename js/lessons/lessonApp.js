@@ -14,6 +14,7 @@ import { award, recordAnswer, finishSession, starUp, runAchievements } from '../
 import { ACHIEVEMENTS } from '../shared/achievements.js';
 import { sfx } from '../shared/sound.js';
 import { speak, speechSupported, stopSpeaking } from '../shared/speech.js';
+import { tipsToGuide, animateTeams, hearExamples, guideHello, replayable } from '../shared/teach.js';
 import { shuffle, dayKey } from '../shared/util.js';
 import { render as rerender } from '../router.js';
 
@@ -27,7 +28,7 @@ function blocksEl(lines) {
 
 function spokenText(el) {
   const c = el.cloneNode(true);
-  c.querySelectorAll('svg, .lesson-pic').forEach(x => x.remove());
+  c.querySelectorAll('svg, .lesson-pic, .guide.hello, .guide-name').forEach(x => x.remove());
   return c.textContent.replace(/\s+/g, ' ').trim();
 }
 
@@ -206,6 +207,13 @@ export function lessonViews(subj) {
       const watch = i === u.lessons.length;
       const l = watch ? { title: '👀 Watch first', body: '' } : u.lessons[i];
       const content = watch ? watchCard(examples, u) : h('div', { class: 'lesson-body', html: l.body });
+      if (!watch) {
+        tipsToGuide(content, subj.id);
+        animateTeams(content);
+        const sounds = ['phonics', 'patterns'].includes(u.section) && hearExamples(content);
+        if (i === 0) content.prepend(guideHello(subj.id, u.title, sounds ? 'Tap a word to hear it.' : ''));
+        content.querySelectorAll('.anim').forEach(replayable);
+      }
       const p = profile(), r = book(p, subj).units[u.id];
       const startQuiz = tier => {
         unitRec(u.id).lessonSeen = true;

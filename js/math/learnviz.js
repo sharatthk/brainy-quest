@@ -26,9 +26,9 @@ export function roundingLine(lo = 40, hi = 50, n = 47) {
   const x = v => 20 + ((v - lo) / (hi - lo)) * 280, to = n - lo >= (hi - lo) / 2 ? hi : lo;
   let b = line(20, 70, 300, 70, 3);
   for (let v = lo; v <= hi; v++) b += line(x(v), v === lo || v === hi ? 60 : 64, x(v), v === lo || v === hi ? 80 : 76, v === lo || v === hi ? 3 : 1.5) + (v === lo || v === hi || v === n ? text(x(v), 100, v, v === n ? 15 : 14, 800) : '');
-  b += dot(x(n), 70, 8) + `<path d="M ${x(n)} 50 Q ${(x(n) + x(to)) / 2} 22 ${x(to)} 50" style="stroke:var(--brand);stroke-width:3;fill:none"/>` + `<polygon points="${x(to)},56 ${x(to) - 7},44 ${x(to) + 7},44" style="fill:var(--brand)"/>`;
+  b += dot(x(n), 70, 8) + `<path class="rl-arc" pathLength="1" d="M ${x(n)} 50 Q ${(x(n) + x(to)) / 2} 22 ${x(to)} 50" style="stroke:var(--brand);stroke-width:3;fill:none"/>` + `<polygon class="rl-head" points="${x(to)},56 ${x(to) - 7},44 ${x(to) + 7},44" style="fill:var(--brand)"/>`;
   b += text(x(lo + (hi - lo) / 2), 120, `halfway: ${lo + (hi - lo) / 2}`, 11, 600, 'var(--muted)') + line(x(lo + (hi - lo) / 2), 62, x(lo + (hi - lo) / 2), 78, 1);
-  return svg(320, 128, `${n} is closer to ${to}`, b);
+  return svg(320, 128, `${n} is closer to ${to}`, b).replace('class="viz"', 'class="viz anim round-line"');
 }
 
 // n dots split into two equal groups (a half), or two equal rows (a double).
@@ -57,7 +57,28 @@ export function intLine() {
   return svg(320, 80, 'a number line from −5 to 5', b);
 }
 
+// Equal groups that pop in one at a time, each with the running count (5, 10, 15, 20) and then the fact.
+// `item` is one thing in a group; `whole` shows each group as a single picture (a hand is 5 fingers);
+// `group` draws one group as given HTML (nine dots and a crossed-out tenth); `pick` lights up only the first groups (3 of 4 groups for 3/4 of 20); `sum` replaces the times fact.
+// Tap to replay (class "anim", see js/shared/teach.js).
+export function skipRows(groups, size, item = '●', { whole = false, group = null, pick = groups, sum = `${groups} × ${size} = ${groups * size}` } = {}) {
+  let b = '';
+  for (let g = 0; g < groups; g++) {
+    const on = g < pick;
+    b += `<div class="sr-group${on ? '' : ' sr-off'}" style="--i:${g}"><span class="sr-items">${group ?? (whole ? item : item.repeat(size))}</span><b class="sr-count">${on ? (g + 1) * size : ''}</b></div>`;
+  }
+  return `<div class="skip-rows anim${whole ? ' across' : ''}" role="img" aria-label="${sum}">${b}<div class="sr-sum" style="--i:${groups}">${sum}</div></div>`;
+}
+
 const PICS = {
+  'mul-10s': () => skipRows(3, 10, '●'),
+  'mul-5s': () => skipRows(4, 5, '🖐️', { whole: true }),
+  'mul-2s': () => skipRows(4, 2, '🧦', { whole: true }),
+  'mul-9s': () => skipRows(3, 9, '●', { group: `${'●'.repeat(9)}<s class="sr-gone">●</s>`, sum: '3 × 9 = 30 − 3 = 27' }),
+  'mul-11s': () => skipRows(3, 11, '●'),
+  'div-facts': () => skipRows(3, 4, '🍪', { sum: '12 shared by 3 = 4 each' }),
+  'frac-of': () => skipRows(4, 5, '●', { pick: 3, sum: '3/4 of 20 = 15' }),
+  'mul-facts': () => skipRows(4, 3, '🍎'),
   'num-place': () => placeValueChart(4302),
   'num-round': () => roundingLine(40, 50, 47),
   'dbl-facts': () => twoGroups(6, 'double'),
@@ -68,7 +89,6 @@ const PICS = {
   'fam-mul': () => familyHouse(12, 3, 4, '× ÷'),
   'frac-id': () => fracBar(3, 4, 240, 40),
   'frac-equiv': equalBars,
-  'frac-of': () => fracBar(3, 4, 240, 40),
   'pct-intro': () => percentGrid(25),
   'int-line': intLine,
   'int-add': intLine,

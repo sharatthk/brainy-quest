@@ -1,7 +1,7 @@
 // Buddy pet views: the face (with stage and gear), the home panel, session reactions and growing up.
 import { h, modal, toast, onEnter } from '../ui.js';
 import { profile, save } from '../store.js';
-import { STAGES, ensureBuddy, buddyFood, stageFor, stageProgress, mood, reaction, gearSlot } from '../shared/buddy.js';
+import { STAGES, ensureBuddy, buddyFood, stageFor, stageProgress, mood, reaction, gearSlot, wornList, wearItem } from '../shared/buddy.js';
 import { dayKey } from '../shared/util.js';
 import { confetti } from '../shared/confetti.js';
 import { sfx } from '../shared/sound.js';
@@ -10,7 +10,7 @@ import { sfx } from '../shared/sound.js';
 export function buddyFace(p, { size = 'lg', stage } = {}) {
   const b = ensureBuddy(p);
   const st = STAGES[stage ?? stageFor(buddyFood(p))];
-  const gear = b.gear ? h('span', { class: `buddy-gear slot-${gearSlot(b.gear)}`, 'aria-hidden': 'true' }, b.gear) : null;
+  const gear = wornList(b).map(g => h('span', { class: `buddy-gear slot-${gearSlot(g)}`, 'aria-hidden': 'true' }, g));
   return h('div', { class: `buddy buddy-${size} st-${st.id}`, role: 'img', 'aria-label': `${b.name} the ${st.name}` },
     h('span', { class: 'buddy-body' }, h('span', { class: 'buddy-pet' }, p.avatar), gear),
     st.id === 'egg' ? h('span', { class: 'buddy-egg', 'aria-hidden': 'true' }) : null,
@@ -115,7 +115,7 @@ export function celebrateGrowth(anchor, delay = 1400) {
 
 export function wearGear(emoji) {
   const p = profile();
-  ensureBuddy(p).gear = emoji;
+  wearItem(ensureBuddy(p), emoji);
   save();
   toast(`${p.buddy.name} is wearing the ${emoji}!`, emoji);
 }

@@ -13,14 +13,44 @@ export const STAGES = [
   { id: 'legend', name: 'Legend', at: 60 },
 ];
 
-// Wearables sold in the shop as `gear:<emoji>`.
-// [emoji, name, price, slot]; slot says where it sits on the buddy (hat, eyes or side).
+// Wearables sold in the shop as `gear:<emoji>`. [emoji, name, price, slot].
+// The buddy wears one item per slot at the same time (a cap, shades, a scarf, a bow and a balloon).
+export const SLOTS = [
+  ['hat', 'Hats'], ['eyes', 'Glasses'], ['neck', 'Neck'], ['side', 'Clips'], ['hand', 'Things to hold'],
+];
 export const GEAR = [
   ['🎀', 'Bow', 40, 'side'], ['🧢', 'Cap', 60, 'hat'], ['🕶️', 'Shades', 80, 'eyes'], ['🎩', 'Top hat', 100, 'hat'],
   ['⛑️', 'Helmet', 120, 'hat'], ['🎓', 'Grad cap', 150, 'hat'], ['👑', 'Crown', 200, 'hat'],
+  ['👒', 'Sun hat', 70, 'hat'], ['👓', 'Glasses', 60, 'eyes'], ['🥽', 'Goggles', 90, 'eyes'],
+  ['🧣', 'Scarf', 60, 'neck'], ['👔', 'Tie', 70, 'neck'], ['🏅', 'Medal', 150, 'neck'],
+  ['🌸', 'Flower', 40, 'side'], ['🦋', 'Butterfly', 80, 'side'], ['⭐', 'Star clip', 100, 'side'],
+  ['🎈', 'Balloon', 50, 'hand'], ['🍦', 'Ice cream', 60, 'hand'], ['⚽', 'Ball', 70, 'hand'], ['🪁', 'Kite', 90, 'hand'],
+  ['🧸', 'Teddy', 110, 'hand'], ['🪄', 'Magic wand', 160, 'hand'],
 ];
 export const gearSlot = emoji => GEAR.find(g => g[0] === emoji)?.[3] || 'hat';
 export const gearId = emoji => `gear:${emoji}`;
+
+// What the buddy wears, slot by slot: { hat: '🧢', eyes: '🕶️' }. Worn items in slot order.
+export const wornList = b => SLOTS.map(([s]) => b?.wear?.[s]).filter(Boolean);
+export const isWorn = (b, emoji) => b?.wear?.[gearSlot(emoji)] === emoji;
+
+// Tap an item: wear it (swapping out whatever is in its slot), or take it off if it is already on.
+export function toggleWear(b, emoji) {
+  const slot = gearSlot(emoji);
+  if (b.wear[slot] === emoji) delete b.wear[slot];
+  else b.wear[slot] = emoji;
+  b.gear = wornList(b)[0] || null; // older app versions show this one item
+  return isWorn(b, emoji);
+}
+
+export function wearItem(b, emoji) {
+  if (!isWorn(b, emoji)) toggleWear(b, emoji);
+}
+
+export function takeAllOff(b) {
+  b.wear = {};
+  b.gear = null;
+}
 
 // Fills in missing buddy fields (profiles from older versions or other devices may lack them).
 export function ensureBuddy(p) {
@@ -29,6 +59,8 @@ export function ensureBuddy(p) {
   b.name ||= DEFAULT_NAME;
   b.meals ||= 0;
   b.gear ||= null;
+  // Older profiles (and older app versions on other devices) keep a single `gear` item.
+  if (!b.wear || typeof b.wear !== 'object') b.wear = b.gear ? { [gearSlot(b.gear)]: b.gear } : {};
   b.fedDay ||= null;
   if (b.stage == null) b.stage = stageFor(buddyFood(p));
   return b;

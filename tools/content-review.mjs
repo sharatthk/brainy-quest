@@ -112,7 +112,7 @@ function reviewMath() {
       if (longBig) warn(where, `${longBig} × or ÷ problems show millions as digits: use K / M / B symbols (shortBig)`);
       // Tiers whose topic only has a handful of problems (sums to 5, halves and thirds, √ of small squares, 2³).
       // ... and vocabulary tiers (name the shape, the line, the kind of question), where the choices vary but the wording repeats.
-      const SMALL_BY_NATURE = ['basic-add 1', 'basic-sub 1', 'basic-bonds 1', 'frac-id 1', 'frac-equiv 1', 'expo-pow 1', 'expo-roots 1', 'geo-basics 1', 'geo-basics 2', 'geo-shapes 3', 'stats-sample 1', 'geo-volume2 3', 'dbl-facts 1', 'dbl-facts 2', 'dbl-near 1', 'dbl-near 2', 'dbl-near 3', 'dbl-halves 1'];
+      const SMALL_BY_NATURE = ['basic-add 1', 'basic-sub 1', 'basic-bonds 1', 'frac-id 1', 'frac-equiv 1', 'expo-pow 1', 'expo-roots 1', 'geo-basics 1', 'geo-basics 2', 'geo-shapes 3', 'stats-sample 1', 'geo-volume2 3', 'dbl-facts 1', 'dbl-facts 2', 'dbl-near 1', 'dbl-near 2', 'dbl-near 3', 'dbl-halves 1', 'mul-10s 1', 'mul-5s 1', 'mul-2s 1', 'mul-9s 1', 'mul-11s 1'];
       if (seen.size < Math.min(15, SAMPLES / 4)) {
         if (SMALL_BY_NATURE.includes(`${s.id} ${t}`)) console.log(`INFO  ${where}: ${seen.size} different problems (a small topic by nature)`);
         else warn(where, `only ${seen.size} different problems in ${SAMPLES}: too repetitive`);
@@ -127,7 +127,7 @@ function reviewMath() {
 }
 
 // ---- Lessons: English, Science, Coding, Scratch ----
-const CARD_WORDS = 80;
+const CARD_WORDS = 65;
 // A short "why" that never mentions the answer often states a rule without tying it to this answer ("She had not eaten
 // all day." for famished = very hungry). Soft: an INFO count, and --why lists them.
 const WHY_STOP = new Set("the a an and or of to in on is are it its was be by for with that this as at from not no yes so you your they them their what which when".split(' '));

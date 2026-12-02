@@ -1207,7 +1207,7 @@ def t_shop_trophies_parent(f):
     f.goto('/shop')
     f.shot('shop')
     f.check('You have 500' in f.text(), 'shop does not show 500 coins')
-    f.page.locator('.shop-item', has_text='30 🪙').click()
+    f.page.locator('.shop-item', has=f.page.locator('.shop-icon', has_text='🐧')).click()  # the 30-coin penguin
     f.page.locator('.toast', has_text='Bought it').wait_for()
     f.check(f.page.locator('.avatar-sm').inner_text() == '🐧', 'bought buddy not applied')
     # 500 - 30 for the buddy + 10 for the Shopper trophy, which now unlocks on the first purchase
@@ -1409,8 +1409,14 @@ def t_buddy_gear_chest(f):
     shop_item(f, '🕶️').click()
     f.page.wait_for_timeout(300)
     f.check(f.page.locator('.gear-head .buddy-gear.slot-eyes').inner_text() == '🕶️', 'shades not worn')
+    f.check(f.page.locator('.gear-head .buddy-gear').all_inner_texts() == ['🧢', '🕶️'], 'cap and shades are not worn together')
     f.page.locator('.gear-head').scroll_into_view_if_needed()
     f.shot('shop-gear')
+    shop_item(f, '🕶️').click()  # tapping a worn item takes it off
+    f.page.wait_for_timeout(200)
+    f.check(f.page.locator('.gear-head .buddy-gear').all_inner_texts() == ['🧢'], 'tapping the worn shades did not take them off')
+    shop_item(f, '🕶️').click()
+    f.page.wait_for_timeout(200)
     nogear.click()
     f.page.wait_for_timeout(200)
     f.check(f.page.locator('.gear-head .buddy-gear').count() == 0, '"No gear" did not take the gear off')
@@ -1419,7 +1425,7 @@ def t_buddy_gear_chest(f):
     f.check(f.page.locator('.gear-head .buddy-gear').inner_text() == '🧢', 'owned cap could not be worn again')
     f.check(coins_shown(f, '170'), 'wearing owned gear cost coins')
     p = cur_profile(f)
-    f.check({'gear:🧢', 'gear:🕶️'} <= set(p['owned']) and p['buddy']['gear'] == '🧢', f'gear not stored: {p["owned"]} {p["buddy"]}')
+    f.check({'gear:🧢', 'gear:🕶️'} <= set(p['owned']) and p['buddy']['wear'] == {'hat': '🧢'} and p['buddy']['gear'] == '🧢', f'gear not stored: {p["owned"]} {p["buddy"]}')
     f.goto('/')
     f.check(f.page.locator('.hero .buddy-gear').inner_text() == '🧢', 'home buddy does not wear the cap')
     f.shot('home-gear')
@@ -1624,6 +1630,7 @@ MIDDLE_MATH2 = ['num-types', 'frac-mixed', 'money-commission', 'alg-props', 'alg
                 'geo-volume2', 'geo-transversal', 'stats-sample', 'stats-spread', 'stats-displays', 'stats-compound', 'graph-functions',
                 'graph-systems', 'graph-nonlinear', 'graph-polygons', 'graph-transform']
 NEW_ENGLISH = ['pronoun-case', 'verbals', 'verb-moods', 'reference', 'genres', 'summary', 'poetry', 'nonfiction-types', 'research', 'writing-process']
+PATTERNS = ['pt-ea', 'pt-igh-ough', 'pt-ph-gh', 'pt-le-al', 'pt-tion-sion', 'pt-ture-sure', 'pt-ie-ei', 'pt-eau', 'pt-cious']
 WORD_SOUNDS = ['ph-short-long', 'ph-magic-e', 'ph-digraphs', 'ph-blends', 'ph-endings', 'ph-vowel-teams', 'ph-diphthongs', 'ph-r-vowels', 'ph-soft-cg', 'ph-silent', 'ph-syllables', 'ph-tricky']
 
 
@@ -1662,7 +1669,8 @@ def t_book_topics(f):
 
 
 def t_word_sounds(f):
-    """Word Sounds (phonics): the section on the English page, a lesson with its Watch first card, and a Warm-up of every unit."""
+    """Word Sounds and Spelling Patterns: the sections on the English page, a lesson with its Watch first card, guide
+    characters and lit-up letter teams, a Warm-up of every unit, and the Times 5s Learn it picture."""
     new_player(f, 'Bo')
     f.goto('/english')
     f.check(f.page.locator('.unit-title', has_text='Word Sounds').count() == 1, 'no Word Sounds section on the English page')
@@ -1677,6 +1685,47 @@ def t_word_sounds(f):
         f.goto(f'/english/quiz/{unit}/1', wait='.stage .q-card')
         play_eng(f, unit, wrong=(1,), warmup=True)
         f.check('★' in results_text(f), f'{unit}: Warm-up did not reach results')
+    # Spelling Patterns: Bea the guide says hello and the tip, and example words light up their letter team.
+    f.goto('/english')
+    f.check(f.page.locator('.unit-title', has_text='Spelling Patterns').count() == 1, 'no Spelling Patterns section on the English page')
+    f.goto('/english/unit/pt-tion-sion', wait='.lesson .guide.hello')
+    f.check('Bea' in f.page.locator('.guide.hello').inner_text(), 'Bea does not greet on the first card')
+    f.check(f.page.locator('.lesson-body .tiles .lt-team').count() >= 4, 'example words do not light up their letter team')
+    f.check(f.page.locator('.lesson-body .tiles').first.inner_text() == 'action', 'a lit-up word no longer reads as one word')
+    f.check(f.page.locator('.lesson-body .guide:not(.hello)').count() == 1, 'the tip is not said by the guide')
+    f.shot('patterns-card')
+    # Tap a lit-up word to hear it (speech is stubbed to record what would be said).
+    f.page.evaluate("() => { window.__said = []; if (window.speechSynthesis) speechSynthesis.speak = u => window.__said.push(u.text); }")
+    if f.page.evaluate("'speechSynthesis' in window"):
+        f.check('Tap a word to hear it' in f.page.locator('.guide.hello').inner_text(), 'the guide does not say words can be tapped')
+        f.page.locator('.lesson-body .tiles').first.click()
+        f.check(f.page.evaluate('window.__said') == ['action. T I O N says shun.'], f'tapping "action" said {f.page.evaluate("window.__said")}')
+        f.page.goto(f.page.url.replace('pt-tion-sion', 'ph-soft-cg'))
+        f.page.wait_for_selector('.hear-word')
+        f.page.locator('.hear-word', has_text='city').click()
+        f.check(f.page.evaluate('window.__said')[-1] == 'city', 'tapping a Word Sounds example word does not say it')
+    # Card 1 of every phonics and pattern unit: a screenshot to look at, no sideways scroll, every word inside the card.
+    for unit in WORD_SOUNDS + PATTERNS:
+        f.goto(f'/english/unit/{unit}', wait='.lesson .guide.hello')
+        out = f.page.evaluate('''() => { const card = document.querySelector('.lesson').getBoundingClientRect();
+          return [...document.querySelectorAll('.lesson-body .tiles, .lesson-body .hear-word, .lesson-body li')]
+            .filter(e => { const r = e.getBoundingClientRect(); return r.left < card.left - 1 || r.right > card.right + 1; }).map(e => e.textContent.slice(0, 30)); }''')
+        f.check(not out, f'{unit}: card 1 has words sticking out of the card: {out}')
+        f.shot(f'card1-{unit}')
+    for unit in PATTERNS:
+        f.goto(f'/english/quiz/{unit}/1', wait='.stage .q-card')
+        play_eng(f, unit, wrong=(1,), warmup=True)
+        f.check('★' in results_text(f), f'{unit}: Warm-up did not reach results')
+    # Math Learn it: Hoot greets, and the Times 5s picture counts hands 5, 10, 15, 20.
+    f.goto('/math/learn/mul-5s', wait='.skip-rows')
+    f.check('Hoot' in f.page.locator('.guide.hello').inner_text(), 'Hoot does not greet on the Learn it card')
+    f.check(f.page.locator('.skip-rows .sr-count').all_inner_texts() == ['5', '10', '15', '20'], 'Times 5s picture does not count by 5s')
+    f.page.locator('.skip-rows').click()
+    f.check('play' in f.page.locator('.skip-rows').get_attribute('class'), 'tapping the picture does not replay it')
+    f.shot('times-5s-learn')
+    f.goto('/math/learn/frac-of', wait='.skip-rows')
+    f.check(f.page.locator('.skip-rows .sr-off').count() == 1 and '3/4 of 20 = 15' in f.page.locator('.sr-sum').inner_text(), 'fraction-of picture lights 3 of 4 groups')
+    f.goto('/math/learn/num-round', wait='.round-line.play')
 
 
 # Remembers every number Flash Sums shows (they disappear), so the test can add them up like a kid would.
@@ -2142,6 +2191,7 @@ AFFECTS = [
     (r'^js/math/', MATH),
     (r'^js/(english|lessons|science|coding|scratch)/', LESSONS),
     (r'^js/spelling/', ['spelling']),
+    (r'^js/shared/teach\.js$', MATH + LESSONS),
     (r'^js/shared/(quests|stickers)\.js$', ['quests_stickers']),
     (r'^js/(shared/(buddy|chest)|views/(buddy|chest))\.js$', ['buddy_gear_chest']),
     (r'^js/views/(shop|parent|syncCard)\.js$', ['shop_trophies_parent']),

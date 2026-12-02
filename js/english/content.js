@@ -8,6 +8,7 @@ import { PLOT } from '../lessons/pics.js';
 export const ENGLISH_SECTIONS = [
   { id: 'basics', title: 'English Basics', emoji: '🧸' },
   { id: 'phonics', title: 'Word Sounds', emoji: '🔊' },
+  { id: 'patterns', title: 'Spelling Patterns', emoji: '🧵' },
   { id: 'pos', title: 'Parts of Speech', emoji: '🧱' },
   { id: 'sent', title: 'Sentences', emoji: '🧩' },
   { id: 'grammar', title: 'Grammar Power', emoji: '💥' },
@@ -22,12 +23,15 @@ export const ENGLISH_SECTIONS = [
 
 const U = (id, section, title, emoji, lessons, questions) => ({ id, section, title, emoji, lessons, questions });
 const L = (title, body) => ({ title, body });
+// A word whose letter team lights up on the lesson card (animateTeams in js/shared/teach.js): TW('bread', 'ea', 'eh').
+// Tapping it says the word, then the team's sound: "bread. E A says eh."
+const TW = (word, team, sound) => `<b class="team-word" data-team="${team}" data-sound="${sound}">${word}</b>`;
 
 export const ENGLISH_UNITS = [
   // ---------------- English Basics (for beginners) ----------------
   U('abc', 'basics', 'ABC Order & Vowels', '🔤', [
-    L('Vowels and consonants', '<p>The alphabet has 26 letters. Five of them are <b>vowels</b>: <b>a, e, i, o, u</b>.</p><p>All the other letters are <b>consonants</b>: b, c, d, f, g and more.</p><p class="tip">Every word has at least one vowel sound. Look: c<b>a</b>t, d<b>o</b>g, s<b>u</b>n.</p>'),
-    L('ABC order', '<p>To put words in <b>ABC order</b>, look at the <b>first letter</b> of each word and follow the alphabet.</p><p><i>apple, bear, cat, dog</i></p><p class="tip">If two words start with the same letter, look at the second letter: <i>ball</i> comes before <i>bed</i>.</p>'),
+    L('Vowels and consonants', `<p>The alphabet has 26 letters. Five of them are <b>vowels</b>: <b>a, e, i, o, u</b>.</p><p>All the other letters are <b>consonants</b>: b, c, d, f, g and more.</p><p class="tip">Every word has at least one vowel sound. Look: c<b>a</b>t, d<b>o</b>g, s<b>u</b>n.</p>`),
+    L('ABC order', `<p>To put words in <b>ABC order</b>, look at the <b>first letter</b> of each word and follow the alphabet.</p><p><i>apple, bear, cat, dog</i></p><p class="tip">If two words start with the same letter, look at the second letter: <i>ball</i> comes before <i>bed</i>.</p>`),
   ], [
     { t: 'mc', q: 'Which letter is a vowel?', c: ['b', 'e', 't', 'm'], a: 'e', e: 'The vowels are a, e, i, o and u.' },
     { t: 'mc', q: 'Which letter is a consonant?', c: ['a', 'o', 'k', 'u'], a: 'k', e: 'K is not a vowel, so it is a consonant.' },
@@ -40,8 +44,8 @@ export const ENGLISH_UNITS = [
     { t: 'tap', q: 'Tap the word that starts with a vowel.', s: 'My cat ate the fish.', a: ['ate'], e: 'Ate starts with a, a vowel.' },
   ]),
   U('rhymes', 'basics', 'Rhyming Words', '🎵', [
-    L('What is a rhyme?', '<p>Words <b>rhyme</b> when they end with the same sound.</p><ul><li>c<b>at</b>, h<b>at</b>, b<b>at</b></li><li>s<b>un</b>, f<b>un</b>, r<b>un</b></li></ul><p class="tip">Say the words out loud and listen to the end.</p>'),
-    L('Rhymes in poems', '<p>Poems and songs often rhyme:</p><p><i>Twinkle, twinkle, little <b>star</b>,<br>How I wonder what you <b>are</b>.</i></p><p>Star and are end with the same sound.</p>'),
+    L('What is a rhyme?', `<p>Words <b>rhyme</b> when they end with the same sound.</p><ul><li>c<b>at</b>, h<b>at</b>, b<b>at</b></li><li>s<b>un</b>, f<b>un</b>, r<b>un</b></li></ul><p class="tip">Say the words out loud and listen to the end.</p>`),
+    L('Rhymes in poems', `<p>Poems and songs often rhyme:</p><p><i>Twinkle, twinkle, little <b>star</b>,<br>How I wonder what you <b>are</b>.</i></p><p>Star and are end with the same sound.</p>`),
   ], [
     { t: 'mc', q: 'Which word rhymes with "cat"?', c: ['dog', 'hat', 'cup', 'sit'], a: 'hat', e: 'Cat and hat both end with "at".' },
     { t: 'mc', q: 'Which word rhymes with "sun"?', c: ['fun', 'sit', 'sea', 'moon'], a: 'fun', e: 'Sun and fun both end with "un".' },
@@ -54,8 +58,8 @@ export const ENGLISH_UNITS = [
     { t: 'tap', q: 'Tap the word that rhymes with "fox".', s: 'The toy is in a box.', a: ['box'], e: 'Fox and box both end with "ox".' },
   ]),
   U('naming-doing', 'basics', 'Naming & Doing Words', '🐶', [
-    L('Naming words', '<p><b>Naming words</b> (nouns) name a person, an animal, a place or a thing.</p><p><i>mom, dog, park, ball</i></p>'),
-    L('Doing words', '<p><b>Doing words</b> (verbs) tell what someone does.</p><p><i>run, jump, eat, sing</i></p><p><i>The <b>dog</b> (naming) <b>runs</b> (doing).</i></p>'),
+    L('Naming words', `<p><b>Naming words</b> (nouns) name a person, an animal, a place or a thing.</p><p><i>mom, dog, park, ball</i></p>`),
+    L('Doing words', `<p><b>Doing words</b> (verbs) tell what someone does.</p><p><i>run, jump, eat, sing</i></p><p><i>The <b>dog</b> (naming) <b>runs</b> (doing).</i></p>`),
   ], [
     { t: 'mc', q: 'Which is a naming word?', c: ['jump', 'ball', 'run', 'sing'], a: 'ball', e: 'A naming word names a person, place or thing. A ball is a thing you can touch.' },
     { t: 'mc', q: 'Which is a doing word?', c: ['tree', 'girl', 'swim', 'cup'], a: 'swim', e: 'Swim is something you do.' },
@@ -68,8 +72,8 @@ export const ENGLISH_UNITS = [
     { t: 'fill', q: 'Write a doing word.', s: 'Fish can ___ in the water.', a: ['swim'], e: 'A doing word is an action. Swimming is what fish do in water: Fish can swim.' },
   ]),
   U('one-many', 'basics', 'One or More?', '🍎', [
-    L('Adding -s', '<p>When there is <b>more than one</b>, we usually add <b>-s</b>.</p><p><i>one cat → two cats</i><br><i>one book → three books</i></p>'),
-    L('Adding -es', '<p>Words that end in <b>s, x, ch</b> or <b>sh</b> add <b>-es</b>.</p><p><i>one bus → two buses</i><br><i>one box → two boxes</i><br><i>one dish → two dishes</i></p>'),
+    L('Adding -s', `<p>When there is <b>more than one</b>, we usually add <b>-s</b>.</p><p><i>one cat → two cats</i><br><i>one book → three books</i></p>`),
+    L('Adding -es', `<p>Words that end in <b>s, x, ch</b> or <b>sh</b> add <b>-es</b>.</p><p><i>one bus → two buses</i><br><i>one box → two boxes</i><br><i>one dish → two dishes</i></p>`),
   ], [
     { t: 'mc', q: 'One dog, two ___', c: ['dog', 'dogs', 'doges', 'dogz'], a: 'dogs', e: 'Add -s for more than one.' },
     { t: 'mc', q: 'One box, two ___', c: ['boxs', 'boxes', 'box', 'boxies'], a: 'boxes', e: 'Box ends in x, so add -es.' },
@@ -82,8 +86,8 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'One bench, two ___', c: ['benchs', 'benches', 'bench', 'benchies'], a: 'benches', e: 'Bench ends in ch, so add -es.' },
   ]),
   U('first-sentences', 'basics', 'My First Sentences', '✍️', [
-    L('What is a sentence?', '<p>A <b>sentence</b> tells a whole idea.</p><p><i>The cat is sleeping.</i> ✅<br><i>the cat</i> ❌ (what about the cat?)</p>'),
-    L('Start and stop', '<p>A sentence <b>starts with a capital letter</b> and <b>ends with a mark</b>: a period (.), a question mark (?) or an exclamation mark (!).</p><p><i><b>W</b>e play outside<b>.</b></i><br><i><b>D</b>o you like apples<b>?</b></i></p><p class="tip">The word <b>I</b> is always a capital letter.</p>'),
+    L('What is a sentence?', `<p>A <b>sentence</b> tells a whole idea.</p><p><i>The cat is sleeping.</i> ✅<br><i>the cat</i> ❌ (what about the cat?)</p>`),
+    L('Start and stop', `<p>A sentence <b>starts with a capital letter</b> and <b>ends with a mark</b>: a period (.), a question mark (?) or an exclamation mark (!).</p><p><i><b>W</b>e play outside<b>.</b></i><br><i><b>D</b>o you like apples<b>?</b></i></p><p class="tip">The word <b>I</b> is always a capital letter.</p>`),
   ], [
     { t: 'mc', q: 'Which one is a sentence?', c: ['the big dog', 'The big dog barks.', 'barks loud', 'big dog'], a: 'The big dog barks.', e: 'It tells a whole idea, starts with a capital and ends with a period.' },
     { t: 'mc', q: 'Which sentence is written correctly?', c: ['we like cake.', 'We like cake.', 'We like cake', 'we like cake'], a: 'We like cake.', e: 'Capital letter at the start, period at the end.' },
@@ -96,8 +100,8 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'What does every sentence start with?', c: ['a capital letter', 'a lowercase letter', 'a period or a comma', 'a number or a dash'], a: 'a capital letter', e: 'Sentences always start with a capital letter.' },
   ]),
   U('opposites', 'basics', 'Opposites', '↔️', [
-    L('What are opposites?', '<p><b>Opposites</b> are words that mean very different things.</p><ul><li>big ↔ small</li><li>hot ↔ cold</li><li>up ↔ down</li><li>happy ↔ sad</li></ul>'),
-    L('Using opposites', '<p>Opposites help us compare.</p><p><i>The elephant is <b>big</b>. The mouse is <b>small</b>.</i></p>'),
+    L('What are opposites?', `<p><b>Opposites</b> are words that mean very different things.</p><ul><li>big ↔ small</li><li>hot ↔ cold</li><li>up ↔ down</li><li>happy ↔ sad</li></ul>`),
+    L('Using opposites', `<p>Opposites help us compare.</p><p><i>The elephant is <b>big</b>. The mouse is <b>small</b>.</i></p>`),
   ], [
     { t: 'mc', q: 'What is the opposite of "hot"?', c: ['warm', 'cold', 'sunny', 'red'], a: 'cold', e: 'Hot and cold are opposites.' },
     { t: 'mc', q: 'What is the opposite of "up"?', c: ['down', 'top', 'over', 'high'], a: 'down', e: 'Up and down are opposites.' },
@@ -240,7 +244,7 @@ export const ENGLISH_UNITS = [
     { t: 'fill', q: 'Fill in the letters.', s: 'We eat with a knife and a f___k.', a: ['or'], e: 'Fork: the bossy r makes or.' },
   ]),
   U('ph-soft-cg', 'phonics', 'Soft C, Soft G and Y', '🐱', [
-    L('Soft c and soft g', `<p>C and g each have two sounds.</p><ul><li>Before <b>e, i</b> or <b>y</b>, c is soft and says s: <i>city, cent, cycle</i>. Otherwise it is hard (k): <i>cat, cot, cup</i>.</li><li>Before <b>e, i</b> or <b>y</b>, g is often soft and says j: <i>gem, giant, gym</i>. Otherwise it is hard: <i>gas, go, gum</i>.</li></ul><p class="tip">Some g words stay hard anyway: <i>get, give, girl</i>.</p>`),
+    L('Soft c and soft g', `<p>C and g each have two sounds.</p><ul><li>Before <b>e, i</b> or <b>y</b>, c is soft (s): <i>city, cent, cycle</i>. Otherwise it is hard (k): <i>cat, cot, cup</i>.</li><li>Before <b>e, i</b> or <b>y</b>, g is often soft (j): <i>gem, giant, gym</i>. Otherwise it is hard: <i>gas, go</i>.</li></ul><p class="tip">Some g words stay hard anyway: <i>get, give, girl</i>.</p>`),
     L('Y can be a vowel', `<p>Y is a consonant at the start of a word: <i>yes, yellow</i>.</p><ul><li>At the end of a one-syllable word, y says long i: <i>my, fly, cry</i>.</li><li>At the end of a longer word, y says long e: <i>happy, baby, funny</i>.</li><li>In the middle, y can say short i: <i>gym, myth</i>.</li></ul>`),
   ], [
     { t: 'mc', q: 'Which word has a soft c (an s sound)?', c: ['city', 'cat', 'cup', 'cold'], a: 'city', e: 'In city, c comes before i, so it is soft and says s.' },
@@ -304,11 +308,158 @@ export const ENGLISH_UNITS = [
     { t: 'fill', q: 'Fill in the ending that says shun.', s: 'We watched an ac___ movie.', a: ['tion'], e: 'Action ends with -tion, which says shun.' },
   ]),
 
+  // ---------------- Spelling Patterns (letter teams that spell one sound; TW tiles light up the team) ----------------
+  U('pt-ea', 'patterns', 'The ea Team', '🍞', [
+    L('ea says long e', `<p>When <b>e</b> and <b>a</b> team up, they usually say long e, like the e in <i>me</i>:</p><ul><li>${TW('eat', 'ea', 'ee')} ${TW('sea', 'ea', 'ee')} ${TW('leaf', 'ea', 'ee')}</li><li>${TW('beach', 'ea', 'ee')} ${TW('dream', 'ea', 'ee')} ${TW('teach', 'ea', 'ee')}</li></ul><p class="tip">Try long e first. It is right most of the time!</p>`),
+    L('ea can say short e or long a', `<p>Sometimes ea says <b>short e</b>, like in <i>bed</i>:</p><ul><li>${TW('bread', 'ea', 'eh')} ${TW('head', 'ea', 'eh')} ${TW('feather', 'ea', 'eh')}</li></ul><p>A few words say <b>long a</b>, like in <i>cake</i>:</p><ul><li>${TW('great', 'ea', 'ay')} ${TW('steak', 'ea', 'ay')} ${TW('break', 'ea', 'ay')}</li></ul><p class="tip">If long e sounds silly, try short e: "heed" is wrong here, but "hed" is head!</p>`),
+  ], [
+    { t: 'mc', q: 'Which word has ea saying long e, like in "me"?', c: ['leaf', 'bread', 'head', 'great'], a: 'leaf', e: 'In leaf, ea says long e. In bread and head it says short e, and in great it says long a.' },
+    { t: 'mc', q: 'In "bread", what sound does ea make?', c: ['short e, like bed', 'long e, like me', 'long a, like cake'], a: 'short e, like bed', e: 'Bread rhymes with bed, so ea says short e.' },
+    { t: 'mc', q: 'Which word has ea saying long a, like in "cake"?', c: ['steak', 'meat', 'team', 'spread'], a: 'steak', e: 'Steak rhymes with cake. Meat and team say long e, and spread says short e.' },
+    { t: 'mc', q: 'Which word rhymes with "head"?', c: ['bread', 'bead', 'heat', 'heal'], a: 'bread', e: 'Head and bread both have ea saying short e, then d.' },
+    { t: 'mc', q: 'Which word rhymes with "great"?', c: ['plate', 'treat', 'sweat', 'beat'], a: 'plate', e: 'In great, ea says long a, so it rhymes with plate.' },
+    { t: 'mc', q: 'Which word has ea saying short e?', c: ['sweater', 'eagle', 'peach', 'dream'], a: 'sweater', e: 'Sweater has a short e, like bed. Eagle, peach and dream say long e.' },
+    { t: 'mc', q: 'Ea says long e in "eat". What does it say in "break"?', c: ['long a, like cake', 'long e, like eat', 'short e, like bed'], a: 'long a, like cake', e: 'Break rhymes with cake, so ea says long a.' },
+    { t: 'tap', q: 'Tap the two words where ea says short e.', s: 'The seal has a feather on its head.', a: ['feather', 'head'], e: 'Feather and head have a short e sound. In seal, ea says long e.' },
+    { t: 'tap', q: 'Tap the word where ea says long a.', s: 'Please do not break the clean plate.', a: ['break'], e: 'Break rhymes with cake. In please and clean, ea says long e.' },
+    { t: 'fill', q: 'Fill in the letters that say long e.', s: 'A green l___f fell from the tree.', a: ['ea'], e: 'Leaf: ea says long e, just like in sea and eat.' },
+    { t: 'fill', q: 'Fill in the letters.', s: 'I spread jam on my br___d.', a: ['ea'], e: 'Bread: here ea says short e.' },
+  ]),
+  U('pt-igh-ough', 'patterns', 'igh, ough and augh', '🌙', [
+    L('igh says long i', `<p>Three letters, <b>i-g-h</b>, say long i. The g and h stay quiet.</p><ul><li>${TW('night', 'igh', 'eye')} ${TW('light', 'igh', 'eye')} ${TW('bright', 'igh', 'eye')}</li><li>${TW('high', 'igh', 'eye')} ${TW('sigh', 'igh', 'eye')} ${TW('flight', 'igh', 'eye')}</li></ul><p class="tip">Swap the first letter to make new words: <i>night, light, might, tight</i>.</p>`),
+    L('ough and augh', `<p><b>ough</b> is the trickiest team. It has many sounds:</p><ul><li>aw: ${TW('bought', 'ough', 'aw')} ${TW('thought', 'ough', 'aw')}</li><li>long o: ${TW('though', 'ough', 'oh')} ${TW('dough', 'ough', 'oh')}</li><li>oo: ${TW('through', 'ough', 'oo')}</li><li>uff: ${TW('tough', 'ough', 'uff')} ${TW('enough', 'ough', 'uff')}</li></ul><p><b>augh</b> usually says aw: ${TW('caught', 'augh', 'aw')} ${TW('daughter', 'augh', 'aw')}.</p><p class="tip">Learn ough words in rhyming groups: <i>tough, rough, enough</i>.</p>`),
+  ], [
+    { t: 'mc', q: 'What sound does igh make in "night"?', c: ['long i, like kite', 'short i, like pig', 'long e, like me'], a: 'long i, like kite', e: 'In night, igh says long i. The g and h are quiet.' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['bright', 'brite', 'briht', 'bryght'], a: 'bright', e: 'Long i before a t is often spelled igh: bright, light, night.' },
+    { t: 'mc', q: 'Which word rhymes with "though"?', c: ['dough', 'tough', 'bought', 'through'], a: 'dough', e: 'Though and dough both say long o. Tough says uff, bought says aw, through says oo.' },
+    { t: 'mc', q: 'Which word rhymes with "tough"?', c: ['enough', 'though', 'through', 'bought'], a: 'enough', e: 'Tough and enough both end in an uff sound.' },
+    { t: 'mc', q: 'In "caught", augh says...', c: ['aw, like saw', 'long a, like day', 'af, like laugh'], a: 'aw, like saw', e: 'Caught says kawt: augh says aw.' },
+    { t: 'mc', q: 'What does ough say in "thought"?', c: ['aw, like saw', 'long o, like go', 'oo, like moon', 'uff, like puff'], a: 'aw, like saw', e: 'Thought rhymes with bought: ough says aw.' },
+    { t: 'tap', q: 'Tap the two words with igh.', s: 'The moon was bright and high.', a: ['bright', 'high'], e: 'Bright and high both have igh, which says long i.' },
+    { t: 'tap', q: 'Tap the word where ough says oo.', s: 'We walked through the tough mud.', a: ['through'], e: 'Through says throo. In tough, ough says uff.' },
+    { t: 'fill', q: 'Fill in the letters that say long i.', s: 'Turn on the l___t so we can read.', a: ['igh'], e: 'Light: igh says long i, and the g and h stay quiet.' },
+    { t: 'fill', q: 'Fill in the letters that say aw.', s: 'I b___t a new book at the store.', a: ['ough'], e: 'Bought: here ough says aw.' },
+    { t: 'fill', q: 'Fill in the letters that say aw.', s: 'My cat c___t a ball of yarn.', a: ['augh'], e: 'Caught: augh says aw, so it sounds like kawt.' },
+  ]),
+  U('pt-ph-gh', 'patterns', 'ph, gh and ch Sounds', '🐘', [
+    L('ph says f', `<p>When <b>p</b> and <b>h</b> team up, they say f.</p><ul><li>${TW('phone', 'ph', 'f')} ${TW('photo', 'ph', 'f')}</li><li>${TW('dolphin', 'ph', 'f')} ${TW('elephant', 'ph', 'f')} ${TW('alphabet', 'ph', 'f')}</li><li>${TW('graph', 'ph', 'f')} ${TW('trophy', 'ph', 'f')}</li></ul><p class="tip">An elephant talking on the phone? Both spell f with ph!</p>`),
+    L('gh can say f, ch can say k', `<ul><li><b>gh</b> at the end can say f: ${TW('laugh', 'gh', 'f')} ${TW('enough', 'gh', 'f')} ${TW('rough', 'gh', 'f')}</li><li><b>ch</b> can say k: ${TW('school', 'ch', 'k')} ${TW('echo', 'ch', 'k')} ${TW('stomach', 'ch', 'k')} ${TW('character', 'ch', 'k')}</li></ul><p class="tip">Gh is silent in <i>night</i> and <i>eight</i>. Say the word to hear it.</p>`),
+  ], [
+    { t: 'mc', q: 'What sound does ph make in "dolphin"?', c: ['f, like fish', 'p, like pig', 'h, like hat'], a: 'f, like fish', e: 'Ph says f, so dolphin sounds like dol-fin.' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['elephant', 'elefant', 'eliphant', 'elephent'], a: 'elephant', e: 'The f sound in elephant is spelled ph.' },
+    { t: 'mc', q: 'Which word has gh saying f?', c: ['laugh', 'night', 'eight', 'light'], a: 'laugh', e: 'Laugh sounds like laf. In night, eight and light, gh is silent.' },
+    { t: 'mc', q: 'In "school", the ch says...', c: ['k, like kite', 'ch, like chin', 'sh, like shoe'], a: 'k, like kite', e: 'School sounds like skool: here ch says k.' },
+    { t: 'mc', q: 'Which word has ch saying k?', c: ['echo', 'chip', 'cheese', 'beach'], a: 'echo', e: 'Echo sounds like ek-oh. Chip, cheese and beach say ch.' },
+    { t: 'tap', q: 'Tap the two words where ph says f.', s: 'I took a photo of the trophy.', a: ['photo', 'trophy'], e: 'Photo and trophy both spell the f sound with ph.' },
+    { t: 'tap', q: 'Tap the word where gh says f.', s: 'We had enough snacks for the night.', a: ['enough'], e: 'Enough ends with gh saying f. In night, gh is silent.' },
+    { t: 'tap', q: 'Tap the word where ch says k.', s: 'My stomach growled at lunch.', a: ['stomach'], e: 'Stomach ends with ch saying k. In lunch, ch says ch.' },
+    { t: 'fill', q: 'Fill in the letters that say f.', s: 'Ring ring! Answer the ___one.', a: ['ph'], e: 'Phone starts with ph, which says f.' },
+    { t: 'fill', q: 'Fill in the letters that say f.', s: 'The road was bumpy and rou___.', a: ['gh'], e: 'Rough: at the end, gh says f.' },
+    { t: 'fill', q: 'Fill in the letters that say k.', s: 'The brave fox is my favorite ___aracter.', a: ['ch'], e: 'Character starts with ch saying k.' },
+  ]),
+  U('pt-le-al', 'patterns', 'Endings: -le, -el, -al, -il', '🐪', [
+    L('-le is the most common', `<p>Lots of words end with a quiet "ul" sound. The most common spelling is <b>-le</b>:</p><ul><li>${TW('table', 'le', 'ul')} ${TW('apple', 'le', 'ul')}</li><li>${TW('puzzle', 'le', 'ul')} ${TW('turtle', 'le', 'ul')}</li></ul><p class="tip">Not sure? Try -le first. It is right most of the time.</p>`),
+    L('-el, -al and -il', `<ul><li><b>-el</b>: ${TW('camel', 'el', 'ul')} ${TW('tunnel', 'el', 'ul')} ${TW('towel', 'el', 'ul')}</li><li><b>-al</b>: ${TW('metal', 'al', 'ul')} ${TW('animal', 'al', 'ul')} ${TW('magical', 'al', 'ul')}</li><li><b>-il</b>: ${TW('pencil', 'il', 'ul')} ${TW('fossil', 'il', 'ul')}</li></ul><p class="tip">These all sound alike, so picture the word: a camel in a tunnel!</p>`),
+  ], [
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['table', 'tabel', 'tabal', 'tabil'], a: 'table', e: 'Most words with this ending use -le: table.' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['camel', 'camle', 'camal', 'camil'], a: 'camel', e: 'Camel ends in -el. Picture a camel in a tunnel.' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['pencil', 'pencle', 'pencel', 'pencal'], a: 'pencil', e: 'Pencil is one of the few words that end in -il.' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['animal', 'animle', 'animel', 'animil'], a: 'animal', e: 'Animal ends in -al, like metal. Say it slowly: an-i-mal.' },
+    { t: 'mc', q: 'Which ending is the most common for the quiet "ul" sound?', c: ['-le, like table', '-el, like camel', '-al, like metal', '-il, like pencil'], a: '-le, like table', e: 'Most words with this ending use -le, like table, apple and turtle.' },
+    { t: 'tap', q: 'Tap the two words that end in -le.', s: 'The turtle solved a puzzle.', a: ['turtle', 'puzzle'], e: 'Turtle and puzzle both end in -le, the most common spelling.' },
+    { t: 'tap', q: 'Tap the word that ends in -el.', s: 'Dry off with a towel after a swim.', a: ['towel'], e: 'Towel ends in -el, like camel and tunnel.' },
+    { t: 'fill', q: 'Fill in the ending: -le, -el, -al or -il.', s: 'I ate a red app___.', a: ['le'], e: 'Apple ends in -le, the most common spelling of this sound.' },
+    { t: 'fill', q: 'Fill in the ending: -le, -el, -al or -il.', s: 'The train went into a dark tunn___.', a: ['el'], e: 'Tunnel ends in -el. Picture a camel in a tunnel.' },
+    { t: 'fill', q: 'Fill in the ending: -le, -el, -al or -il.', s: 'A spoon can be made of met___.', a: ['al'], e: 'Metal ends in -al, like animal.' },
+    { t: 'fill', q: 'Fill in the ending: -le, -el, -al or -il.', s: 'We found a dinosaur foss___.', a: ['il'], e: 'Fossil ends in -il, like pencil. Only a few words do.' },
+  ]),
+  U('pt-tion-sion', 'patterns', '-tion, -sion and -cian', '🎬', [
+    L('-tion says shun', `<p>At the end of a word, <b>-tion</b> says "shun". It is the most common way to spell that sound.</p><ul><li>${TW('action', 'tion', 'shun')} ${TW('station', 'tion', 'shun')}</li><li>${TW('lotion', 'tion', 'shun')} ${TW('nation', 'tion', 'shun')}</li></ul><p class="tip">Not sure how to spell "shun"? Try -tion first.</p>`),
+    L('-sion and -cian', `<ul><li><b>-sion</b> says "zhun" after a vowel: ${TW('vision', 'sion', 'zhun')} ${TW('television', 'sion', 'zhun')} ${TW('explosion', 'sion', 'zhun')}</li><li><b>-sion</b> says "shun" after s or n: ${TW('mission', 'sion', 'shun')} ${TW('tension', 'sion', 'shun')}</li><li><b>-cian</b> is for a person with a skill: ${TW('magician', 'cian', 'shun')} ${TW('musician', 'cian', 'shun')}</li></ul><p class="tip">A person who does magic is a magi<b>cian</b>, not a magi<b>tion</b>.</p>`),
+  ], [
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['action', 'acsion', 'actian', 'akshun'], a: 'action', e: 'The "shun" sound at the end is most often spelled -tion: action.' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['magician', 'magition', 'magicsion', 'majician'], a: 'magician', e: 'A person with a skill often ends in -cian: magician.' },
+    { t: 'mc', q: 'In "vision", what does -sion say?', c: ['zhun, like television', 'shun, like mission', 'sun, like sunny'], a: 'zhun, like television', e: 'After a vowel, -sion says zhun: vi-zhun.' },
+    { t: 'mc', q: 'Which word ends with the "zhun" sound?', c: ['explosion', 'mission', 'station', 'lotion'], a: 'explosion', e: 'In explosion, -sion comes after the vowel o, so it says zhun. The others say shun.' },
+    { t: 'mc', q: 'A person who plays music is a...', c: ['musician', 'musition', 'musicsion', 'musishun'], a: 'musician', e: 'People with a skill often end in -cian: music becomes musician.' },
+    { t: 'mc', q: 'Which word ends with -sion?', c: ['tension', 'nation', 'motion', 'potion'], a: 'tension', e: 'Tension has -sion after n. Nation, motion and potion end with -tion.' },
+    { t: 'tap', q: 'Tap the two words that end in -tion.', s: 'Put on lotion before the action game.', a: ['lotion', 'action'], e: 'Lotion and action both end in -tion, which says shun.' },
+    { t: 'tap', q: 'Tap the word that ends in -sion.', s: 'We watched the race on television.', a: ['television'], e: 'Television ends in -sion, which says zhun here.' },
+    { t: 'fill', q: 'Fill in the ending that says shun.', s: 'The train stopped at the sta___.', a: ['tion'], e: 'Station: -tion is the most common way to spell shun.' },
+    { t: 'fill', q: 'Fill in the ending that says shun after s.', s: 'The astronaut went on a space mis___.', a: ['sion'], e: 'Mission: after s, the shun sound is spelled -sion.' },
+    { t: 'fill', q: 'Fill in the ending for a person with a skill.', s: 'The electri___ fixed the lights.', a: ['cian'], e: 'Electrician: a person with a skill often ends in -cian.' },
+  ]),
+  U('pt-ture-sure', 'patterns', '-ture and -sure', '🖼️', [
+    L('-ture says cher', `<p>At the end of a word, <b>-ture</b> says "cher".</p><ul><li>${TW('picture', 'ture', 'cher')} ${TW('nature', 'ture', 'cher')}</li><li>${TW('adventure', 'ture', 'cher')} ${TW('creature', 'ture', 'cher')}</li></ul><p class="tip">Hear "cher" at the end? Most words spell it -ture. But teach + er keeps its ch: <i>teacher</i>.</p>`),
+    L('-sure says zher or sher', `<ul><li><b>-sure</b> often says "zher": ${TW('treasure', 'sure', 'zher')} ${TW('measure', 'sure', 'zher')} ${TW('pleasure', 'sure', 'zher')}</li><li>After ss, it says "sher": ${TW('pressure', 'sure', 'sher')}</li></ul><p class="tip">A pirate finds trea<b>sure</b>, and you take a pic<b>ture</b> of it!</p>`),
+  ], [
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['picture', 'picher', 'pictcher', 'pictur'], a: 'picture', e: 'The "cher" sound at the end is spelled -ture: picture.' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['treasure', 'treazure', 'treasher', 'tresher'], a: 'treasure', e: 'The "zher" sound at the end is spelled -sure: treasure.' },
+    { t: 'mc', q: 'What does -ture say at the end of "nature"?', c: ['cher', 'tur', 'zher', 'shun'], a: 'cher', e: 'Nature sounds like nay-cher: -ture says cher.' },
+    { t: 'mc', q: 'Which word ends with the "zher" sound?', c: ['measure', 'furniture', 'mixture', 'capture'], a: 'measure', e: 'Measure ends in -sure, which says zher. The others end in -ture, which says cher.' },
+    { t: 'mc', q: 'Which word does NOT end in -ture?', c: ['teacher', 'future', 'mixture', 'culture'], a: 'teacher', e: 'Teacher is teach + er, so it keeps ch. Future, mixture and culture end in -ture.' },
+    { t: 'mc', q: 'Which word ends with the "sher" sound?', c: ['pressure', 'treasure', 'measure', 'pleasure'], a: 'pressure', e: 'In pressure, -sure comes after ss and says sher. The others say zher.' },
+    { t: 'tap', q: 'Tap the two words that end in -ture.', s: 'The creature went on an adventure in the woods.', a: ['creature', 'adventure'], e: 'Creature and adventure both end in -ture, which says cher.' },
+    { t: 'tap', q: 'Tap the word that ends in -sure.', s: 'It is a pleasure to read with you.', a: ['pleasure'], e: 'Pleasure ends in -sure, which says zher.' },
+    { t: 'fill', q: 'Fill in the ending that says cher.', s: 'We took a walk in na___.', a: ['ture'], e: 'Nature: the cher sound at the end is spelled -ture.' },
+    { t: 'fill', q: 'Fill in the ending that says zher.', s: 'Use a ruler to mea___ the line.', a: ['sure'], e: 'Measure: the zher sound at the end is spelled -sure.' },
+    { t: 'fill', q: 'Fill in the ending that says cher.', s: 'A cat is a furry crea___.', a: ['ture'], e: 'Creature: -ture says cher.' },
+  ]),
+  U('pt-ie-ei', 'patterns', 'ie or ei?', '🥧', [
+    L('i before e, except after c', `<p>Long e is often spelled <b>ie</b>:</p><ul><li>${TW('piece', 'ie', 'ee')} ${TW('field', 'ie', 'ee')} ${TW('chief', 'ie', 'ee')} ${TW('shield', 'ie', 'ee')}</li></ul><p>But right after <b>c</b>, it is <b>ei</b>:</p><ul><li>${TW('receive', 'ei', 'ee')} ${TW('ceiling', 'ei', 'ee')}</li></ul><p class="tip">Remember the rhyme: i before e, except after c.</p>`),
+    L('ei can say long a', `<p>When the sound is long a, like in <i>day</i>, use <b>ei</b>:</p><ul><li>${TW('eight', 'ei', 'ay')} ${TW('weigh', 'ei', 'ay')} ${TW('neighbor', 'ei', 'ay')} ${TW('vein', 'ei', 'ay')}</li></ul><p>A few rule breakers to learn by heart: ${TW('weird', 'ei', 'eer')} ${TW('their', 'ei', 'air')} ${TW('friend', 'ie', 'eh')}</p><p class="tip">Long a? Then ei, as in neighbor and weigh.</p>`),
+  ], [
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['piece', 'peice', 'pieec', 'pece'], a: 'piece', e: 'Long e is often ie: piece. Think "a piece of pie".' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['receive', 'recieve', 'receeve', 'resieve'], a: 'receive', e: 'Right after c, use ei: receive.' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['ceiling', 'cieling', 'celing', 'seiling'], a: 'ceiling', e: 'Right after c, use ei: ceiling.' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['eight', 'ieght', 'eigth', 'aight'], a: 'eight', e: 'Eight says long a, so it uses ei.' },
+    { t: 'mc', q: 'Which word breaks the "i before e" rule?', c: ['weird', 'field', 'chief', 'shield'], a: 'weird', e: 'Weird has ei with no c before it. Field, chief and shield follow the rule.' },
+    { t: 'mc', q: 'Which word has ie saying long e?', c: ['chief', 'friend', 'pie', 'tie'], a: 'chief', e: 'Chief says long e. In pie and tie, ie says long i, and friend is a rule breaker.' },
+    { t: 'tap', q: 'Tap the word with ie saying long e.', s: 'The cows eat grass in the field.', a: ['field'], e: 'Field has ie saying long e.' },
+    { t: 'tap', q: 'Tap the word where ei says long a.', s: 'My neighbor has a big dog.', a: ['neighbor'], e: 'Neighbor has ei saying long a.' },
+    { t: 'fill', q: 'Fill in ie or ei.', s: 'The knight held up his sh___ld.', a: ['ie'], e: 'Shield: long e with no c before it, so ie.' },
+    { t: 'fill', q: 'Fill in ie or ei.', s: 'Did you rec___ve my letter?', a: ['ei'], e: 'Receive: right after c, use ei.' },
+    { t: 'fill', q: 'Fill in ie or ei.', s: 'How much does the puppy w___gh?', a: ['ei'], e: 'Weigh says long a, so it uses ei.' },
+  ]),
+  U('pt-eau', 'patterns', 'eau and French Words', '🥐', [
+    L('eau says long o', `<p>Three letters, <b>e-a-u</b>, team up to say long o. This team comes from French, where <i>eau</i> means water!</p><ul><li>${TW('plateau', 'eau', 'oh')}: flat land up high</li><li>${TW('chateau', 'eau', 'oh')}: a castle</li><li>${TW('bureau', 'eau', 'oh')}: a desk or an office</li></ul><p class="tip">In <i>beautiful</i>, eau is different: it says "yoo". Byoo-ti-ful!</p>`),
+    L('More French spellings', `<ul><li><b>ch</b> can say sh: ${TW('chef', 'ch', 'sh')} ${TW('machine', 'ch', 'sh')}</li><li><b>-et</b> at the end can say ay: ${TW('ballet', 'et', 'ay')} ${TW('buffet', 'et', 'ay')}</li><li><b>-que</b> says k: ${TW('unique', 'que', 'k')} ${TW('antique', 'que', 'k')}</li><li><b>-gue</b> says g: ${TW('tongue', 'gue', 'g')} ${TW('league', 'gue', 'g')}</li></ul><p class="tip">If a word looks fancy, it may be French. Try these sounds.</p>`),
+  ], [
+    { t: 'mc', q: 'What sound does eau make in "plateau"?', c: ['long o, like go', 'long e, like me', 'long a, like day'], a: 'long o, like go', e: 'In plateau, eau says long o: pla-toh.' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['bureau', 'buroe', 'burow', 'bureo'], a: 'bureau', e: 'Bureau ends with the French team eau, which says long o.' },
+    { t: 'mc', q: 'In French, the word "eau" means...', c: ['water', 'bread', 'castle', 'hat'], a: 'water', e: 'Eau is French for water. Its spelling came into English words like plateau.' },
+    { t: 'mc', q: 'What does eau say in "beautiful"?', c: ['yoo, like you', 'long o, like go', 'short e, like bed'], a: 'yoo, like you', e: 'Beautiful starts with "byoo": here eau says yoo.' },
+    { t: 'mc', q: 'In "chef", the ch says...', c: ['sh, like ship', 'ch, like chin', 'k, like kite'], a: 'sh, like ship', e: 'Chef is a French word, so ch says sh: shef.' },
+    { t: 'mc', q: 'Which word spells its k sound with que?', c: ['antique', 'attack', 'unpack', 'magic'], a: 'antique', e: 'Antique ends in que, which says k. The others spell k with ck or c.' },
+    { t: 'mc', q: 'How does "ballet" end?', c: ['ay, like day', 'et, like net', 'eet, like feet'], a: 'ay, like day', e: 'Ballet is French: the t is silent and et says ay, so bal-lay.' },
+    { t: 'mc', q: 'Which word has ch saying sh, like in "chef"?', c: ['machine', 'chicken', 'school', 'lunch'], a: 'machine', e: 'Machine sounds like ma-sheen. Chicken and lunch say ch, and school says k.' },
+    { t: 'tap', q: 'Tap the word where ch says sh.', s: 'The chef made a chocolate cake.', a: ['chef'], e: 'In chef, ch says sh. In chocolate, ch says ch, like chin.' },
+    { t: 'tap', q: 'Tap the word that ends in gue.', s: 'I bit my tongue at lunch.', a: ['tongue'], e: 'Tongue ends in gue, which says g. The u and e are silent.' },
+    { t: 'fill', q: 'Fill in the three letters that say long o.', s: 'We hiked up to a flat plat___.', a: ['eau'], e: 'Plateau: the French team eau says long o.' },
+    { t: 'fill', q: 'Fill in the letters that say k.', s: 'Every snowflake is uni___.', a: ['que'], e: 'Unique: the French ending que says k.' },
+  ]),
+  U('pt-cious', 'patterns', '-cious, -tious and -cial', '😋', [
+    L('-cious and -tious say shus', `<p><b>-cious</b> and <b>-tious</b> both say "shus". They make describing words.</p><ul><li>${TW('delicious', 'cious', 'shus')} ${TW('precious', 'cious', 'shus')} ${TW('spacious', 'cious', 'shus')}</li><li>${TW('cautious', 'tious', 'shus')} ${TW('nutritious', 'tious', 'shus')}</li></ul><p class="tip">If the base word ends in ce, use -cious: space, spacious. Grace, gracious.</p>`),
+    L('-cial, -tial and -ous', `<ul><li><b>-cial</b> says "shul": ${TW('special', 'cial', 'shul')} ${TW('social', 'cial', 'shul')}</li><li><b>-tial</b> says "shul" too: ${TW('partial', 'tial', 'shul')} ${TW('initial', 'tial', 'shul')}</li><li>Plain <b>-ous</b> says "us": ${TW('famous', 'ous', 'us')} ${TW('nervous', 'ous', 'us')}</li></ul><p class="tip">Your birthday is a spe<b>cial</b> day, and the cake is deli<b>cious</b>!</p>`),
+  ], [
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['delicious', 'delishus', 'delitious', 'delicous'], a: 'delicious', e: 'The "shus" sound in delicious is spelled -cious.' },
+    { t: 'mc', q: 'Which is spelled correctly?', c: ['special', 'speshal', 'spetial', 'specal'], a: 'special', e: 'The "shul" sound in special is spelled -cial.' },
+    { t: 'mc', q: 'What does -tious say in "cautious"?', c: ['shus', 'tee-us', 'tus', 'shun'], a: 'shus', e: 'Cautious sounds like caw-shus: -tious says shus.' },
+    { t: 'mc', q: '"Space" ends in ce. Which word comes from it?', c: ['spacious', 'spatious', 'spaceous', 'spashus'], a: 'spacious', e: 'Base words that end in ce use -cious: space becomes spacious.' },
+    { t: 'mc', q: 'Which word ends with plain -ous, saying "us"?', c: ['famous', 'gracious', 'cautious', 'precious'], a: 'famous', e: 'Famous ends in plain -ous, which says us. The others say shus.' },
+    { t: 'mc', q: 'Which word has the "shul" sound?', c: ['social', 'famous', 'spacious', 'nervous'], a: 'social', e: 'Social ends in -cial, which says shul. The others end in an us sound.' },
+    { t: 'tap', q: 'Tap the word that ends in -cious.', s: 'This precious ring is very old.', a: ['precious'], e: 'Precious ends in -cious, which says shus.' },
+    { t: 'tap', q: 'Tap the word that ends in -tial.', s: 'Write your initial on the card.', a: ['initial'], e: 'Initial ends in -tial, which says shul.' },
+    { t: 'fill', q: 'Fill in the ending that says shus.', s: 'Fruit is a nutri___ snack.', a: ['tious'], e: 'Nutritious ends in -tious, like nutrition.' },
+    { t: 'fill', q: 'Fill in the ending that says shul.', s: 'Today is a spe___ day.', a: ['cial'], e: 'Special: the shul sound is spelled -cial.' },
+    { t: 'fill', q: 'Fill in the ending that says us.', s: 'I feel nerv___ before a big test.', a: ['ous'], e: 'Nervous ends in -ous, which says us.' },
+  ]),
+
   // ---------------- Parts of Speech ----------------
   U('nouns', 'pos', 'Nouns', '🏷️', [
-    L('What is a noun?', '<p>A <b>noun</b> names a <b>person</b>, <b>place</b>, <b>thing</b>, or <b>idea</b>.</p><ul><li>Person: <i>teacher, sister, Mia</i></li><li>Place: <i>park, kitchen, Japan</i></li><li>Thing: <i>pencil, dog, rocket</i></li><li>Idea: <i>happiness, bravery, freedom</i></li></ul><p class="tip">Test: can you put <b>"the"</b> or <b>"a"</b> in front of it? Then it is probably a noun.</p>'),
-    L('Common and proper nouns', '<p>A <b>common noun</b> is a general name: <i>city, girl, river</i>.</p><p>A <b>proper noun</b> is the special name of one person, place, or thing. It always starts with a <b>capital letter</b>: <i>Chicago, Priya, the Nile River, Monday</i>.</p>'),
-    L('Plural nouns', '<p><b>Plural</b> means more than one.</p><ul><li>Most nouns add <b>-s</b>: cat → cats</li><li>Ends in s, x, ch, sh: add <b>-es</b>: box → boxes, lunch → lunches</li><li>Consonant + y: change y to <b>-ies</b>: baby → babies</li><li>Some are irregular: child → <b>children</b>, mouse → <b>mice</b>, foot → <b>feet</b>, tooth → <b>teeth</b></li></ul>'),
+    L('What is a noun?', `<p>A <b>noun</b> names a <b>person</b>, <b>place</b>, <b>thing</b>, or <b>idea</b>.</p><ul><li>Person: <i>teacher, sister, Mia</i></li><li>Place: <i>park, kitchen, Japan</i></li><li>Thing: <i>pencil, dog, rocket</i></li><li>Idea: <i>happiness, bravery, freedom</i></li></ul><p class="tip">Test: can you put <b>"the"</b> or <b>"a"</b> in front of it? Then it is probably a noun.</p>`),
+    L('Common and proper nouns', `<p>A <b>common noun</b> is a general name: <i>city, girl, river</i>.</p><p>A <b>proper noun</b> is the special name of one person, place, or thing. It always starts with a <b>capital letter</b>: <i>Chicago, Priya, the Nile River, Monday</i>.</p>`),
+    L('Plural nouns', `<p><b>Plural</b> means more than one.</p><ul><li>Most nouns add <b>-s</b>: cat → cats</li><li>Ends in s, x, ch, sh: add <b>-es</b>: box → boxes, lunch → lunches</li><li>Consonant + y: change y to <b>-ies</b>: baby → babies</li><li>Some are irregular: child → <b>children</b>, mouse → <b>mice</b>, foot → <b>feet</b>, tooth → <b>teeth</b></li></ul>`),
   ], [
     { t: 'tap', q: 'Tap every noun.', s: 'The girl put her book on the table.', a: ['girl', 'book', 'table'], e: 'Girl (person), book (thing) and table (thing) are nouns.' },
     { t: 'tap', q: 'Tap the proper nouns.', s: 'Last summer, Mia visited Canada with her cousin.', a: ['Mia', 'Canada'], e: 'Mia and Canada are special names, so they are proper nouns with capital letters.' },
@@ -321,9 +472,9 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'What is the plural of "mouse"?', c: ['mouses', 'mice', 'mices', 'meese'], a: 'mice', e: 'Mouse is irregular: one mouse, many mice.' },
   ]),
   U('pronouns', 'pos', 'Pronouns', '🙋', [
-    L('What is a pronoun?', '<p>A <b>pronoun</b> takes the place of a noun so we don\'t repeat it.</p><p><i>Sam</i> lost <i>Sam\'s</i> hat → <i>Sam</i> lost <b>his</b> hat.</p><p>Common pronouns: <b>I, you, he, she, it, we, they</b>.</p>'),
-    L('Subject and object pronouns', '<p><b>Subject</b> pronouns do the action: <b>I, he, she, we, they</b>.</p><p><b>Object</b> pronouns receive the action: <b>me, him, her, us, them</b>.</p><p><i><b>She</b> called <b>him</b>.</i></p><p class="tip">Trick: take away the other person. "Mom and <b>me</b> went" → "<b>Me</b> went"? No! Say "Mom and <b>I</b> went."</p>'),
-    L('Possessive pronouns', '<p>These show who owns something: <b>my, your, his, her, its, our, their, mine, yours, ours, theirs</b>.</p><p><i>That bike is <b>mine</b>. <b>Its</b> wheels are new.</i></p>'),
+    L('What is a pronoun?', `<p>A <b>pronoun</b> takes the place of a noun so we don't repeat it.</p><p><i>Sam</i> lost <i>Sam's</i> hat → <i>Sam</i> lost <b>his</b> hat.</p><p>Common pronouns: <b>I, you, he, she, it, we, they</b>.</p>`),
+    L('Subject and object pronouns', `<p><b>Subject</b> pronouns do the action: <b>I, he, she, we, they</b>.</p><p><b>Object</b> pronouns receive the action: <b>me, him, her, us, them</b>.</p><p><i><b>She</b> called <b>him</b>.</i></p><p class="tip">Trick: take away the other person. "Mom and <b>me</b> went" → "<b>Me</b> went"? No! Say "Mom and <b>I</b> went."</p>`),
+    L('Possessive pronouns', `<p>These show who owns something: <b>my, your, his, her, its, our, their, mine, yours, ours, theirs</b>.</p><p><i>That bike is <b>mine</b>. <b>Its</b> wheels are new.</i></p>`),
   ], [
     { t: 'tap', q: 'Tap the pronouns.', s: 'She gave him the keys yesterday.', a: ['She', 'him'], e: 'She and him take the place of names.' },
     { t: 'mc', q: 'Choose the correct pronoun: "___ and I built a fort."', c: ['Him', 'He', 'His', 'Them'], a: 'He', e: 'He is a subject pronoun - he is doing the building.' },
@@ -335,9 +486,9 @@ export const ENGLISH_UNITS = [
     { t: 'tap', q: 'Tap both possessive pronouns.', s: 'Is this your jacket or mine?', a: ['your', 'mine'], e: 'Your and mine show ownership.' },
   ]),
   U('verbs', 'pos', 'Verbs', '🏃', [
-    L('Action verbs', '<p>A <b>verb</b> shows action or being. <b>Action verbs</b> tell what someone does: <i>run, eat, think, giggle, build</i>.</p><p><i>The frog <b>leaped</b> into the pond.</i></p>'),
-    L('Linking verbs', '<p><b>Linking verbs</b> connect the subject to a word that describes it: <b>am, is, are, was, were, seem, become, feel</b>.</p><p><i>The soup <b>is</b> hot. I <b>feel</b> sleepy.</i></p>'),
-    L('Helping verbs', '<p><b>Helping verbs</b> help the main verb: <b>is, are, was, has, have, had, will, can, should, could, might</b>.</p><p><i>Grandpa <b>has</b> baked cookies. We <b>will</b> swim.</i></p><p class="tip">Use strong verbs! "strolled" paints a better picture than "walked slowly".</p>'),
+    L('Action verbs', `<p>A <b>verb</b> shows action or being. <b>Action verbs</b> tell what someone does: <i>run, eat, think, giggle, build</i>.</p><p><i>The frog <b>leaped</b> into the pond.</i></p>`),
+    L('Linking verbs', `<p><b>Linking verbs</b> connect the subject to a word that describes it: <b>am, is, are, was, were, seem, become, feel</b>.</p><p><i>The soup <b>is</b> hot. I <b>feel</b> sleepy.</i></p>`),
+    L('Helping verbs', `<p><b>Helping verbs</b> help the main verb: <b>is, are, was, has, have, had, will, can, should, could, might</b>.</p><p><i>Grandpa <b>has</b> baked cookies. We <b>will</b> swim.</i></p><p class="tip">Use strong verbs! "strolled" paints a better picture than "walked slowly".</p>`),
   ], [
     { t: 'tap', q: 'Tap the action verb.', s: 'The frog leaped into the pond.', a: ['leaped'], e: 'Leaped is what the frog did.' },
     { t: 'tap', q: 'Tap the two verbs.', s: 'We laughed and clapped at the show.', a: ['laughed', 'clapped'], e: 'A verb is an action word. Laughed and clapped are both things we did.' },
@@ -349,8 +500,8 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'Which is a stronger verb for "walked slowly"?', c: ['ran', 'strolled', 'jumped', 'shouted'], a: 'strolled', e: 'Strolled means walked slowly and relaxed.' },
   ]),
   U('adjectives', 'pos', 'Adjectives', '🎨', [
-    L('Describing words', '<p>An <b>adjective</b> describes a noun. It tells <b>what kind</b>, <b>which one</b>, or <b>how many</b>.</p><p><i>a <b>tiny brown</b> mouse, <b>three</b> puppies, <b>that</b> house</i></p><p>The articles <b>a, an, the</b> are adjectives too. Use <b>an</b> before a vowel sound: <i>an apple, an hour</i>.</p>'),
-    L('Comparing', '<p>Compare <b>two</b> things: add <b>-er</b> or use <b>more</b>: <i>taller, more beautiful</i>.</p><p>Compare <b>three or more</b>: add <b>-est</b> or use <b>most</b>: <i>tallest, most beautiful</i>.</p><p>Irregular: good → better → best, bad → worse → worst.</p><p>Short word ending consonant-vowel-consonant? Double it: big → bigger → biggest.</p>'),
+    L('Describing words', `<p>An <b>adjective</b> describes a noun. It tells <b>what kind</b>, <b>which one</b>, or <b>how many</b>.</p><p><i>a <b>tiny brown</b> mouse, <b>three</b> puppies, <b>that</b> house</i></p><p>The articles <b>a, an, the</b> are adjectives too. Use <b>an</b> before a vowel sound: <i>an apple, an hour</i>.</p>`),
+    L('Comparing', `<p>Compare <b>two</b> things: add <b>-er</b> or use <b>more</b>: <i>taller, more beautiful</i>.</p><p>Compare <b>three or more</b>: add <b>-est</b> or use <b>most</b>: <i>tallest, most beautiful</i>.</p><p>Irregular: good → better → best, bad → worse → worst.</p><p>Short word ending consonant-vowel-consonant? Double it: big → bigger → biggest.</p>`),
   ], [
     { t: 'tap', q: 'Tap the adjectives.', s: 'A tiny brown mouse hid in the old barn.', a: ['tiny', 'brown', 'old'], e: 'Tiny and brown describe the mouse; old describes the barn.' },
     { t: 'mc', q: 'Which word is an adjective?', c: ['fluffy', 'run', 'slowly', 'cloud'], a: 'fluffy', e: 'Fluffy describes what kind.' },
@@ -362,7 +513,7 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'Which is correct?', c: ['more beautiful', 'beautifuler', 'most beautifuler', 'beautifullest'], a: 'more beautiful', e: 'Long adjectives use more and most.' },
   ]),
   U('adverbs', 'pos', 'Adverbs', '🐢', [
-    L('What is an adverb?', '<p>An <b>adverb</b> describes a verb (and sometimes an adjective or another adverb). It tells:</p><ul><li><b>How</b>: quietly, fast, well</li><li><b>When</b>: soon, yesterday, now</li><li><b>Where</b>: outside, here, everywhere</li><li><b>How often</b>: always, never, often</li></ul><p class="tip">Many adverbs end in <b>-ly</b>, but not all! And some -ly words (friendly, lovely) are adjectives.</p>'),
+    L('What is an adverb?', `<p>An <b>adverb</b> describes a verb (and sometimes an adjective or another adverb). It tells:</p><ul><li><b>How</b>: quietly, fast, well</li><li><b>When</b>: soon, yesterday, now</li><li><b>Where</b>: outside, here, everywhere</li><li><b>How often</b>: always, never, often</li></ul><p class="tip">Many adverbs end in <b>-ly</b>, but not all! And some -ly words (friendly, lovely) are adjectives.</p>`),
   ], [
     { t: 'tap', q: 'Tap the adverb.', s: 'The baby slept peacefully.', a: ['peacefully'], e: 'Peacefully tells how the baby slept.' },
     { t: 'tap', q: 'Tap the two adverbs.', s: 'Yesterday we played outside.', a: ['Yesterday', 'outside'], e: 'Yesterday tells when; outside tells where.' },
@@ -374,9 +525,9 @@ export const ENGLISH_UNITS = [
     { t: 'tap', q: 'Tap the word that tells how often.', s: 'He always brushes his teeth.', a: ['always'], e: 'Always tells how often he brushes. Other how-often words: often, never, sometimes.' },
   ]),
   U('connectors', 'pos', 'Prepositions, Conjunctions & Interjections', '🔗', [
-    L('Prepositions', '<p>A <b>preposition</b> shows where or when something is, compared to something else.</p><p><b>in, on, under, over, between, behind, beside, after, before, during, through</b></p><p><i>The cat hid <b>under</b> the bed.</i></p>'),
-    L('Conjunctions', '<p>A <b>conjunction</b> joins words or sentences. Remember <b>FANBOYS</b>: <b>F</b>or, <b>A</b>nd, <b>N</b>or, <b>B</b>ut, <b>O</b>r, <b>Y</b>et, <b>S</b>o.</p><p>Others: <b>because, although, when, if, while</b>.</p><p><i>I was hungry, <b>so</b> I made a sandwich.</i></p>'),
-    L('Interjections', '<p>An <b>interjection</b> shows strong feeling: <b>Wow! Oops! Hooray! Ouch! Yikes!</b></p><p>Use an exclamation point or a comma after it: <i>Oops, I dropped my spoon!</i></p>'),
+    L('Prepositions', `<p>A <b>preposition</b> shows where or when something is, compared to something else.</p><p><b>in, on, under, over, between, behind, beside, after, before, during, through</b></p><p><i>The cat hid <b>under</b> the bed.</i></p>`),
+    L('Conjunctions', `<p>A <b>conjunction</b> joins words or sentences. Remember <b>FANBOYS</b>: <b>F</b>or, <b>A</b>nd, <b>N</b>or, <b>B</b>ut, <b>O</b>r, <b>Y</b>et, <b>S</b>o.</p><p>Others: <b>because, although, when, if, while</b>.</p><p><i>I was hungry, <b>so</b> I made a sandwich.</i></p>`),
+    L('Interjections', `<p>An <b>interjection</b> shows strong feeling: <b>Wow! Oops! Hooray! Ouch! Yikes!</b></p><p>Use an exclamation point or a comma after it: <i>Oops, I dropped my spoon!</i></p>`),
   ], [
     { t: 'tap', q: 'Tap the preposition.', s: 'The cat hid under the bed.', a: ['under'], e: 'Under shows where the cat hid.' },
     { t: 'tap', q: 'Tap the conjunction.', s: 'I wanted to play, but it was raining.', a: ['but'], e: 'But joins two ideas that contrast.' },
@@ -390,8 +541,8 @@ export const ENGLISH_UNITS = [
 
   // ---------------- Sentences ----------------
   U('subject-predicate', 'sent', 'Subjects & Predicates', '🧩', [
-    L('Two parts of a sentence', '<p>Every complete sentence has:</p><ul><li>a <b>subject</b>: who or what the sentence is about</li><li>a <b>predicate</b>: what the subject does or is</li></ul><p><i>[<b>The noisy crows</b>] [<b>woke everyone up</b>].</i></p><p>The <b>simple subject</b> is the main noun (crows). The <b>simple predicate</b> is the main verb (woke).</p>'),
-    L('Compound subjects and predicates', '<p><b>Compound subject</b>: two subjects share a verb: <i><b>Ben and Ava</b> played chess.</i></p><p><b>Compound predicate</b>: one subject does two things: <i>The dog <b>barked and wagged</b> its tail.</i></p>'),
+    L('Two parts of a sentence', `<p>Every complete sentence has:</p><ul><li>a <b>subject</b>: who or what the sentence is about</li><li>a <b>predicate</b>: what the subject does or is</li></ul><p><i>[<b>The noisy crows</b>] [<b>woke everyone up</b>].</i></p><p>The <b>simple subject</b> is the main noun (crows). The <b>simple predicate</b> is the main verb (woke).</p>`),
+    L('Compound subjects and predicates', `<p><b>Compound subject</b>: two subjects share a verb: <i><b>Ben and Ava</b> played chess.</i></p><p><b>Compound predicate</b>: one subject does two things: <i>The dog <b>barked and wagged</b> its tail.</i></p>`),
   ], [
     { t: 'tap', q: 'Tap the simple subject.', s: 'The tall giraffe ate leaves.', a: ['giraffe'], e: 'The sentence is about the giraffe.' },
     { t: 'tap', q: 'Tap the simple predicate (main verb).', s: 'My little brother giggled loudly.', a: ['giggled'], e: 'Giggled is what the brother did.' },
@@ -403,7 +554,7 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'Every complete sentence needs...', c: ['a subject and a predicate', 'an adjective and an adverb', 'a comma and a period', 'two verbs and a noun'], a: 'a subject and a predicate', e: 'Who/what + what they do or are.' },
   ]),
   U('sentence-types', 'sent', 'Four Kinds of Sentences', '❗', [
-    L('Sentence types', '<ul><li><b>Declarative</b> - tells something. Ends with <b>.</b> <i>The moon orbits Earth.</i></li><li><b>Interrogative</b> - asks something. Ends with <b>?</b> <i>Do you like pizza?</i></li><li><b>Imperative</b> - gives a command. Ends with <b>.</b> or <b>!</b> <i>Please close the door.</i></li><li><b>Exclamatory</b> - shows strong feeling. Ends with <b>!</b> <i>What an amazing goal!</i></li></ul>'),
+    L('Sentence types', `<ul><li><b>Declarative</b> - tells something. Ends with <b>.</b> <i>The moon orbits Earth.</i></li><li><b>Interrogative</b> - asks something. Ends with <b>?</b> <i>Do you like pizza?</i></li><li><b>Imperative</b> - gives a command. Ends with <b>.</b> or <b>!</b> <i>Please close the door.</i></li><li><b>Exclamatory</b> - shows strong feeling. Ends with <b>!</b> <i>What an amazing goal!</i></li></ul>`),
   ], [
     { t: 'mc', q: 'What kind of sentence is "Please close the door."?', c: ['declarative', 'interrogative', 'imperative', 'exclamatory'], a: 'imperative', e: 'An imperative sentence gives a command or makes a request. Please close the door tells you what to do.' },
     { t: 'mc', q: 'What kind of sentence is "Do you like pizza?"', c: ['declarative', 'interrogative', 'imperative', 'exclamatory'], a: 'interrogative', e: 'An interrogative sentence asks a question and ends with a question mark.' },
@@ -415,8 +566,8 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'A declarative sentence...', c: ['tells something', 'asks something', 'gives an order', 'shows surprise'], a: 'tells something', e: 'Declare means to tell or say. A declarative sentence tells something and ends with a period.' },
   ]),
   U('fragments', 'sent', 'Fragments & Run-ons', '🧱', [
-    L('Fragments', '<p>A <b>fragment</b> is only part of a sentence. It is missing a subject or a predicate, or it is not a complete thought.</p><ul><li><i>Ran to the store.</i> (Who ran?)</li><li><i>The puppy in the basket.</i> (What did it do?)</li><li><i>Because it rained.</i> (Then what?)</li></ul>'),
-    L('Run-ons', '<p>A <b>run-on</b> jams two sentences together with no break.</p><p>✗ <i>I like cats they are soft.</i></p><p>Fix it with a period, or a comma + conjunction:</p><p>✓ <i>I like cats. They are soft.</i><br>✓ <i>I like cats, because they are soft.</i></p>'),
+    L('Fragments', `<p>A <b>fragment</b> is only part of a sentence. It is missing a subject or a predicate, or it is not a complete thought.</p><ul><li><i>Ran to the store.</i> (Who ran?)</li><li><i>The puppy in the basket.</i> (What did it do?)</li><li><i>Because it rained.</i> (Then what?)</li></ul>`),
+    L('Run-ons', `<p>A <b>run-on</b> jams two sentences together with no break.</p><p>✗ <i>I like cats they are soft.</i></p><p>Fix it with a period, or a comma + conjunction:</p><p>✓ <i>I like cats. They are soft.</i><br>✓ <i>I like cats, because they are soft.</i></p>`),
   ], [
     { t: 'mc', q: 'Which is a complete sentence?', c: ['The bird sang a song.', 'Under the big tree.', 'Running very fast.', 'Because it rained.'], a: 'The bird sang a song.', e: 'It has a subject (bird) and predicate (sang a song).' },
     { t: 'mc', q: 'Which is a fragment?', c: ['After the party.', 'We danced all night.', 'She smiled.', 'It is late.'], a: 'After the party.', e: 'It has no subject or verb.' },
@@ -428,8 +579,8 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'Is "Stop!" a complete sentence?', c: ['Yes - the subject "you" is understood', 'No - it has no verb', 'No - it is too short', 'No - it needs a comma'], a: 'Yes - the subject "you" is understood', e: 'Commands have a hidden subject: (You) stop!' },
   ]),
   U('agreement', 'sent', 'Subject-Verb Agreement', '🤝', [
-    L('Make them match', '<p>The subject and verb must <b>agree</b>.</p><ul><li>One (singular) subject → verb usually ends in <b>-s</b>: <i>The dog <b>barks</b>.</i></li><li>More than one (plural) → no -s: <i>The dogs <b>bark</b>.</i></li><li><b>I</b> and <b>you</b> use the plain form: <i>I <b>run</b>. You <b>run</b>.</i></li><li>Two subjects joined by <b>and</b> are plural: <i>Tom and Jerry <b>are</b> friends.</i></li><li><b>Everyone, each, nobody</b> are singular: <i>Everyone <b>gets</b> a snack.</i></li></ul>'),
-    L('Tricky ones', '<p>Ignore the words in between! <i>The box <s>of crayons</s> <b>is</b> on the desk.</i> The subject is <b>box</b>.</p><p>With <b>or / nor</b>, match the closer subject: <i>Neither the cat nor the dog <b>is</b> hungry.</i></p>'),
+    L('Make them match', `<p>The subject and verb must <b>agree</b>.</p><ul><li>One (singular) → the verb ends in <b>-s</b>: <i>The dog <b>barks</b>.</i></li><li>More than one (plural) → no -s: <i>The dogs <b>bark</b>.</i></li><li><b>I</b> and <b>you</b> use the plain form: <i>I <b>run</b>.</i></li><li>Two subjects joined by <b>and</b> are plural: <i>Tom and Mia <b>are</b> friends.</i></li><li><b>Everyone, each, nobody</b> are singular: <i>Everyone <b>gets</b> a snack.</i></li></ul>`),
+    L('Tricky ones', `<p>Ignore the words in between! <i>The box <s>of crayons</s> <b>is</b> on the desk.</i> The subject is <b>box</b>.</p><p>With <b>or / nor</b>, match the closer subject: <i>Neither the cat nor the dog <b>is</b> hungry.</i></p>`),
   ], [
     { t: 'mc', q: 'The birds ___ every morning.', c: ['sing', 'sings'], a: 'sing', e: 'More than one bird is plural, and plural subjects use the verb without -s: birds sing.' },
     { t: 'mc', q: 'My sister ___ the piano.', c: ['play', 'plays'], a: 'plays', e: 'Sister is one person (singular), so add -s: my sister plays.' },
@@ -441,8 +592,8 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'Neither the cat nor the dog ___ hungry.', c: ['is', 'are'], a: 'is', e: 'Match the closer subject, dog, which is singular: the dog is.' },
   ]),
   U('tenses', 'sent', 'Verb Tenses', '⏰', [
-    L('Past, present, future', '<ul><li><b>Past</b> - already happened: <i>I <b>walked</b>.</i></li><li><b>Present</b> - happening now or regularly: <i>I <b>walk</b>.</i></li><li><b>Future</b> - will happen: <i>I <b>will walk</b>.</i></li></ul><p>Regular verbs add <b>-ed</b> for the past. Consonant + y → <b>-ied</b>: carry → carried.</p>'),
-    L('Irregular verbs', '<p>Some verbs change completely in the past:</p><p>go → <b>went</b>, see → <b>saw</b>, eat → <b>ate</b>, run → <b>ran</b>, buy → <b>bought</b>, think → <b>thought</b>, take → <b>took</b>, write → <b>wrote</b>, bring → <b>brought</b>, swim → <b>swam</b></p><p class="tip">Keep the tense the same through a sentence: <i>Yesterday I <b>walked</b> home and <b>ate</b> dinner.</i></p>'),
+    L('Past, present, future', `<ul><li><b>Past</b> - already happened: <i>I <b>walked</b>.</i></li><li><b>Present</b> - happening now or regularly: <i>I <b>walk</b>.</i></li><li><b>Future</b> - will happen: <i>I <b>will walk</b>.</i></li></ul><p>Regular verbs add <b>-ed</b> for the past. Consonant + y → <b>-ied</b>: carry → carried.</p>`),
+    L('Irregular verbs', `<p>Some verbs change completely in the past:</p><p>go → <b>went</b>, see → <b>saw</b>, eat → <b>ate</b>, run → <b>ran</b>, buy → <b>bought</b>, think → <b>thought</b>, take → <b>took</b>, write → <b>wrote</b>, bring → <b>brought</b>, swim → <b>swam</b></p><p class="tip">Keep the tense the same through a sentence: <i>Yesterday I <b>walked</b> home and <b>ate</b> dinner.</i></p>`),
   ], [
     { t: 'fill', q: 'Write the past tense of "go".', s: 'Yesterday we ___ to the museum.', a: ['went'], e: 'Go does not add -ed. It is irregular: today I go, yesterday I went.' },
     { t: 'fill', q: 'Write the past tense of "see".', s: 'Last night I ___ a shooting star.', a: ['saw'], e: 'See does not add -ed. It is irregular: today I see, yesterday I saw.' },
@@ -456,9 +607,9 @@ export const ENGLISH_UNITS = [
 
   // ---------------- Grammar Power (middle school) ----------------
   U('phrases', 'grammar', 'Phrases', '🧶', [
-    L('What is a phrase?', '<p>A <b>phrase</b> is a group of words that works together as one part of speech.</p><p>A phrase does <b>not</b> have both a subject and a verb, so it can never stand alone as a sentence.</p><p><i>in the morning</i> · <i>has been sleeping</i> · <i>very carefully</i></p>'),
-    L('Verb phrases', '<p>A <b>verb phrase</b> is a main verb plus its helping verbs.</p><p><i>The bus <b>should have arrived</b> by now.</i></p><p><i>My uncle <b>is building</b> a treehouse.</i></p><p class="tip">Find the main verb, then look to its left for helpers like is, has, will, could and might.</p>'),
-    L('Adjective and adverb phrases', '<p>An <b>adjective phrase</b> describes a noun. It tells <b>which one</b> or <b>what kind</b>: <i>The girl <b>with the red scarf</b> waved.</i></p><p>An <b>adverb phrase</b> describes a verb. It tells <b>how, when, where</b> or <b>why</b>: <i>We swam <b>after lunch</b>.</i></p><p class="tip">Ask what the phrase describes. A noun? Adjective phrase. A verb? Adverb phrase.</p>'),
+    L('What is a phrase?', `<p>A <b>phrase</b> is a group of words that works together as one part of speech.</p><p>A phrase does <b>not</b> have both a subject and a verb, so it can never stand alone as a sentence.</p><p><i>in the morning</i> · <i>has been sleeping</i> · <i>very carefully</i></p>`),
+    L('Verb phrases', `<p>A <b>verb phrase</b> is a main verb plus its helping verbs.</p><p><i>The bus <b>should have arrived</b> by now.</i></p><p><i>My uncle <b>is building</b> a treehouse.</i></p><p class="tip">Find the main verb, then look to its left for helpers like is, has, will, could and might.</p>`),
+    L('Adjective and adverb phrases', `<p>An <b>adjective phrase</b> describes a noun. It tells <b>which one</b> or <b>what kind</b>: <i>The girl <b>with the red scarf</b> waved.</i></p><p>An <b>adverb phrase</b> describes a verb. It tells <b>how, when, where</b> or <b>why</b>: <i>We swam <b>after lunch</b>.</i></p><p class="tip">Ask what the phrase describes. A noun? Adjective phrase. A verb? Adverb phrase.</p>`),
   ], [
     { t: 'tap', q: 'Tap the words in the verb phrase.', s: 'The puppies have been napping all afternoon.', a: ['have', 'been', 'napping'], e: 'Napping is the main verb. Have and been are its helpers.' },
     { t: 'tap', q: 'Tap the verb phrase.', s: 'Our team will practice on Saturday.', a: ['will', 'practice'], e: 'Will helps the main verb, practice.' },
@@ -473,9 +624,9 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'Why is "with a big grin" not a sentence?', c: ['It has no subject and verb.', 'It is too short.', 'It has no capital letter.', 'It has an adjective in it.'], a: 'It has no subject and verb.', e: 'A phrase is missing a subject, a verb or both.' },
   ]),
   U('clauses', 'grammar', 'Clauses', '🚃', [
-    L('Clause or phrase?', '<p>A <b>clause</b> is a group of words with a <b>subject</b> and a <b>verb</b>. A phrase is missing one of them.</p><p>Phrase: <i>after the long game</i></p><p>Clause: <i>after <b>we played</b> the long game</i></p><p class="tip">Look for someone or something doing an action. If you find both, it is a clause.</p>'),
-    L('Independent and dependent', '<p>An <b>independent clause</b> is a complete thought. It can stand alone: <i>The lights went out.</i></p><p>A <b>dependent clause</b> has a subject and a verb but is <b>not</b> a complete thought. It leans on an independent clause: <i>when the storm hit</i></p><p><i><b>When the storm hit</b>, the lights went out.</i></p>'),
-    L('Clue words', '<p>Dependent clauses often start with words like <b>because, although, when, while, if, since, until, unless, after, before</b>.</p><p>Some start with <b>who, which, that</b> or <b>whose</b>: <i>The boy <b>who found my wallet</b> was honest.</i></p><p class="tip">When a dependent clause comes first, put a comma after it.</p>'),
+    L('Clause or phrase?', `<p>A <b>clause</b> is a group of words with a <b>subject</b> and a <b>verb</b>. A phrase is missing one of them.</p><p>Phrase: <i>after the long game</i></p><p>Clause: <i>after <b>we played</b> the long game</i></p><p class="tip">Look for someone or something doing an action. If you find both, it is a clause.</p>`),
+    L('Independent and dependent', `<p>An <b>independent clause</b> is a complete thought. It can stand alone: <i>The lights went out.</i></p><p>A <b>dependent clause</b> has a subject and a verb but is <b>not</b> a complete thought. It leans on an independent clause: <i>when the storm hit</i></p><p><i><b>When the storm hit</b>, the lights went out.</i></p>`),
+    L('Clue words', `<p>Dependent clauses often start with words like <b>because, although, when, while, if, since, until, unless, after, before</b>.</p><p>Some start with <b>who, which, that</b> or <b>whose</b>: <i>The boy <b>who found my wallet</b> was honest.</i></p><p class="tip">When a dependent clause comes first, put a comma after it.</p>`),
   ], [
     { t: 'mc', q: 'Which is a clause?', c: ['because the bus was late', 'on the crowded bus', 'riding the bus', 'the late bus'], a: 'because the bus was late', e: 'It has a subject (bus) and a verb (was).' },
     { t: 'mc', q: 'Which is an independent clause?', c: ['the river flooded the road', 'since the river flooded', 'if the river floods', 'although the river flooded'], a: 'the river flooded the road', e: 'It is a complete thought on its own.' },
@@ -490,9 +641,9 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: '"The book that I borrowed is overdue." What is the dependent clause?', c: ['that I borrowed', 'The book', 'is overdue', 'I borrowed is'], a: 'that I borrowed', e: 'It has a subject (I) and a verb (borrowed) and tells which book.' },
   ]),
   U('sentence-structure', 'grammar', 'Simple, Compound & Complex', '🏗️', [
-    L('Simple and compound', '<p>A <b>simple sentence</b> has one independent clause: <i>The kite climbed into the sky.</i></p><p>A <b>compound sentence</b> joins two independent clauses with a comma and a FANBOYS word, or with a semicolon: <i>The wind was strong, <b>so</b> the kite climbed fast.</i></p><p class="tip">A simple sentence can have two subjects or two verbs: <i>Jo and Raj flew kites.</i> It is still one clause.</p>'),
-    L('Complex and compound-complex', '<p>A <b>complex sentence</b> has one independent clause and at least one dependent clause: <i><b>Because the wind was strong</b>, the kite climbed fast.</i></p><p>A <b>compound-complex sentence</b> has two independent clauses plus a dependent clause: <i>When the wind stopped, the kite fell, and we went home.</i></p>'),
-    L('Why mix them?', '<p>Only simple sentences can sound choppy: <i>I woke up. I was late. I ran.</i></p><p>Mixing structures makes writing flow: <i>Because I woke up late, I ran to school.</i></p><p class="tip">A short simple sentence after a few long ones makes a point stand out.</p>'),
+    L('Simple and compound', `<p>A <b>simple sentence</b> has one independent clause: <i>The kite climbed into the sky.</i></p><p>A <b>compound sentence</b> joins two independent clauses with a comma and a FANBOYS word, or with a semicolon: <i>The wind was strong, <b>so</b> the kite climbed fast.</i></p><p class="tip">A simple sentence can have two subjects or two verbs: <i>Jo and Raj flew kites.</i> It is still one clause.</p>`),
+    L('Complex and compound-complex', `<p>A <b>complex sentence</b> has one independent clause and at least one dependent clause: <i><b>Because the wind was strong</b>, the kite climbed fast.</i></p><p>A <b>compound-complex sentence</b> has two independent clauses plus a dependent clause: <i>When the wind stopped, the kite fell, and we went home.</i></p>`),
+    L('Why mix them?', `<p>Only simple sentences can sound choppy: <i>I woke up. I was late. I ran.</i></p><p>Mixing structures makes writing flow: <i>Because I woke up late, I ran to school.</i></p><p class="tip">A short simple sentence after a few long ones makes a point stand out.</p>`),
   ], [
     { t: 'mc', q: 'What kind of sentence is "The owl hooted, and the mice hid."?', c: ['compound', 'simple', 'complex', 'compound-complex'], a: 'compound', e: 'Two independent clauses joined by a comma and "and."' },
     { t: 'mc', q: 'What kind of sentence is "Although the soup was hot, Ben ate it quickly."?', c: ['complex', 'simple', 'compound', 'compound-complex'], a: 'complex', e: 'One dependent clause (Although the soup was hot) plus one independent clause.' },
@@ -507,9 +658,9 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'Best way to combine "It rained. We stayed home."?', c: ['Because it rained, we stayed home.', 'Because it rained we, stayed home.', 'It rained we stayed home.', 'It rained, we stayed home.'], a: 'Because it rained, we stayed home.', e: 'Dependent clause, comma, independent clause. The last two choices are run-ons.' },
   ]),
   U('modifiers', 'grammar', 'Misplaced & Dangling Modifiers', '🙃', [
-    L('Keep modifiers close', '<p>A <b>modifier</b> is a word or phrase that describes something. Put it <b>right next to</b> the word it describes.</p><p>✗ <i>I gave a cookie to the dog <b>with chocolate chips</b>.</i> (A dog with chocolate chips?)</p><p>✓ <i>I gave a cookie <b>with chocolate chips</b> to the dog.</i></p><p>A modifier in the wrong spot is <b>misplaced</b>.</p>'),
-    L('Dangling modifiers', '<p>A <b>dangling modifier</b> describes someone who is not even in the sentence.</p><p>✗ <i><b>Walking to school</b>, the rain soaked my shoes.</i> (Was the rain walking?)</p><p>✓ <i>Walking to school, <b>I</b> got my shoes soaked.</i></p><p class="tip">After an opening phrase, the very next noun should be the one doing the action.</p>'),
-    L('Tiny words matter', '<p>Words like <b>only, just</b> and <b>almost</b> change the meaning depending on where they go.</p><p><i><b>Only</b> Mia ate the pie.</i> (No one else ate it.)</p><p><i>Mia ate <b>only</b> the pie.</i> (She ate nothing else.)</p>'),
+    L('Keep modifiers close', `<p>A <b>modifier</b> is a word or phrase that describes something. Put it <b>right next to</b> the word it describes.</p><p>✗ <i>I gave a cookie to the dog <b>with chocolate chips</b>.</i> (A dog with chocolate chips?)</p><p>✓ <i>I gave a cookie <b>with chocolate chips</b> to the dog.</i></p><p>A modifier in the wrong spot is <b>misplaced</b>.</p>`),
+    L('Dangling modifiers', `<p>A <b>dangling modifier</b> describes someone who is not even in the sentence.</p><p>✗ <i><b>Walking to school</b>, the rain soaked my shoes.</i> (Was the rain walking?)</p><p>✓ <i>Walking to school, <b>I</b> got my shoes soaked.</i></p><p class="tip">After an opening phrase, the very next noun should be the one doing the action.</p>`),
+    L('Tiny words matter', `<p>Words like <b>only, just</b> and <b>almost</b> change the meaning depending on where they go.</p><p><i><b>Only</b> Mia ate the pie.</i> (No one else ate it.)</p><p><i>Mia ate <b>only</b> the pie.</i> (She ate nothing else.)</p>`),
   ], [
     { t: 'mc', q: 'Which sentence has a misplaced modifier?', c: ['We saw a deer driving down the highway.', 'Driving down the highway, we saw a deer.', 'We saw a deer near the highway.', 'We drove down the highway slowly.'], a: 'We saw a deer driving down the highway.', e: 'It sounds like the deer was driving!' },
     { t: 'mc', q: 'Which sentence is clear?', c: ['I found my jacket hanging in the closet.', 'Hanging in the closet, I found my jacket.'], a: 'I found my jacket hanging in the closet.', e: 'The jacket was hanging, not you. Keep the modifier next to "jacket."' },
@@ -523,9 +674,9 @@ export const ENGLISH_UNITS = [
     { t: 'fill', q: 'Add a pronoun for the person who was hungry.', s: 'Feeling hungry, ___ made a snack.', a: ['I', 'she', 'he', 'we', 'they'], e: 'Now the next word after the phrase names who felt hungry.' },
   ]),
   U('voice', 'grammar', 'Active & Passive Voice', '📣', [
-    L('Who is doing it?', '<p>In the <b>active voice</b>, the subject <b>does</b> the action: <i><b>The chef</b> baked the bread.</i></p><p>In the <b>passive voice</b>, the subject <b>receives</b> the action: <i><b>The bread</b> was baked by the chef.</i></p>'),
-    L('Spot the passive', '<p>A passive verb uses a form of <b>be</b> (is, was, were, been) plus a verb like <i>baked, eaten, taken</i>. Often a <b>by</b> phrase names the doer.</p><p><i>The window <b>was broken</b> by the ball.</i></p><p class="tip">Ask: who did it? If the doer comes after "by" or is missing, the sentence is passive.</p>'),
-    L('Which to use', '<p>Active voice is usually clearer and stronger: <i>Our class won the contest.</i></p><p>Passive voice works when the doer is unknown or not important: <i>The museum was built in 1902.</i></p>'),
+    L('Who is doing it?', `<p>In the <b>active voice</b>, the subject <b>does</b> the action: <i><b>The chef</b> baked the bread.</i></p><p>In the <b>passive voice</b>, the subject <b>receives</b> the action: <i><b>The bread</b> was baked by the chef.</i></p>`),
+    L('Spot the passive', `<p>A passive verb uses a form of <b>be</b> (is, was, were, been) plus a verb like <i>baked, eaten, taken</i>. Often a <b>by</b> phrase names the doer.</p><p><i>The window <b>was broken</b> by the ball.</i></p><p class="tip">Ask: who did it? If the doer comes after "by" or is missing, the sentence is passive.</p>`),
+    L('Which to use', `<p>Active voice is usually clearer and stronger: <i>Our class won the contest.</i></p><p>Passive voice works when the doer is unknown or not important: <i>The museum was built in 1902.</i></p>`),
   ], [
     { t: 'mc', q: '"The dog chased the ball." Which voice is this?', c: ['active', 'passive'], a: 'active', e: 'The subject (dog) does the chasing, so the voice is active.' },
     { t: 'mc', q: '"The ball was chased by the dog." Which voice is this?', c: ['passive', 'active'], a: 'passive', e: 'The subject (ball) receives the action, so the voice is passive.' },
@@ -539,9 +690,9 @@ export const ENGLISH_UNITS = [
     { t: 'fill', q: 'Make it active: "The song was sung by the choir."', s: 'The choir ___ the song.', a: ['sang'], e: 'The choir sang the song. The doer is now the subject.' },
   ]),
   U('pronoun-agreement', 'grammar', 'Pronoun Agreement', '🪞', [
-    L('Antecedents', '<p>An <b>antecedent</b> is the noun a pronoun stands for.</p><p><i><b>The players</b> grabbed <b>their</b> helmets.</i> Players is the antecedent of their.</p><p>A pronoun must match its antecedent in <b>number</b>: one or more than one.</p><p><i>The <b>bird</b> built <b>its</b> nest. The <b>birds</b> built <b>their</b> nests.</i></p>'),
-    L('Clear pronouns', '<p>A <b>vague pronoun</b> could point to more than one noun.</p><p>✗ <i>Tara told Jess that <b>she</b> won.</i> (Who won?)</p><p>✓ <i>Tara told Jess, "You won!"</i></p><p class="tip">If a reader could ask "who?" or "which one?", swap the pronoun for a noun.</p>'),
-    L('Stay consistent', '<p>Do not switch from one person to another in the middle of a sentence.</p><p>✗ <i>When <b>you</b> study, <b>we</b> remember more.</i></p><p>✓ <i>When <b>you</b> study, <b>you</b> remember more.</i></p>'),
+    L('Antecedents', `<p>An <b>antecedent</b> is the noun a pronoun stands for.</p><p><i><b>The players</b> grabbed <b>their</b> helmets.</i> Players is the antecedent of their.</p><p>A pronoun must match its antecedent in <b>number</b>: one or more than one.</p><p><i>The <b>bird</b> built <b>its</b> nest. The <b>birds</b> built <b>their</b> nests.</i></p>`),
+    L('Clear pronouns', `<p>A <b>vague pronoun</b> could point to more than one noun.</p><p>✗ <i>Tara told Jess that <b>she</b> won.</i> (Who won?)</p><p>✓ <i>Tara told Jess, "You won!"</i></p><p class="tip">If a reader could ask "who?" or "which one?", swap the pronoun for a noun.</p>`),
+    L('Stay consistent', `<p>Do not switch from one person to another in the middle of a sentence.</p><p>✗ <i>When <b>you</b> study, <b>we</b> remember more.</i></p><p>✓ <i>When <b>you</b> study, <b>you</b> remember more.</i></p>`),
   ], [
     { t: 'tap', q: 'Tap the antecedent of "their".', s: 'The campers packed their tents at dawn.', a: ['campers'], e: 'Their stands for the campers.' },
     { t: 'tap', q: 'Tap the antecedent of "it".', s: 'Omar found a shell and gave it to his sister.', a: ['shell'], e: 'An antecedent is the word a pronoun replaces. Omar gave the shell, so it means the shell.' },
@@ -557,7 +708,7 @@ export const ENGLISH_UNITS = [
 
   // ---------------- Punctuation & Capitals ----------------
   U('capitals', 'punct', 'Capital Letters', '🔠', [
-    L('When to capitalize', '<ul><li>The <b>first word</b> of a sentence</li><li>The word <b>I</b></li><li><b>Names</b> of people and pets: <i>Max, Aunt Rosa</i></li><li><b>Places</b>: <i>Paris, Lake Erie, Texas</i></li><li><b>Days, months, holidays</b>: <i>Tuesday, June, Thanksgiving</i></li><li>Important words in <b>titles</b>: <i>The Cat in the Hat</i></li></ul><p class="tip">Seasons are NOT capitalized: spring, summer, fall, winter.</p>'),
+    L('When to capitalize', `<ul><li>The <b>first word</b> of a sentence</li><li>The word <b>I</b></li><li><b>Names</b> of people and pets: <i>Max, Aunt Rosa</i></li><li><b>Places</b>: <i>Paris, Lake Erie, Texas</i></li><li><b>Days, months, holidays</b>: <i>Tuesday, June, Thanksgiving</i></li><li>Important words in <b>titles</b>: <i>The Cat in the Hat</i></li></ul><p class="tip">Seasons are NOT capitalized: spring, summer, fall, winter.</p>`),
   ], [
     { t: 'mc', q: 'Which sentence is capitalized correctly?', c: ['On Friday, Sam and I went to Lake Erie.', 'on friday, Sam and i went to lake Erie.', 'On friday, sam and I went to Lake erie.', 'On Friday, Sam and I went to lake erie.'], a: 'On Friday, Sam and I went to Lake Erie.', e: 'Days, names, I, and place names get capitals.' },
     { t: 'mc', q: 'Which word should be capitalized?', c: ['thanksgiving', 'winter', 'teacher', 'river'], a: 'thanksgiving', e: 'Holidays are names, so Thanksgiving gets a capital. Seasons like winter do not.' },
@@ -569,7 +720,7 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'Which needs capitals?', c: ['the amazon river', 'a long river', 'the river bank', 'river water'], a: 'the amazon river', e: 'The Amazon River is a specific place.' },
   ]),
   U('commas', 'punct', 'End Marks & Commas', '✏️', [
-    L('Commas: where they go', '<ul><li><b>Lists</b>: <i>eggs, milk, and bread</i></li><li><b>Dates</b>: <i>July 4, 2026</i></li><li><b>City and state</b>: <i>Austin, Texas</i></li><li>After <b>intro words</b>: <i>Yes, I can come. After lunch, we played.</i></li><li>Before a <b>conjunction joining two sentences</b>: <i>I studied, and I passed.</i></li><li><b>Talking to someone</b>: <i>Mom, can I go?</i></li></ul>'),
+    L('Commas: where they go', `<ul><li><b>Lists</b>: <i>eggs, milk, and bread</i></li><li><b>Dates</b>: <i>July 4, 2026</i></li><li><b>City and state</b>: <i>Austin, Texas</i></li><li>After <b>intro words</b>: <i>Yes, I can come. After lunch, we played.</i></li><li>Before a <b>conjunction joining two sentences</b>: <i>I studied, and I passed.</i></li><li><b>Talking to someone</b>: <i>Mom, can I go?</i></li></ul>`),
   ], [
     { t: 'mc', q: 'Which uses commas correctly in a list?', c: ['I packed socks, shirts, and shoes.', 'I packed, socks shirts and shoes.', 'I packed socks shirts, and, shoes.', 'I, packed socks, shirts and shoes.'], a: 'I packed socks, shirts, and shoes.', e: 'Commas separate the list items.' },
     { t: 'mc', q: 'Which date is written correctly?', c: ['May 5, 2025', 'May, 5 2025', 'May 5 2025,', 'May, 5, 2025'], a: 'May 5, 2025', e: 'The comma goes between the day and the year.' },
@@ -581,8 +732,8 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'Which end mark fits? "Watch out for that bee__"', c: ['!', '?', ',', ';'], a: '!', e: 'A strong warning gets an exclamation point.' },
   ]),
   U('apostrophes', 'punct', 'Apostrophes', '👆', [
-    L('Contractions', '<p>A <b>contraction</b> squeezes two words together. The apostrophe replaces the missing letters.</p><p>do not → <b>don\'t</b>, I am → <b>I\'m</b>, it is → <b>it\'s</b>, they are → <b>they\'re</b>, will not → <b>won\'t</b>, can not → <b>can\'t</b></p>'),
-    L('Possessives', '<ul><li>One owner: add <b>\'s</b>: <i>the dog\'s bone</i></li><li>Plural owners ending in s: add <b>\'</b>: <i>the dogs\' bowls</i></li><li>Plural not ending in s: add <b>\'s</b>: <i>the children\'s toys</i></li></ul><p class="tip"><b>its</b> = belongs to it. <b>it\'s</b> = it is. Try saying "it is" - if it works, use it\'s.</p>'),
+    L('Contractions', `<p>A <b>contraction</b> squeezes two words together. The apostrophe replaces the missing letters.</p><p>do not → <b>don't</b>, I am → <b>I'm</b>, it is → <b>it's</b>, they are → <b>they're</b>, will not → <b>won't</b>, can not → <b>can't</b></p>`),
+    L('Possessives', `<ul><li>One owner: add <b>'s</b>: <i>the dog's bone</i></li><li>Plural owners ending in s: add <b>'</b>: <i>the dogs' bowls</i></li><li>Plural not ending in s: add <b>'s</b>: <i>the children's toys</i></li></ul><p class="tip"><b>its</b> = belongs to it. <b>it's</b> = it is. Try saying "it is" - if it works, use it's.</p>`),
   ], [
     { t: 'mc', q: 'Contraction for "do not"', c: ["don't", "dont'", "do'nt", 'dont'], a: "don't", e: 'The apostrophe replaces the o in not.' },
     { t: 'mc', q: 'Contraction for "will not"', c: ["won't", "willn't", "wo'nt", "will'nt"], a: "won't", e: 'Will not is a special one: won\'t.' },
@@ -594,7 +745,7 @@ export const ENGLISH_UNITS = [
     { t: 'fill', q: 'Write the contraction for "they are".', s: '___ coming to the party.', a: ["they're"], e: 'A contraction squeezes two words and uses an apostrophe for the missing letter: they are, they\'re.' },
   ]),
   U('quotes', 'punct', 'Quotation Marks', '💬', [
-    L('Showing what people say', '<p>Put <b>quotation marks</b> around the exact words someone says.</p><ul><li><i>"I love pizza," said Ella.</i></li><li><i>Leo asked, "Where are my shoes?"</i></li></ul><p>Rules: capitalize the first word of the quote, and put the comma, period, ? or ! <b>inside</b> the closing marks.</p><p>Also use quotation marks for titles of short works like songs, poems and stories: <i>"Happy Birthday"</i>.</p>'),
+    L('Showing what people say', `<p>Put <b>quotation marks</b> around the exact words someone says.</p><ul><li><i>"I love pizza," said Ella.</i></li><li><i>Leo asked, "Where are my shoes?"</i></li></ul><p>Rules: capitalize the first word of the quote, and put the comma, period, ? or ! <b>inside</b> the closing marks.</p><p>Also use quotation marks for titles of short works like songs, poems and stories: <i>"Happy Birthday"</i>.</p>`),
   ], [
     { t: 'mc', q: 'Which is punctuated correctly?', c: ['"I love pizza," said Ella.', '"I love pizza" said Ella.', '"I love pizza", said Ella.', 'I love pizza," said Ella.'], a: '"I love pizza," said Ella.', e: 'The comma goes inside the quotation marks.' },
     { t: 'mc', q: 'Which is punctuated correctly?', c: ['Leo asked, "Where are my shoes?"', 'Leo asked "Where are my shoes?"', 'Leo asked, "Where are my shoes"?', 'Leo asked, where are my shoes?'], a: 'Leo asked, "Where are my shoes?"', e: 'Comma before the quote, question mark inside.' },
@@ -607,9 +758,9 @@ export const ENGLISH_UNITS = [
   ]),
 
   U('semicolons', 'punct', 'Semicolons, Colons & Parentheses', '📌', [
-    L('Semicolons ( ; )', '<p>A <b>semicolon</b> joins two complete sentences that are closely related, without a FANBOYS word.</p><p><i>The test was hard<b>;</b> I studied all week.</i></p><p>It can also come before a transition: <i>It rained<b>;</b> however, the game went on.</i></p><p class="tip">Both sides of a semicolon must be able to stand alone.</p>'),
-    L('Colons ( : )', '<p>A <b>colon</b> introduces something: a list, an explanation or an example. Use it after a complete sentence.</p><p><i>Pack three things<b>:</b> a map, water, and a snack.</i></p><p>Colons also go in times (<i>7:30</i>) and after the greeting in a formal letter (<i>Dear Principal Ortiz:</i>).</p><p class="tip">Do not put a colon right after a verb. ✗ <i>My pets are: a cat and a dog.</i></p>'),
-    L('Parentheses ( )', '<p><b>Parentheses</b> hold extra information that the sentence could live without.</p><p><i>My grandma <b>(who is 82)</b> still rides her bike.</i></p><p class="tip">Read the sentence without the parentheses. It should still make sense.</p>'),
+    L('Semicolons ( ; )', `<p>A <b>semicolon</b> joins two complete sentences that are closely related, without a FANBOYS word.</p><p><i>The test was hard<b>;</b> I studied all week.</i></p><p>It can also come before a transition: <i>It rained<b>;</b> however, the game went on.</i></p><p class="tip">Both sides of a semicolon must be able to stand alone.</p>`),
+    L('Colons ( : )', `<p>A <b>colon</b> introduces a list, an explanation or an example. Use it after a complete sentence: <i>Pack three things<b>:</b> a map, water, and a snack.</i></p><p>Colons also go in times (<i>7:30</i>) and after a formal greeting (<i>Dear Principal Ortiz:</i>).</p><p class="tip">No colon right after a verb. ✗ <i>My pets are: a cat and a dog.</i></p>`),
+    L('Parentheses ( )', `<p><b>Parentheses</b> hold extra information that the sentence could live without.</p><p><i>My grandma <b>(who is 82)</b> still rides her bike.</i></p><p class="tip">Read the sentence without the parentheses. It should still make sense.</p>`),
   ], [
     { t: 'mc', q: 'Which sentence uses a semicolon correctly?', c: ['The bell rang; everyone rushed outside.', 'The bell; rang and everyone rushed outside.', 'The bell rang; and outside.', 'Because the bell rang; everyone rushed out.'], a: 'The bell rang; everyone rushed outside.', e: 'Both sides are complete sentences.' },
     { t: 'mc', q: 'Which sentence uses a colon correctly?', c: ['Bring these tools: a hammer, nails, and glue.', 'Bring: a hammer, nails, and glue.', 'Bring these: tools a hammer.', 'Bring these tools, a hammer: nails and glue.'], a: 'Bring these tools: a hammer, nails, and glue.', e: 'A complete sentence comes before the colon, and the list comes after.' },
@@ -626,7 +777,7 @@ export const ENGLISH_UNITS = [
 
   // ---------------- Word Power ----------------
   U('homophones', 'words', 'Homophones', '👂', [
-    L('Sound the same, mean different', '<p><b>Homophones</b> sound alike but have different spellings and meanings.</p><ul><li><b>their</b> (belongs to them) / <b>there</b> (a place) / <b>they\'re</b> (they are)</li><li><b>your</b> (belongs to you) / <b>you\'re</b> (you are)</li><li><b>to</b> (toward) / <b>too</b> (also, or very) / <b>two</b> (2)</li><li><b>hear</b> (with ears) / <b>here</b> (this place)</li><li><b>know</b> / <b>no</b>, <b>write</b> / <b>right</b></li></ul>'),
+    L('Sound the same, mean different', `<p><b>Homophones</b> sound alike but have different spellings and meanings.</p><ul><li><b>their</b> (belongs to them) / <b>there</b> (a place) / <b>they're</b> (they are)</li><li><b>your</b> (belongs to you) / <b>you're</b> (you are)</li><li><b>to</b> (toward) / <b>too</b> (also, or very) / <b>two</b> (2)</li><li><b>hear</b> (with ears) / <b>here</b> (this place)</li><li><b>know</b> / <b>no</b>, <b>write</b> / <b>right</b></li></ul>`),
   ], [
     { t: 'mc', q: '___ backpacks are in the hall.', c: ['Their', 'There', "They're"], a: 'Their', e: 'The backpacks belong to them.' },
     { t: 'mc', q: "___ going to love this!", c: ["You're", 'Your'], a: "You're", e: 'You are going to love this.' },
@@ -638,8 +789,8 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'This soup is ___ hot to eat.', c: ['too', 'to', 'two'], a: 'too', e: 'Too means very or more than enough.' },
   ]),
   U('affixes', 'words', 'Prefixes & Suffixes', '🧬', [
-    L('Prefixes', '<p>A <b>prefix</b> goes at the start of a word and changes its meaning.</p><ul><li><b>un-</b> = not (unhappy)</li><li><b>re-</b> = again (reread)</li><li><b>pre-</b> = before (preview)</li><li><b>dis-</b> = opposite (disagree)</li><li><b>mis-</b> = wrongly (misspell)</li></ul>'),
-    L('Suffixes', '<p>A <b>suffix</b> goes at the end of a word.</p><ul><li><b>-ful</b> = full of (joyful)</li><li><b>-less</b> = without (fearless)</li><li><b>-er</b> = one who (teacher)</li><li><b>-able</b> = can be (breakable)</li><li><b>-ly</b> = in a way (softly)</li><li><b>-ness</b> = state of being (kindness)</li></ul>'),
+    L('Prefixes', `<p>A <b>prefix</b> goes at the start of a word and changes its meaning.</p><ul><li><b>un-</b> = not (unhappy)</li><li><b>re-</b> = again (reread)</li><li><b>pre-</b> = before (preview)</li><li><b>dis-</b> = opposite (disagree)</li><li><b>mis-</b> = wrongly (misspell)</li></ul>`),
+    L('Suffixes', `<p>A <b>suffix</b> goes at the end of a word.</p><ul><li><b>-ful</b> = full of (joyful)</li><li><b>-less</b> = without (fearless)</li><li><b>-er</b> = one who (teacher)</li><li><b>-able</b> = can be (breakable)</li><li><b>-ly</b> = in a way (softly)</li><li><b>-ness</b> = state of being (kindness)</li></ul>`),
   ], [
     { t: 'mc', q: 'What does "reread" mean?', c: ['read again', 'not read', 'read before', 'read wrongly'], a: 'read again', e: 'The prefix re- means again, so reread means read again.' },
     { t: 'mc', q: '"Unhappy" means...', c: ['not happy', 'happy again', 'very happy', 'happy before'], a: 'not happy', e: 'The prefix un- means not, so unhappy means not happy.' },
@@ -651,7 +802,7 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: '"Breakable" means...', c: ['can be broken', 'without breaking', 'broke again', 'one who breaks'], a: 'can be broken', e: 'The suffix -able means can be, so breakable means can be broken.' },
   ]),
   U('synonyms', 'words', 'Synonyms & Antonyms', '↔️', [
-    L('Same and opposite', '<p><b>Synonyms</b> have the same or nearly the same meaning: <i>big / large, happy / glad</i>.</p><p><b>Antonyms</b> have opposite meanings: <i>hot / cold, ancient / modern</i>.</p><p class="tip">Use a thesaurus to find synonyms that make your writing more interesting!</p>'),
+    L('Same and opposite', `<p><b>Synonyms</b> have the same or nearly the same meaning: <i>big / large, happy / glad</i>.</p><p><b>Antonyms</b> have opposite meanings: <i>hot / cold, ancient / modern</i>.</p><p class="tip">Use a thesaurus to find synonyms that make your writing more interesting!</p>`),
   ], [
     { t: 'mc', q: 'Synonym for "huge"', c: ['enormous', 'tiny', 'quiet', 'quick'], a: 'enormous', e: 'Synonyms mean the same thing. Huge and enormous both mean very big.' },
     { t: 'mc', q: 'Antonym for "ancient"', c: ['modern', 'old', 'broken', 'famous'], a: 'modern', e: 'Ancient = very old; modern = new.' },
@@ -663,7 +814,7 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'Antonym for "generous"', c: ['selfish', 'kind', 'giving', 'rich'], a: 'selfish', e: 'Generous people share; selfish people do not.' },
   ]),
   U('context', 'words', 'Context Clues', '🔍', [
-    L('Be a word detective', '<p>When you meet a new word, look at the words around it for <b>clues</b>.</p><ul><li><b>Definition clue</b>: <i>The desert was <b>arid</b>, which means very dry.</i></li><li><b>Example clue</b>: <i>Fruits such as mangoes and papayas grow in <b>tropical</b> places.</i></li><li><b>Opposite clue</b>: <i>Unlike his <b>timid</b> brother, Jay loved crowds.</i></li><li><b>Synonym clue</b>: <i>She was <b>famished</b> - really hungry!</i></li></ul>'),
+    L('Be a word detective', `<p>When you meet a new word, look at the words around it for <b>clues</b>.</p><ul><li><b>Definition clue</b>: <i>The desert was <b>arid</b>, which means very dry.</i></li><li><b>Example clue</b>: <i>Fruits such as mangoes and papayas grow in <b>tropical</b> places.</i></li><li><b>Opposite clue</b>: <i>Unlike his <b>timid</b> brother, Jay loved crowds.</i></li><li><b>Synonym clue</b>: <i>She was <b>famished</b> - really hungry!</i></li></ul>`),
   ], [
     { t: 'mc', q: '"The desert was so arid that no plants could grow." Arid means...', c: ['very dry', 'very wet', 'very cold', 'very loud'], a: 'very dry', e: 'No plants could grow because there was no water, so arid means very dry.' },
     { t: 'mc', q: '"Maria was famished; she hadn\'t eaten all day." Famished means...', c: ['very hungry', 'very sleepy', 'very happy', 'very late'], a: 'very hungry', e: 'She had not eaten all day, so famished means very hungry.' },
@@ -676,9 +827,9 @@ export const ENGLISH_UNITS = [
   ]),
 
   U('roots', 'words', 'Greek & Latin Roots', '🌳', [
-    L('Roots build words', '<p>A <b>root</b> is the main part of a word that carries its meaning. Many English words grow from <b>Greek</b> and <b>Latin</b> roots.</p><p><b>tele</b> (far) + <b>scope</b> (look) = <b>telescope</b>, a tool for looking at faraway things.</p><p class="tip">Learn one root and you can figure out dozens of words.</p>'),
-    L('Greek roots', '<ul><li><b>bio</b> = life (biology, biography)</li><li><b>graph</b> = write (autograph, paragraph)</li><li><b>phon</b> = sound (phone, symphony)</li><li><b>photo</b> = light (photograph)</li><li><b>geo</b> = earth (geography)</li><li><b>auto</b> = self (automatic)</li><li><b>micro</b> = small (microscope)</li><li><b>logy</b> = study of (zoology)</li></ul>'),
-    L('Latin roots', '<ul><li><b>port</b> = carry (transport, portable)</li><li><b>dict</b> = say (predict, dictionary)</li><li><b>rupt</b> = break (erupt, interrupt)</li><li><b>spect</b> = look (inspect, spectator)</li><li><b>struct</b> = build (construct)</li><li><b>aud</b> = hear (audience, audio)</li><li><b>vis</b> = see (visible)</li></ul>'),
+    L('Roots build words', `<p>A <b>root</b> is the main part of a word that carries its meaning. Many English words grow from <b>Greek</b> and <b>Latin</b> roots.</p><p><b>tele</b> (far) + <b>scope</b> (look) = <b>telescope</b>, a tool for looking at faraway things.</p><p class="tip">Learn one root and you can figure out dozens of words.</p>`),
+    L('Greek roots', `<ul><li><b>bio</b> = life (biology, biography)</li><li><b>graph</b> = write (autograph, paragraph)</li><li><b>phon</b> = sound (phone, symphony)</li><li><b>photo</b> = light (photograph)</li><li><b>geo</b> = earth (geography)</li><li><b>auto</b> = self (automatic)</li><li><b>micro</b> = small (microscope)</li><li><b>logy</b> = study of (zoology)</li></ul>`),
+    L('Latin roots', `<ul><li><b>port</b> = carry (transport, portable)</li><li><b>dict</b> = say (predict, dictionary)</li><li><b>rupt</b> = break (erupt, interrupt)</li><li><b>spect</b> = look (inspect, spectator)</li><li><b>struct</b> = build (construct)</li><li><b>aud</b> = hear (audience, audio)</li><li><b>vis</b> = see (visible)</li></ul>`),
   ], [
     { t: 'mc', q: 'The root "bio" means...', c: ['life', 'light', 'earth', 'sound'], a: 'life', e: 'Bio means life: biology is the study of living things.' },
     { t: 'mc', q: 'The root "port" means...', c: ['carry', 'break', 'look', 'say'], a: 'carry', e: 'Something portable is easy to carry.' },
@@ -694,9 +845,9 @@ export const ENGLISH_UNITS = [
     { t: 'fill', q: 'Use the root tele (far).', s: 'We looked at Saturn through a ___.', a: ['telescope'], e: 'Tele (far) + scope (look).' },
   ]),
   U('connotation', 'words', 'Denotation & Connotation', '💭', [
-    L('Dictionary meaning', '<p>The <b>denotation</b> of a word is its exact dictionary meaning.</p><p><i>Home</i> and <i>house</i> both denote a building where people live.</p><p>But <i>home</i> feels warmer, right? That is connotation.</p>'),
-    L('Feeling meaning', '<p>The <b>connotation</b> is the feeling a word carries. It can be <b>positive</b> 😊, <b>neutral</b> 😐 or <b>negative</b> 😟.</p><ul><li><i>slender</i> 😊 · <i>thin</i> 😐 · <i>scrawny</i> 😟</li><li><i>thrifty</i> 😊 · <i>saving</i> 😐 · <i>stingy</i> 😟</li><li><i>curious</i> 😊 · <i>interested</i> 😐 · <i>nosy</i> 😟</li></ul>'),
-    L('Why writers care', '<p>Writers pick words for their connotation to shape how you feel.</p><p><i>The crowd <b>gathered</b>.</i> (calm)<br><i>The crowd <b>swarmed</b>.</i> (wild, a little scary)</p>'),
+    L('Dictionary meaning', `<p>The <b>denotation</b> of a word is its exact dictionary meaning.</p><p><i>Home</i> and <i>house</i> both denote a building where people live.</p><p>But <i>home</i> feels warmer, right? That is connotation.</p>`),
+    L('Feeling meaning', `<p>The <b>connotation</b> is the feeling a word carries. It can be <b>positive</b> 😊, <b>neutral</b> 😐 or <b>negative</b> 😟.</p><ul><li><i>slender</i> 😊 · <i>thin</i> 😐 · <i>scrawny</i> 😟</li><li><i>thrifty</i> 😊 · <i>saving</i> 😐 · <i>stingy</i> 😟</li><li><i>curious</i> 😊 · <i>interested</i> 😐 · <i>nosy</i> 😟</li></ul>`),
+    L('Why writers care', `<p>Writers pick words for their connotation to shape how you feel.</p><p><i>The crowd <b>gathered</b>.</i> (calm)<br><i>The crowd <b>swarmed</b>.</i> (wild, a little scary)</p>`),
   ], [
     { t: 'mc', q: 'Which word has the most positive connotation?', c: ['confident', 'arrogant', 'bossy', 'pushy'], a: 'confident', e: 'Confident sounds like a good thing. The others sound rude.' },
     { t: 'mc', q: 'Which word has a negative connotation?', c: ['nosy', 'curious', 'interested', 'eager'], a: 'nosy', e: 'Nosy means too curious about other people\'s business.' },
@@ -710,8 +861,8 @@ export const ENGLISH_UNITS = [
     { t: 'fill', q: 'Write a word with a positive connotation that means "thin".', s: 'The dancer was tall and ___.', a: ['slender', 'slim', 'lean'], e: 'Slender sounds graceful. Skinny or scrawny sound less kind.' },
   ]),
   U('analogies', 'words', 'Analogies', '🧠', [
-    L('Word relationships', '<p>An <b>analogy</b> compares two pairs of words that are related <b>in the same way</b>.</p><p><i>glove : hand :: sock : foot</i></p><p>Read it as: "Glove is to hand as sock is to foot."</p><p class="tip">Turn the first pair into a sentence: "A glove covers a hand." Then test the second pair: "A sock covers a foot." ✓</p>'),
-    L('Common types', '<ul><li><b>Synonyms</b>: huge : giant</li><li><b>Antonyms</b>: early : late</li><li><b>Part to whole</b>: page : book</li><li><b>Tool to user</b>: stethoscope : doctor</li><li><b>Cause to effect</b>: rain : flood</li><li><b>Item to category</b>: oak : tree</li><li><b>Young to adult</b>: calf : cow</li></ul>'),
+    L('Word relationships', `<p>An <b>analogy</b> compares two pairs of words that are related <b>in the same way</b>.</p><p><i>glove : hand :: sock : foot</i></p><p>Read it as: "Glove is to hand as sock is to foot."</p><p class="tip">Turn the first pair into a sentence: "A glove covers a hand." Then test the second pair: "A sock covers a foot." ✓</p>`),
+    L('Common types', `<ul><li><b>Synonyms</b>: huge : giant</li><li><b>Antonyms</b>: early : late</li><li><b>Part to whole</b>: page : book</li><li><b>Tool to user</b>: stethoscope : doctor</li><li><b>Cause to effect</b>: rain : flood</li><li><b>Item to category</b>: oak : tree</li><li><b>Young to adult</b>: calf : cow</li></ul>`),
   ], [
     { t: 'mc', q: 'bird : nest :: bee : ___', c: ['hive', 'honey', 'flower', 'wing'], a: 'hive', e: 'A bird lives in a nest. A bee lives in a hive.' },
     { t: 'mc', q: 'hot : cold :: tall : ___', c: ['short', 'big', 'warm', 'high'], a: 'short', e: 'Hot and cold are opposites, so tall needs its opposite too: short.' },
@@ -727,8 +878,8 @@ export const ENGLISH_UNITS = [
     { t: 'fill', q: 'Complete the analogy.', s: 'fish : swim :: bird : ___', a: ['fly', 'flies'], e: 'A fish moves by swimming, and a bird moves by flying: fly.' },
   ]),
   U('multi-meaning', 'words', 'Multiple-Meaning Words', '🦇', [
-    L('One spelling, many meanings', '<p>A <b>multiple-meaning word</b> is spelled and said the same way but has more than one meaning.</p><p><i>The batter swung the <b>bat</b>.</i><br><i>A <b>bat</b> flew out of the cave.</i></p><p class="tip">Homophones are different: they sound alike but are spelled differently (their, there).</p>'),
-    L('Let the sentence decide', '<p>Context clues tell you which meaning fits.</p><p><i>Please <b>record</b> the score.</i> (write down)<br><i>She broke the world <b>record</b>.</i> (best result ever)</p><p>Some words even change how they sound: re-CORD is a verb, REC-ord is a noun.</p>'),
+    L('One spelling, many meanings', `<p>A <b>multiple-meaning word</b> is spelled and said the same way but has more than one meaning.</p><p><i>The batter swung the <b>bat</b>.</i><br><i>A <b>bat</b> flew out of the cave.</i></p><p class="tip">Homophones are different: they sound alike but are spelled differently (their, there).</p>`),
+    L('Let the sentence decide', `<p>Context clues tell you which meaning fits.</p><p><i>Please <b>record</b> the score.</i> (write down)<br><i>She broke the world <b>record</b>.</i> (best result ever)</p><p>Some words even change how they sound: re-CORD is a verb, REC-ord is a noun.</p>`),
   ], [
     { t: 'mc', q: '"The bank of the river was muddy." Here "bank" means...', c: ['the land beside a river', 'a place to keep money', 'to tilt an airplane', 'a row of things'], a: 'the land beside a river', e: 'The word river is the clue.' },
     { t: 'mc', q: '"I can\'t bear to watch!" Here "bear" means...', c: ['stand or put up with', 'a large furry animal', 'to carry something heavy', 'bare, with nothing on'], a: 'stand or put up with', e: 'The speaker cannot stand to watch.' },
@@ -744,7 +895,7 @@ export const ENGLISH_UNITS = [
 
   // ---------------- Figurative Language ----------------
   U('similes', 'fig', 'Similes & Metaphors', '🌟', [
-    L('Comparing in a creative way', '<p>A <b>simile</b> compares two things using <b>like</b> or <b>as</b>: <i>Her smile was <b>as bright as</b> the sun. He ran <b>like</b> the wind.</i></p><p>A <b>metaphor</b> says one thing <b>is</b> another: <i>The classroom <b>was</b> a zoo.</i> (It was noisy and wild - not full of animals!)</p>'),
+    L('Comparing in a creative way', `<p>A <b>simile</b> compares two things using <b>like</b> or <b>as</b>: <i>Her smile was <b>as bright as</b> the sun. He ran <b>like</b> the wind.</i></p><p>A <b>metaphor</b> says one thing <b>is</b> another: <i>The classroom <b>was</b> a zoo.</i> (It was noisy and wild - not full of animals!)</p>`),
   ], [
     { t: 'mc', q: '"Her smile was as bright as the sun." This is a...', c: ['simile', 'metaphor', 'idiom', 'hyperbole'], a: 'simile', e: 'A simile compares two things using like or as: bright as the sun.' },
     { t: 'mc', q: '"My brother is a couch potato." This is a...', c: ['simile', 'metaphor'], a: 'metaphor', e: 'It says he IS a couch potato, with no like or as, so it is a metaphor.' },
@@ -756,8 +907,8 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'Similes use the words...', c: ['like or as', 'and or but', 'is or are', 'very or so'], a: 'like or as', e: 'A simile always compares using like or as: fast like a cheetah, as cold as ice.' },
   ]),
   U('personification', 'fig', 'Personification & Hyperbole', '🎭', [
-    L('Personification', '<p><b>Personification</b> gives human actions or feelings to things that are not human.</p><p><i>The wind <b>whispered</b>. The leaves <b>danced</b>. The old car <b>groaned</b> up the hill.</i></p>'),
-    L('Hyperbole', '<p><b>Hyperbole</b> (say: hy-PER-bo-lee) is a huge exaggeration for effect. It isn\'t meant to be true!</p><p><i>I\'m so hungry I could eat a horse. My backpack weighs a ton. I\'ve told you a million times!</i></p>'),
+    L('Personification', `<p><b>Personification</b> gives human actions or feelings to things that are not human.</p><p><i>The wind <b>whispered</b>. The leaves <b>danced</b>. The old car <b>groaned</b> up the hill.</i></p>`),
+    L('Hyperbole', `<p><b>Hyperbole</b> (say: hy-PER-bo-lee) is a huge exaggeration for effect. It isn't meant to be true!</p><p><i>I'm so hungry I could eat a horse. My backpack weighs a ton. I've told you a million times!</i></p>`),
   ], [
     { t: 'mc', q: '"The leaves danced in the wind." This is...', c: ['personification', 'hyperbole', 'simile', 'a fact'], a: 'personification', e: 'Leaves cannot really dance. Giving them a human action is personification.' },
     { t: 'mc', q: '"I\'m so hungry I could eat a horse." This is...', c: ['hyperbole', 'personification', 'metaphor', 'fact'], a: 'hyperbole', e: 'Hyperbole is a huge exaggeration. Nobody can really eat a horse, so it means very hungry.' },
@@ -769,7 +920,7 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'Why do writers use hyperbole?', c: ['to exaggerate for effect', 'to give exact facts and numbers', 'to ask the reader a question', 'to list items in a certain order'], a: 'to exaggerate for effect', e: 'It makes writing funny or dramatic.' },
   ]),
   U('idioms', 'fig', 'Idioms', '🤔', [
-    L('Sayings that mean something else', '<p>An <b>idiom</b> is a saying whose meaning is different from its actual words.</p><ul><li><b>raining cats and dogs</b> = raining very hard</li><li><b>a piece of cake</b> = very easy</li><li><b>break a leg</b> = good luck</li><li><b>spill the beans</b> = tell a secret</li><li><b>under the weather</b> = feeling sick</li><li><b>hit the books</b> = study</li><li><b>cost an arm and a leg</b> = very expensive</li><li><b>hold your horses</b> = wait, be patient</li></ul>'),
+    L('Sayings that mean something else', `<p>An <b>idiom</b> means something different from its words.</p><ul><li><b>raining cats and dogs</b> = raining very hard</li><li><b>a piece of cake</b> = very easy</li><li><b>break a leg</b> = good luck</li><li><b>spill the beans</b> = tell a secret</li><li><b>under the weather</b> = feeling sick</li><li><b>hit the books</b> = study</li><li><b>cost an arm and a leg</b> = very expensive</li><li><b>hold your horses</b> = wait, be patient</li></ul>`),
   ], [
     { t: 'mc', q: '"That test was a piece of cake." It was...', c: ['very easy', 'delicious', 'very hard', 'about baking'], a: 'very easy', e: 'A piece of cake is easy to eat, so the idiom means something was very easy.' },
     { t: 'mc', q: '"I\'m feeling under the weather." I feel...', c: ['sick', 'wet', 'cold', 'happy'], a: 'sick', e: 'Under the weather means not well, so you feel a little sick.' },
@@ -781,7 +932,7 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: '"Hold your horses!" means...', c: ['Wait / be patient', 'Ride a horse', 'Hurry up', 'Feed the horses'], a: 'Wait / be patient', e: 'People once said this to slow down horses. Now it means slow down and be patient.' },
   ]),
   U('sounds', 'fig', 'Sound Words', '🔊', [
-    L('Alliteration, onomatopoeia, rhyme', '<p><b>Alliteration</b> repeats the beginning sound of nearby words: <i><b>S</b>ally <b>s</b>ells <b>s</b>ea<b>s</b>hells.</i></p><p><b>Onomatopoeia</b> (on-oh-mat-oh-PEE-uh) is a word that sounds like the noise it names: <i>buzz, boom, sizzle, woof, tick</i>.</p><p><b>Rhyme</b> is when words end with the same sound: <i>cat / hat, light / night</i>.</p>'),
+    L('Alliteration, onomatopoeia, rhyme', `<p><b>Alliteration</b> repeats the beginning sound of nearby words: <i><b>S</b>ally <b>s</b>ells <b>s</b>ea<b>s</b>hells.</i></p><p><b>Onomatopoeia</b> (on-oh-mat-oh-PEE-uh) is a word that sounds like the noise it names: <i>buzz, boom, sizzle, woof, tick</i>.</p><p><b>Rhyme</b> is when words end with the same sound: <i>cat / hat, light / night</i>.</p>`),
   ], [
     { t: 'mc', q: '"Sally sells seashells by the seashore." uses...', c: ['alliteration', 'onomatopoeia', 'rhyme', 'hyperbole'], a: 'alliteration', e: 'Sally, sells, seashells and seashore all start with s: that is alliteration.' },
     { t: 'tap', q: 'Tap the onomatopoeia (sound words).', s: 'Buzz went the bee as the door creaked open.', a: ['Buzz', 'creaked'], e: 'Buzz and creaked sound like the noises they name.' },
@@ -795,7 +946,7 @@ export const ENGLISH_UNITS = [
 
   // ---------------- Reading & Writing ----------------
   U('main-idea', 'read', 'Main Idea & Details', '🎯', [
-    L('What is it mostly about?', '<p>The <b>main idea</b> is what a passage is mostly about. <b>Supporting details</b> are facts or examples that explain it.</p><p class="tip">Look at the title and the first and last sentences - the main idea often hides there.</p><p>Ask: "Which sentence would make a good title?"</p>'),
+    L('What is it mostly about?', `<p>The <b>main idea</b> is what a passage is mostly about. <b>Supporting details</b> are facts or examples that explain it.</p><p class="tip">Look at the title and the first and last sentences - the main idea often hides there.</p><p>Ask: "Which sentence would make a good title?"</p>`),
   ], [
     { t: 'mc', p: 'Bees are very important. They carry pollen from flower to flower, which helps plants make fruit and seeds. Without bees, we would have fewer apples, berries, and nuts.', q: 'What is the main idea?', c: ['Bees are important to plants and food.', 'Some bees can sting people.', 'Apples grow on tall trees.', 'Flowers come in many colors.'], a: 'Bees are important to plants and food.', e: 'The whole passage explains why bees matter.' },
     { t: 'mc', p: 'Bees are very important. They carry pollen from flower to flower, which helps plants make fruit and seeds. Without bees, we would have fewer apples, berries, and nuts.', q: 'Which detail supports the main idea?', c: ['Bees carry pollen from flower to flower.', 'Bees are yellow and black.', 'Some people are afraid of bees.', 'Honey is sweet and sticky.'], a: 'Bees carry pollen from flower to flower.', e: 'This shows how bees help plants.' },
@@ -806,7 +957,7 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'Where can you often find the main idea?', c: ['in the first or last sentence', 'only in the middle of the passage', 'next to the page number', 'only in the pictures'], a: 'in the first or last sentence', e: 'Writers often state it at the start or end.' },
   ]),
   U('fact-opinion', 'read', 'Fact or Opinion?', '🧐', [
-    L('Can you prove it?', '<p>A <b>fact</b> can be proven true: <i>Water freezes at 0°C.</i></p><p>An <b>opinion</b> is what someone thinks or feels: <i>Winter is the best season.</i></p><p class="tip">Opinion clue words: <b>best, worst, favorite, beautiful, boring, should, I think</b>.</p>'),
+    L('Can you prove it?', `<p>A <b>fact</b> can be proven true: <i>Water freezes at 0°C.</i></p><p>An <b>opinion</b> is what someone thinks or feels: <i>Winter is the best season.</i></p><p class="tip">Opinion clue words: <b>best, worst, favorite, beautiful, boring, should, I think</b>.</p>`),
   ], [
     { t: 'mc', q: 'Which is a fact?', c: ['Water freezes at 0°C.', 'Winter is the best season.', 'Snow is beautiful.', 'Cold days are boring.'], a: 'Water freezes at 0°C.', e: 'You can test and prove it.' },
     { t: 'mc', q: 'Which is an opinion?', c: ['Pizza is the tastiest food.', 'Pizza is made with dough.', 'Pizza can be baked in an oven.', 'Pizza often has cheese.'], a: 'Pizza is the tastiest food.', e: 'Tastiest is someone\'s feeling.' },
@@ -818,8 +969,8 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: '"Math is the most fun subject."', c: ['fact', 'opinion'], a: 'opinion', e: 'Fun is a feeling, so it is an opinion (even if we agree!).' },
   ]),
   U('paragraphs', 'read', 'Writing Great Paragraphs', '📝', [
-    L('The paragraph sandwich', '<p>🍞 <b>Topic sentence</b> - tells the main idea.</p><p>🥬🧀🍅 <b>Supporting details</b> - 3 or more sentences with reasons, facts or examples.</p><p>🍞 <b>Concluding sentence</b> - wraps it up.</p><p><i>Dogs make great pets. They play fetch. They keep you warm. They guard the house. A dog is a true friend.</i></p>'),
-    L('Transition words', '<p>Transitions help readers follow along.</p><ul><li>Order: <b>first, next, then, finally</b></li><li>Adding: <b>also, in addition, another</b></li><li>Contrast: <b>however, but, on the other hand</b></li><li>Example: <b>for example, for instance</b></li><li>Reason/result: <b>because, so, as a result</b></li></ul>'),
+    L('The paragraph sandwich', `<p>🍞 <b>Topic sentence</b> - tells the main idea.</p><p>🥬🧀🍅 <b>Supporting details</b> - 3 or more sentences with reasons, facts or examples.</p><p>🍞 <b>Concluding sentence</b> - wraps it up.</p><p><i>Dogs make great pets. They play fetch. They keep you warm. They guard the house. A dog is a true friend.</i></p>`),
+    L('Transition words', `<p>Transitions help readers follow along.</p><ul><li>Order: <b>first, next, then, finally</b></li><li>Adding: <b>also, in addition, another</b></li><li>Contrast: <b>however, but, on the other hand</b></li><li>Example: <b>for example, for instance</b></li><li>Reason/result: <b>because, so, as a result</b></li></ul>`),
   ], [
     { t: 'mc', q: 'What is the job of a topic sentence?', c: ['tell the main idea of the paragraph', 'end the story with a twist', 'list every single detail', 'ask the reader a question'], a: 'tell the main idea of the paragraph', e: 'It is the top slice of bread.' },
     { t: 'mc', q: 'Best topic sentence for a paragraph about why dogs make great pets?', c: ['Dogs make wonderful pets for many reasons.', 'My dog is brown with a white spot on his nose.', 'Some dogs bark very loudly at the mail carrier.', 'I went to the park with my family on Sunday.'], a: 'Dogs make wonderful pets for many reasons.', e: 'A topic sentence states the main idea that the rest of the paragraph explains.' },
@@ -833,8 +984,8 @@ export const ENGLISH_UNITS = [
 
   // ---------------- Reading Literature ----------------
   U('plot', 'lit', 'Plot & Conflict', '🎢', [
-    L('The plot roller coaster', '<p>The <b>plot</b> is the chain of events in a story.</p><ol><li><b>Exposition</b>: meet the characters and the setting.</li><li><b>Rising action</b>: problems build and tension grows.</li><li><b>Climax</b>: the turning point, the most intense moment.</li><li><b>Falling action</b>: events wind down after the climax.</li><li><b>Resolution</b>: the problem is settled.</li></ol>' + PLOT),
-    L('Conflict drives the story', '<p>A <b>conflict</b> is a struggle the main character faces.</p><ul><li><b>Character vs. character</b>: two people clash.</li><li><b>Character vs. self</b>: a struggle inside, like fear or a hard choice.</li><li><b>Character vs. nature</b>: storms, wild animals, a mountain.</li><li><b>Character vs. society</b>: a rule, a law or a whole group.</li></ul><p class="tip">An <b>internal</b> conflict happens in a character\'s mind. An <b>external</b> conflict happens outside.</p>'),
+    L('The plot roller coaster', `<p>The <b>plot</b> is the chain of events in a story.</p><ol><li><b>Exposition</b>: meet the characters and the setting.</li><li><b>Rising action</b>: problems build and tension grows.</li><li><b>Climax</b>: the turning point, the most intense moment.</li><li><b>Falling action</b>: events wind down after the climax.</li><li><b>Resolution</b>: the problem is settled.</li></ol>${PLOT}`),
+    L('Conflict drives the story', `<p>A <b>conflict</b> is a struggle the main character faces.</p><ul><li><b>Character vs. character</b>: two people clash.</li><li><b>Character vs. self</b>: a struggle inside, like fear or a hard choice.</li><li><b>Character vs. nature</b>: storms, wild animals, a mountain.</li><li><b>Character vs. society</b>: a rule, a law or a whole group.</li></ul><p class="tip">An <b>internal</b> conflict happens in a character's mind. An <b>external</b> conflict happens outside.</p>`),
   ], [
     { t: 'mc', p: 'Rosa had practiced her violin solo for months. All week, her hands shook whenever she pictured the crowd. On concert night, a string snapped halfway through her solo. The hall went silent. Rosa took a breath, shifted her fingers, and finished on three strings. The crowd jumped up and cheered. Afterward, her teacher hugged her and said she had never been prouder.', q: 'What is the climax?', c: ['A string snaps and Rosa keeps playing.', 'Rosa practices for months.', 'Her teacher hugs her after.', 'Her hands shake all week long.'], a: 'A string snaps and Rosa keeps playing.', e: 'This is the turning point, the most intense moment.' },
     { t: 'mc', p: 'Rosa had practiced her violin solo for months. All week, her hands shook whenever she pictured the crowd. On concert night, a string snapped halfway through her solo. The hall went silent. Rosa took a breath, shifted her fingers, and finished on three strings. The crowd jumped up and cheered. Afterward, her teacher hugged her and said she had never been prouder.', q: 'Which part is the resolution?', c: ['Her teacher hugs her and says she is proud.', 'A string snaps in the middle of her solo.', 'Rosa has practiced the solo for months.', 'Her hands shake every day that week.'], a: 'Her teacher hugs her and says she is proud.', e: 'The story wraps up after the problem is solved.' },
@@ -850,8 +1001,8 @@ export const ENGLISH_UNITS = [
     { t: 'fill', q: 'Name the plot part.', s: 'Right after the climax comes the falling ___.', a: ['action'], e: 'Falling action winds the story down.' },
   ]),
   U('theme', 'lit', 'Theme', '💡', [
-    L('The big message', '<p>The <b>theme</b> is the message or life lesson a story shares about people or the world.</p><p>A <b>topic</b> is one word, like <i>friendship</i>. A <b>theme</b> is a full idea: <i>True friends stand by you when things get hard.</i></p>'),
-    L('Finding the theme', '<p>Authors rarely state the theme. Look for clues:</p><ul><li>How does the main character <b>change</b>?</li><li>What does the character <b>learn</b>?</li><li>How is the conflict <b>solved</b>?</li><li>What does the <b>title</b> hint at?</li></ul><p class="tip">A theme should fit the whole story, not just one scene.</p>'),
+    L('The big message', `<p>The <b>theme</b> is the message or life lesson a story shares about people or the world.</p><p>A <b>topic</b> is one word, like <i>friendship</i>. A <b>theme</b> is a full idea: <i>True friends stand by you when things get hard.</i></p>`),
+    L('Finding the theme', `<p>Authors rarely state the theme. Look for clues:</p><ul><li>How does the main character <b>change</b>?</li><li>What does the character <b>learn</b>?</li><li>How is the conflict <b>solved</b>?</li><li>What does the <b>title</b> hint at?</li></ul><p class="tip">A theme should fit the whole story, not just one scene.</p>`),
   ], [
     { t: 'mc', p: 'Dev always rushed his science projects so he could play video games. His volcano model fell apart the night before the fair. For the next fair, he started a month early. He tested his project again and again. When he won second place, he grinned. The ribbon felt better than any game.', q: 'What is the theme?', c: ['Hard work and patience pay off.', 'Video games are a lot of fun.', 'Volcanoes can erupt with lava.', 'Science fairs take too long.'], a: 'Hard work and patience pay off.', e: 'Dev learns that working carefully brings success.' },
     { t: 'mc', p: 'Dev always rushed his science projects so he could play video games. His volcano model fell apart the night before the fair. For the next fair, he started a month early. He tested his project again and again. When he won second place, he grinned. The ribbon felt better than any game.', q: 'Which detail best supports the theme?', c: ['He started a month early and tested his project again and again.', 'He liked to play video games after school.', 'His project was a model of a volcano.', 'Science fairs give out ribbons to winners.'], a: 'He started a month early and tested his project again and again.', e: 'This shows the hard work that led to his success.' },
@@ -866,8 +1017,8 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'Can two very different stories share the same theme?', c: ['Yes, many stories share a theme.', 'No, every theme belongs to one story.', 'Only if they have the same characters.', 'Only if they have the same title.'], a: 'Yes, many stories share a theme.', e: 'A fairy tale and a sports story can both teach that teamwork matters.' },
   ]),
   U('pov', 'lit', 'Point of View', '👀', [
-    L('Who is telling?', '<ul><li><b>First person</b>: the narrator is a character and uses <b>I, me, we</b>. <i>I grabbed my map and ran.</i></li><li><b>Second person</b>: the narrator talks to the reader as <b>you</b>. <i>You open the creaky door.</i> (This is rare in stories.)</li><li><b>Third person</b>: the narrator is outside the story and uses <b>he, she, they</b>. <i>She grabbed her map and ran.</i></li></ul>'),
-    L('Limited or omniscient', '<p><b>Third person limited</b>: the narrator knows the thoughts of <b>one</b> character.</p><p><b>Third person omniscient</b>: the narrator knows <b>every</b> character\'s thoughts. (Omniscient means all-knowing.)</p><p class="tip">Point of view shapes what you know. A first-person narrator can only guess what others think.</p>'),
+    L('Who is telling?', `<ul><li><b>First person</b>: the narrator is a character and uses <b>I, me, we</b>. <i>I grabbed my map and ran.</i></li><li><b>Second person</b>: the narrator talks to the reader as <b>you</b>. <i>You open the creaky door.</i> (This is rare in stories.)</li><li><b>Third person</b>: the narrator is outside the story and uses <b>he, she, they</b>. <i>She grabbed her map and ran.</i></li></ul>`),
+    L('Limited or omniscient', `<p><b>Third person limited</b>: the narrator knows the thoughts of <b>one</b> character.</p><p><b>Third person omniscient</b>: the narrator knows <b>every</b> character's thoughts. (Omniscient means all-knowing.)</p><p class="tip">Point of view shapes what you know. A first-person narrator can only guess what others think.</p>`),
   ], [
     { t: 'mc', q: 'Which point of view? "I could not believe my eyes when the egg cracked."', c: ['first person', 'second person', 'third person'], a: 'first person', e: 'First person means the narrator is in the story and uses I, me and my.' },
     { t: 'mc', q: 'Which point of view? "Marco wondered if anyone would notice his new haircut."', c: ['third person', 'first person', 'second person'], a: 'third person', e: 'The narrator uses Marco and his.' },
@@ -882,9 +1033,9 @@ export const ENGLISH_UNITS = [
     { t: 'fill', q: 'Name the point of view.', s: 'A story told with "he," "she" and "they" is in ___ person.', a: ['third'], e: 'Third person tells about others.' },
   ]),
   U('character', 'lit', 'Characterization', '🦸', [
-    L('Direct and indirect', '<p><b>Characterization</b> is how an author shows what a character is like.</p><p><b>Direct</b>: the author just tells you. <i>Ollie was generous.</i></p><p><b>Indirect</b>: the author shows you, and you figure it out. <i>Ollie gave his last granola bar to a hungry classmate.</i></p>'),
-    L('Clues to look for', '<p>Notice what a character...</p><ul><li><b>says</b></li><li><b>thinks</b> and feels</li><li><b>does</b></li><li><b>looks</b> like</li><li>makes <b>others</b> say or feel</li></ul><p class="tip">Actions often tell you more than words.</p>'),
-    L('Traits and motivation', '<p>A <b>trait</b> is a quality, like <i>brave, sneaky</i> or <i>patient</i>.</p><p><b>Motivation</b> is the reason a character acts: <i>Kai saved every coin because he wanted a new skateboard.</i></p><p>A <b>dynamic</b> character changes during the story. A <b>static</b> character stays the same.</p>'),
+    L('Direct and indirect', `<p><b>Characterization</b> is how an author shows what a character is like.</p><p><b>Direct</b>: the author just tells you. <i>Ollie was generous.</i></p><p><b>Indirect</b>: the author shows you, and you figure it out. <i>Ollie gave his last granola bar to a hungry classmate.</i></p>`),
+    L('Clues to look for', `<p>Notice what a character...</p><ul><li><b>says</b></li><li><b>thinks</b> and feels</li><li><b>does</b></li><li><b>looks</b> like</li><li>makes <b>others</b> say or feel</li></ul><p class="tip">Actions often tell you more than words.</p>`),
+    L('Traits and motivation', `<p>A <b>trait</b> is a quality, like <i>brave, sneaky</i> or <i>patient</i>.</p><p><b>Motivation</b> is the reason a character acts: <i>Kai saved every coin because he wanted a new skateboard.</i></p><p>A <b>dynamic</b> character changes during the story. A <b>static</b> character stays the same.</p>`),
   ], [
     { t: 'mc', p: 'When the class hamster escaped, everyone screamed and climbed onto chairs. Priya calmly knelt down, held out a sunflower seed, and waited. After ten long minutes, the hamster crept into her palm. "You just have to wait for him," she said with a shrug.', q: 'Which trait best describes Priya?', c: ['patient', 'bossy', 'scared', 'careless'], a: 'patient', e: 'She waits calmly for ten minutes: that shows she is patient.' },
     { t: 'mc', p: 'When the class hamster escaped, everyone screamed and climbed onto chairs. Priya calmly knelt down, held out a sunflower seed, and waited. After ten long minutes, the hamster crept into her palm. "You just have to wait for him," she said with a shrug.', q: 'How does the author show what Priya is like?', c: ['through her actions and words', 'by stating her trait at the start', 'through what the hamster thinks', 'through the title'], a: 'through her actions and words', e: 'That is indirect characterization.' },
@@ -899,9 +1050,9 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: '"Lucy studied every night because she dreamed of becoming a doctor." What is her motivation?', c: ['She wants to become a doctor.', 'She likes staying up late.', 'She has a test tomorrow.', 'Her friends study too.'], a: 'She wants to become a doctor.', e: 'Her dream is the reason she studies.' },
   ]),
   U('setting-mood', 'lit', 'Setting, Mood & Tone', '🌙', [
-    L('Setting', '<p>The <b>setting</b> is <b>where</b> and <b>when</b> a story happens: the place, time of day, season, even the year.</p><p><i>On a foggy morning in 1850, a ship crept into the harbor.</i></p><p class="tip">Setting can shape the plot. A blizzard can trap characters. A huge city can make someone feel lost.</p>'),
-    L('Mood', '<p>The <b>mood</b> is the feeling the <b>reader</b> gets: cozy, tense, gloomy, joyful.</p><p><i>Wind howled through broken windows, and something scraped across the floor upstairs.</i> Mood: creepy and tense.</p><p>Authors build mood with setting details, word choice and sounds.</p>'),
-    L('Tone', '<p>The <b>tone</b> is the <b>author\'s</b> attitude toward the subject: serious, playful, angry, admiring, sarcastic.</p><ul><li><i>Please wash your hands before every meal.</i> (serious)</li><li><i>My socks staged a great escape again!</i> (playful)</li></ul><p class="tip">Mood is how the reader feels. Tone is how the writer sounds.</p>'),
+    L('Setting', `<p>The <b>setting</b> is <b>where</b> and <b>when</b> a story happens: the place, time of day, season, even the year.</p><p><i>On a foggy morning in 1850, a ship crept into the harbor.</i></p><p class="tip">Setting can shape the plot. A blizzard can trap characters. A huge city can make someone feel lost.</p>`),
+    L('Mood', `<p>The <b>mood</b> is the feeling the <b>reader</b> gets: cozy, tense, gloomy, joyful.</p><p><i>Wind howled through broken windows, and something scraped across the floor upstairs.</i> Mood: creepy and tense.</p><p>Authors build mood with setting details, word choice and sounds.</p>`),
+    L('Tone', `<p>The <b>tone</b> is the <b>author's</b> attitude toward the subject: serious, playful, angry, admiring, sarcastic.</p><ul><li><i>Please wash your hands before every meal.</i> (serious)</li><li><i>My socks staged a great escape again!</i> (playful)</li></ul><p class="tip">Mood is how the reader feels. Tone is how the writer sounds.</p>`),
   ], [
     { t: 'mc', p: 'Rain drummed on the tin roof of the cabin. Inside, Grandma stirred a pot of soup while the fire crackled and the cat purred on the rug.', q: 'What is the mood?', c: ['cozy and warm', 'scary and tense', 'angry', 'lonely'], a: 'cozy and warm', e: 'Soup, a fire and a purring cat make us feel safe and snug.' },
     { t: 'mc', p: 'The hallway was dark except for one flickering bulb. Somewhere behind her, a door creaked shut. Jun held her breath and listened.', q: 'What is the mood?', c: ['tense and suspenseful', 'cheerful', 'calm and peaceful', 'silly'], a: 'tense and suspenseful', e: 'Darkness, creaks and held breath build suspense.' },
@@ -918,8 +1069,8 @@ export const ENGLISH_UNITS = [
 
   // ---------------- Reading for Information ----------------
   U('text-structure', 'info', 'Text Structures', '🗂️', [
-    L('How is it organized?', '<p>Nonfiction writers organize ideas in patterns called <b>text structures</b>.</p><ul><li><b>Sequence</b>: events or steps in order. Clues: <i>first, next, then, finally, in 1990</i></li><li><b>Cause and effect</b>: why something happens and what results. Clues: <i>because, so, as a result, therefore</i></li></ul>'),
-    L('More structures', '<ul><li><b>Compare and contrast</b>: how things are alike and different. Clues: <i>both, similarly, however, unlike</i></li><li><b>Problem and solution</b>: a problem and how it was or could be fixed. Clues: <i>problem, solve, to fix this</i></li><li><b>Description</b>: details about one topic. Clues: <i>for example, such as, features</i></li></ul><p class="tip">Ask: what is the writer mainly trying to show me?</p>'),
+    L('How is it organized?', `<p>Nonfiction writers organize ideas in patterns called <b>text structures</b>.</p><ul><li><b>Sequence</b>: events or steps in order. Clues: <i>first, next, then, finally, in 1990</i></li><li><b>Cause and effect</b>: why something happens and what results. Clues: <i>because, so, as a result, therefore</i></li></ul>`),
+    L('More structures', `<ul><li><b>Compare and contrast</b>: how things are alike and different. Clues: <i>both, similarly, however, unlike</i></li><li><b>Problem and solution</b>: a problem and how it was or could be fixed. Clues: <i>problem, solve, to fix this</i></li><li><b>Description</b>: details about one topic. Clues: <i>for example, such as, features</i></li></ul><p class="tip">Ask: what is the writer mainly trying to show me?</p>`),
   ], [
     { t: 'mc', p: 'Frogs begin life as eggs. Next, the eggs hatch into tadpoles with tails. Then the tadpoles grow legs. Finally, they lose their tails and become adult frogs.', q: 'Which text structure is this?', c: ['sequence', 'compare and contrast', 'problem and solution', 'cause and effect'], a: 'sequence', e: 'Next, then and finally show steps in order.' },
     { t: 'mc', p: 'Our town creek was full of plastic trash. To fix this, students set up bins near the bridge and held a cleanup day every month. Within a year, the creek was clear again.', q: 'Which text structure is this?', c: ['problem and solution', 'sequence', 'compare and contrast', 'description'], a: 'problem and solution', e: 'Trash is the problem, and bins plus cleanups are the solution.' },
@@ -934,9 +1085,9 @@ export const ENGLISH_UNITS = [
     { t: 'fill', q: 'Name the structure.', s: 'An article about how tigers and house cats are alike and different uses compare and ___.', a: ['contrast'], e: 'Compare shows likenesses, contrast shows differences.' },
   ]),
   U('purpose-evidence', 'info', "Author's Purpose & Evidence", '🕵️', [
-    L('Why did they write it?', '<p>Authors write for a <b>purpose</b>:</p><ul><li><b>Persuade</b>: convince you to think or do something. <i>An ad for a new phone</i></li><li><b>Inform</b>: teach facts. <i>An article about sharks</i></li><li><b>Entertain</b>: tell a story or make you laugh. <i>A funny comic</i></li></ul><p>Authors may also write to <b>explain</b> how to do something or to <b>describe</b> a place or a feeling.</p>'),
-    L("The author's point of view", '<p>In nonfiction, the author\'s <b>point of view</b> is their opinion or position on the topic.</p><p>Opinion words like <i>should, best, unfair</i> and <i>must</i> help you find it.</p><p class="tip">A writer who shows only one side, or who gains from you agreeing, may be <b>biased</b>.</p>'),
-    L('Is the evidence strong?', '<p>Good readers check the evidence behind a claim.</p><ul><li><b>Relevant</b>: does it actually support the claim?</li><li><b>Reliable</b>: does it come from an expert, a study or a trusted source?</li><li><b>Enough</b>: is there more than one example?</li></ul><p>Weak: <i>My friend said so.</i><br>Strong: <i>A five-year study of 2,000 students found...</i></p>'),
+    L('Why did they write it?', `<p>Authors write for a <b>purpose</b>:</p><ul><li><b>Persuade</b>: convince you to think or do something. <i>An ad for a new phone</i></li><li><b>Inform</b>: teach facts. <i>An article about sharks</i></li><li><b>Entertain</b>: tell a story or make you laugh. <i>A funny comic</i></li></ul><p>Authors may also write to <b>explain</b> how to do something or to <b>describe</b> a place or a feeling.</p>`),
+    L("The author's point of view", `<p>In nonfiction, the author's <b>point of view</b> is their opinion or position on the topic.</p><p>Opinion words like <i>should, best, unfair</i> and <i>must</i> help you find it.</p><p class="tip">A writer who shows only one side, or who gains from you agreeing, may be <b>biased</b>.</p>`),
+    L('Is the evidence strong?', `<p>Good readers check the evidence behind a claim.</p><ul><li><b>Relevant</b>: does it actually support the claim?</li><li><b>Reliable</b>: does it come from an expert, a study or a trusted source?</li><li><b>Enough</b>: is there more than one example?</li></ul><p>Weak: <i>My friend said so.</i><br>Strong: <i>A five-year study of 2,000 students found...</i></p>`),
   ], [
     { t: 'mc', q: 'A poster says, "Vote for Max for class president. He will get us longer recess!" What is its purpose?', c: ['to persuade', 'to inform', 'to entertain'], a: 'to persuade', e: 'It wants you to vote a certain way.' },
     { t: 'mc', q: 'A book explains how the heart pumps blood. What is its purpose?', c: ['to inform', 'to persuade', 'to entertain'], a: 'to inform', e: 'The book teaches facts about the heart, so its purpose is to inform.' },
@@ -954,16 +1105,16 @@ export const ENGLISH_UNITS = [
 
   // ---------------- Writing Workshop ----------------
   U('argument', 'writing', 'Argument Writing', '🗣️', [
-    L('Claim, evidence, reasoning', '<p>An <b>argument</b> uses logic to convince readers.</p><ul><li><b>Claim</b>: your position. <i>Our school should start a garden.</i></li><li><b>Evidence</b>: facts, numbers, examples or expert quotes that back it up.</li><li><b>Reasoning</b>: explains <b>how</b> the evidence proves the claim.</li></ul><p class="tip">Never drop in evidence and walk away. Always explain why it matters.</p>'),
-    L('Counterclaims and rebuttals', '<p>A <b>counterclaim</b> is the other side\'s best point: <i>Some people say a garden costs too much.</i></p><p>A <b>rebuttal</b> answers it: <i>However, local stores often donate seeds and tools.</i></p><p>Facing the other side makes your argument stronger, not weaker.</p>'),
-    L('Strong conclusions', '<p>A <b>concluding statement</b> restates your claim in new words and leaves readers with something to think about or do.</p><p><i>A garden would teach us science, feed our families and bring our school together. Let\'s start digging!</i></p><p class="tip">Do not add brand-new evidence in the conclusion.</p>'),
+    L('Claim, evidence, reasoning', `<p>An <b>argument</b> uses logic to convince readers.</p><ul><li><b>Claim</b>: your position. <i>Our school should start a garden.</i></li><li><b>Evidence</b>: facts, numbers, examples or expert quotes that back it up.</li><li><b>Reasoning</b>: explains <b>how</b> the evidence proves the claim.</li></ul><p class="tip">Never drop in evidence and walk away. Always explain why it matters.</p>`),
+    L('Counterclaims and rebuttals', `<p>A <b>counterclaim</b> is the other side's best point: <i>Some people say a garden costs too much.</i></p><p>A <b>rebuttal</b> answers it: <i>However, local stores often donate seeds and tools.</i></p><p>Facing the other side makes your argument stronger, not weaker.</p>`),
+    L('Strong conclusions', `<p>A <b>concluding statement</b> restates your claim in new words and leaves readers with something to think about or do.</p><p><i>A garden would teach us science, feed our families and bring our school together. Let's start digging!</i></p><p class="tip">Do not add brand-new evidence in the conclusion.</p>`),
   ], [
     { t: 'mc', q: 'Which sentence is a claim?', c: ['Students should have a longer lunch break.', 'Lunch starts at noon.', 'Some students bring lunch from home.', 'The cafeteria has 30 tables.'], a: 'Students should have a longer lunch break.', e: 'A claim is a position someone could argue against.' },
     { t: 'mc', q: 'Claim: "Kids need more sleep." Which sentence is evidence?', c: ['Doctors say kids ages 6 to 12 need 9 to 12 hours of sleep.', 'Sleeping is the best thing ever, and everyone loves it.', 'I like my soft pillow and my warm blanket a lot.', 'Bedtime is boring because there is nothing to do.'], a: 'Doctors say kids ages 6 to 12 need 9 to 12 hours of sleep.', e: 'It is a fact from experts.' },
     { t: 'mc', q: 'What does reasoning do?', c: ['explains how the evidence supports the claim', 'states the claim for the first time', 'lists the sources', 'tells a story'], a: 'explains how the evidence supports the claim', e: 'Reasoning connects the evidence to the claim.' },
     { t: 'mc', q: 'Which sentence is a counterclaim?', c: ['Some people argue that homework helps students practice.', 'Homework should be limited.', 'Studies show that too much homework adds stress.', 'In conclusion, less homework is better.'], a: 'Some people argue that homework helps students practice.', e: 'It gives the other side\'s view.' },
     { t: 'mc', q: 'Which sentence is a rebuttal to "Uniforms cost families money"?', c: ['However, uniforms can cost less than buying many trendy outfits.', 'Uniforms are often blue or gray with white shirts.', 'Many schools across the country have uniforms.', 'Some people do not like wearing uniforms at all.'], a: 'However, uniforms can cost less than buying many trendy outfits.', e: 'It answers the counterclaim with a reason.' },
-    { t: 'mc', q: 'Why include a counterclaim?', c: ['It shows you understand the other side, which makes your argument stronger.', 'It changes your claim to the other side.', 'It makes the essay longer so it looks better.', 'It replaces your evidence with new facts.'], a: 'It shows you understand the other side, which makes your argument stronger.', e: 'Readers trust writers who are fair.' },
+    { t: 'mc', q: 'Why include a counterclaim?', c: ['It shows you understand the other side.', 'It switches your claim to the other side.', 'It makes the essay longer so it looks better.', 'It replaces your evidence with new facts.'], a: 'It shows you understand the other side.', e: 'Readers trust writers who are fair.' },
     { t: 'tap', q: 'Tap the word that signals a rebuttal.', s: 'Some say tablets distract students; however, one tablet can hold hundreds of books.', a: ['however'], e: 'However turns from the counterclaim to your answer.' },
     { t: 'mc', q: 'A strong concluding statement...', c: ['restates the claim in a fresh way', 'adds brand-new evidence at the end', 'switches to a brand-new topic', 'starts a whole new argument'], a: 'restates the claim in a fresh way', e: 'It reminds readers of your position and ends with impact.' },
     { t: 'mc', q: 'Which evidence best supports "Recycling saves energy"?', c: ['Making cans from recycled aluminum takes far less energy than making new ones.', 'Recycling bins are often green or blue in color.', 'My neighbor recycles cans every single week.', 'Recycling is cool, and everyone should do it.'], a: 'Making cans from recycled aluminum takes far less energy than making new ones.', e: 'It is a relevant fact about energy.' },
@@ -972,9 +1123,9 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'Which order works best for an argument paragraph?', c: ['claim, evidence, reasoning', 'evidence, conclusion, claim', 'reasoning, claim, evidence', 'conclusion, claim, evidence'], a: 'claim, evidence, reasoning', e: 'State it, prove it, explain it.' },
   ]),
   U('narrative', 'writing', 'Narrative Writing', '📜', [
-    L('Story building blocks', '<p>A <b>narrative</b> tells a story, real or made up. Strong narratives have:</p><ul><li>a <b>hook</b> that grabs the reader</li><li>characters and a <b>setting</b></li><li>a <b>conflict</b> that builds</li><li>events in a clear <b>order</b></li><li>a <b>resolution</b> that ends the story</li></ul>'),
-    L("Show, don't tell", '<p>Instead of naming a feeling, show it with actions and senses.</p><p>Tell: <i>I was nervous.</i></p><p>Show: <i>My knees wobbled, and my sweaty hands smudged the paper.</i></p>'),
-    L('Dialogue and pacing', '<p><b>Dialogue</b> lets characters speak and shows who they are. Start a new paragraph each time the speaker changes.</p><p><b>Pacing</b> is how fast the story moves. Slow down for big moments with lots of detail. Speed through dull parts with transitions like <i>Three days later,</i>.</p>'),
+    L('Story building blocks', `<p>A <b>narrative</b> tells a story, real or made up. Strong narratives have:</p><ul><li>a <b>hook</b> that grabs the reader</li><li>characters and a <b>setting</b></li><li>a <b>conflict</b> that builds</li><li>events in a clear <b>order</b></li><li>a <b>resolution</b> that ends the story</li></ul>`),
+    L("Show, don't tell", `<p>Instead of naming a feeling, show it with actions and senses.</p><p>Tell: <i>I was nervous.</i></p><p>Show: <i>My knees wobbled, and my sweaty hands smudged the paper.</i></p>`),
+    L('Dialogue and pacing', `<p><b>Dialogue</b> lets characters speak and shows who they are. Start a new paragraph each time the speaker changes.</p><p><b>Pacing</b> is how fast the story moves. Slow down for big moments with lots of detail. Speed through dull parts with transitions like <i>Three days later,</i>.</p>`),
   ], [
     { t: 'mc', q: 'Which is the best hook for a story?', c: ['The ground shook, and the ceiling lamp began to swing.', 'This story is all about my very long and normal day.', 'I am going to tell you a story about me and my day.', 'Once there was a day, and it was a very good day.'], a: 'The ground shook, and the ceiling lamp began to swing.', e: 'It drops the reader right into the action.' },
     { t: 'mc', q: 'Which sentence shows instead of tells?', c: ['Mia slammed her locker and stomped down the hall.', 'Mia was very angry with her friend that day.', 'Mia felt really mad about losing the game.', 'Mia was upset about it for the whole day.'], a: 'Mia slammed her locker and stomped down the hall.', e: 'Her actions show she is angry.' },
@@ -988,9 +1139,9 @@ export const ENGLISH_UNITS = [
     { t: 'fill', q: 'Name it.', s: 'The opening line that grabs a reader\'s attention is called the ___.', a: ['hook'], e: 'A hook "catches" the reader.' },
   ]),
   U('informative', 'writing', 'Informative Writing', '📋', [
-    L('Teach your reader', '<p><b>Informative writing</b> explains a topic with facts, not opinions.</p><ul><li><b>Introduction</b>: hook the reader and name the topic.</li><li><b>Body paragraphs</b>: each covers one part of the topic with facts, definitions and examples.</li><li><b>Conclusion</b>: sums up the key points.</li></ul>'),
-    L('Tools that help', '<ul><li><b>Headings</b> that split the topic into parts</li><li><b>Precise words</b> (<i>orbits</i>, not <i>goes around</i>)</li><li><b>Definitions</b> for hard terms</li><li>Charts, diagrams and captions</li></ul><p class="tip">Keep a formal style: no slang, and leave out your own opinions.</p>'),
-    L('Using sources', '<p>Tell readers where your facts come from: <i>According to a zookeeper at the city zoo, ...</i></p><p>Put exact words in quotation marks. To <b>paraphrase</b> means to say an idea in your own words, and you still name the source.</p>'),
+    L('Teach your reader', `<p><b>Informative writing</b> explains a topic with facts, not opinions.</p><ul><li><b>Introduction</b>: hook the reader and name the topic.</li><li><b>Body paragraphs</b>: each covers one part of the topic with facts, definitions and examples.</li><li><b>Conclusion</b>: sums up the key points.</li></ul>`),
+    L('Tools that help', `<ul><li><b>Headings</b> that split the topic into parts</li><li><b>Precise words</b> (<i>orbits</i>, not <i>goes around</i>)</li><li><b>Definitions</b> for hard terms</li><li>Charts, diagrams and captions</li></ul><p class="tip">Keep a formal style: no slang, and leave out your own opinions.</p>`),
+    L('Using sources', `<p>Tell readers where your facts come from: <i>According to a zookeeper at the city zoo, ...</i></p><p>Put exact words in quotation marks. To <b>paraphrase</b> means to say an idea in your own words, and you still name the source.</p>`),
   ], [
     { t: 'mc', q: 'Which sentence belongs in informative writing?', c: ['The Moon circles Earth about once every 27 days.', 'The Moon is the prettiest thing in the sky.', 'I think the Moon is boring.', 'Everyone should love the Moon.'], a: 'The Moon circles Earth about once every 27 days.', e: 'It is a fact, not an opinion.' },
     { t: 'mc', q: 'What is the job of a body paragraph?', c: ['explain one part of the topic with facts', 'share your opinion about the topic', 'tell a made-up story with characters', 'list every source that you used'], a: 'explain one part of the topic with facts', e: 'Each body paragraph has one focus.' },
@@ -1004,8 +1155,8 @@ export const ENGLISH_UNITS = [
     { t: 'fill', q: 'Finish the rule.', s: 'Informative writing uses facts, not ___.', a: ['opinions', 'opinion'], e: 'Save opinions for argument writing.' },
   ]),
   U('transitions', 'writing', 'Transitions', '🌉', [
-    L('Bridges between ideas', '<p><b>Transitions</b> are words and phrases that connect ideas so readers can follow your thinking.</p><ul><li>Adding: <b>furthermore, in addition, moreover</b></li><li>Contrast: <b>however, on the other hand, nevertheless</b></li><li>Cause and effect: <b>therefore, as a result, consequently</b></li><li>Example: <b>for instance, specifically</b></li><li>Time: <b>meanwhile, afterward, eventually</b></li><li>Conclusion: <b>in conclusion, overall, in summary</b></li></ul>'),
-    L('Punctuating transitions', '<p>Put a comma after a transition that starts a sentence: <i><b>However,</b> the bus was late.</i></p><p>Joining two sentences? Use a semicolon before it and a comma after it: <i>The bus was late<b>; however,</b> we made it on time.</i></p><p class="tip">Use transitions between paragraphs too, not just inside them.</p>'),
+    L('Bridges between ideas', `<p><b>Transitions</b> are words and phrases that connect ideas so readers can follow your thinking.</p><ul><li>Adding: <b>furthermore, in addition, moreover</b></li><li>Contrast: <b>however, on the other hand, nevertheless</b></li><li>Cause and effect: <b>therefore, as a result, consequently</b></li><li>Example: <b>for instance, specifically</b></li><li>Time: <b>meanwhile, afterward, eventually</b></li><li>Conclusion: <b>in conclusion, overall, in summary</b></li></ul>`),
+    L('Punctuating transitions', `<p>Put a comma after a transition that starts a sentence: <i><b>However,</b> the bus was late.</i></p><p>Joining two sentences? Use a semicolon before it and a comma after it: <i>The bus was late<b>; however,</b> we made it on time.</i></p><p class="tip">Use transitions between paragraphs too, not just inside them.</p>`),
   ], [
     { t: 'mc', q: 'The bridge was icy. ___, the town closed it.', c: ['Therefore', 'However', 'For instance', 'Meanwhile'], a: 'Therefore', e: 'The ice caused the closing, so use a cause and effect transition.' },
     { t: 'mc', q: 'Cats are independent. ___, dogs often want constant attention.', c: ['On the other hand', 'As a result', 'In addition', 'For instance'], a: 'On the other hand', e: 'The second sentence contrasts with the first.' },
@@ -1021,9 +1172,9 @@ export const ENGLISH_UNITS = [
   ]),
   // ---- Added to match the full middle school checklist ----
   U('pronoun-case', 'grammar', 'Subject, Object & -self Pronouns', '🪞', [
-    L('Subject or object?', '<p>A <b>subject pronoun</b> does the action: <b>I, you, he, she, it, we, they</b>. <i><b>She</b> kicked the ball.</i></p><p>An <b>object pronoun</b> receives the action or comes after a preposition: <b>me, you, him, her, it, us, them</b>. <i>The coach passed the ball to <b>him</b>.</i></p><p class="tip">Two people? Cover the other name and say it alone: "Mia and (I / me) went." "I went," so <i>Mia and I went.</i></p>'),
-    L('Whose is it?', '<p>A <b>possessive pronoun</b> shows who owns something: <b>my, your, his, her, its, our, their</b> before a noun, or <b>mine, yours, his, hers, ours, theirs</b> on their own.</p><p><i>That kite is <b>hers</b>.</i> Possessive pronouns never use an apostrophe: <b>its</b> tail, not <i>it\'s</i> tail.</p>'),
-    L('Pronouns that end in -self', '<p>An <b>intensive pronoun</b> (myself, yourself, himself, herself, itself, ourselves, themselves) adds emphasis: <i>The mayor <b>herself</b> cut the ribbon.</i> Take it out and the sentence still works.</p><p>A <b>reflexive pronoun</b> uses the same words but is needed: <i>Dev taught <b>himself</b> to juggle.</i> Take it out and the sentence breaks.</p>'),
+    L('Subject or object?', `<p><b>Subject pronouns</b> do the action: <b>I, you, he, she, it, we, they</b>. <i><b>She</b> kicked the ball.</i></p><p><b>Object pronouns</b> get the action or follow a preposition: <b>me, you, him, her, it, us, them</b>. <i>Pass the ball to <b>him</b>.</i></p><p class="tip">Two people? Cover the other name: "Mia and (I / me) went." "I went," so <i>Mia and I went.</i></p>`),
+    L('Whose is it?', `<p>A <b>possessive pronoun</b> shows who owns something: <b>my, your, his, her, its, our, their</b> before a noun, or <b>mine, yours, his, hers, ours, theirs</b> on their own.</p><p><i>That kite is <b>hers</b>.</i> Possessive pronouns never use an apostrophe: <b>its</b> tail, not <i>it's</i> tail.</p>`),
+    L('Pronouns that end in -self', `<p>An <b>intensive pronoun</b> (myself, yourself, himself, herself, itself, ourselves, themselves) adds emphasis: <i>The mayor <b>herself</b> cut the ribbon.</i> Take it out and the sentence still works.</p><p>A <b>reflexive pronoun</b> uses the same words but is needed: <i>Dev taught <b>himself</b> to juggle.</i> Take it out and the sentence breaks.</p>`),
   ], [
     { t: 'mc', q: 'Which is correct?', c: ['Mia and I built a fort.', 'Mia and me built a fort.', 'Me and Mia built a fort.', 'Her and I built a fort.'], a: 'Mia and I built a fort.', e: 'Cover "Mia and": you would say "I built a fort," so I is right.' },
     { t: 'mc', q: 'Which is correct?', c: ['Grandpa gave cookies to Leo and me.', 'Grandpa gave cookies to Leo and I.', 'Grandpa gave cookies to I and Leo.', 'Grandpa gave cookies to Leo and myself.'], a: 'Grandpa gave cookies to Leo and me.', e: 'After "to" you need an object pronoun: gave cookies to me.' },
@@ -1036,8 +1187,8 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'Which is NOT a real word?', c: ['theirselves', 'themselves', 'yourselves', 'ourselves'], a: 'theirselves', e: 'The -self pronoun for they is themselves; theirselves is a common mistake.' },
   ]),
   U('verbals', 'grammar', 'Verbals', '🎬', [
-    L('Verbs in disguise', '<p>A <b>verbal</b> looks like a verb but works as another part of speech. There are three kinds.</p><ul><li><b>Gerund</b>: an -ing word used as a <b>noun</b>. <i><b>Swimming</b> is fun.</i></li><li><b>Participle</b>: a verb form used as an <b>adjective</b>. <i>The <b>barking</b> dog woke us. The <b>broken</b> vase fell.</i></li><li><b>Infinitive</b>: <b>to</b> plus a verb. <i>I want <b>to win</b>.</i></li></ul>'),
-    L('Telling them apart', '<p>An -ing word can be a gerund or a participle. Ask what it does.</p><p>Is it a <b>thing</b> (subject or object)? Gerund: <i>I love <b>drawing</b>.</i></p><p>Does it <b>describe</b> a noun? Participle: <i>the <b>drawing</b> class</i>.</p><p class="tip">Is it the main action with a helper (is, was, are)? Then it is just a verb: <i>She <b>is drawing</b>.</i></p>'),
+    L('Verbs in disguise', `<p>A <b>verbal</b> looks like a verb but works as another part of speech. There are three kinds.</p><ul><li><b>Gerund</b>: an -ing word used as a <b>noun</b>. <i><b>Swimming</b> is fun.</i></li><li><b>Participle</b>: a verb form used as an <b>adjective</b>. <i>The <b>barking</b> dog woke us. The <b>broken</b> vase fell.</i></li><li><b>Infinitive</b>: <b>to</b> plus a verb. <i>I want <b>to win</b>.</i></li></ul>`),
+    L('Telling them apart', `<p>An -ing word can be a gerund or a participle. Ask what it does.</p><p>Is it a <b>thing</b> (subject or object)? Gerund: <i>I love <b>drawing</b>.</i></p><p>Does it <b>describe</b> a noun? Participle: <i>the <b>drawing</b> class</i>.</p><p class="tip">Is it the main action with a helper (is, was, are)? Then it is just a verb: <i>She <b>is drawing</b>.</i></p>`),
   ], [
     { t: 'mc', q: '"Reading helps you learn." What is reading here?', c: ['a gerund', 'a participle', 'an infinitive', 'the main verb'], a: 'a gerund', e: 'Reading is the subject of the sentence, a thing, so it is a gerund (a noun).' },
     { t: 'mc', q: '"The crying baby fell asleep." What is crying here?', c: ['a participle', 'a gerund', 'an infinitive', 'the main verb'], a: 'a participle', e: 'Crying describes the baby, so it works as an adjective: a participle.' },
@@ -1049,8 +1200,8 @@ export const ENGLISH_UNITS = [
     { t: 'tap', q: 'Tap the gerund.', s: 'My brother enjoys cooking for the family.', a: ['cooking'], e: 'Cooking is what he enjoys, a thing (the object), so it is a gerund.' },
   ]),
   U('verb-moods', 'grammar', 'Verb Moods', '🎭', [
-    L('Five moods', '<p>A verb\'s <b>mood</b> shows the writer\'s attitude.</p><ul><li><b>Indicative</b>: states a fact or asks a question. <i>The bus is late.</i></li><li><b>Imperative</b>: gives a command. <i>Close the door.</i></li><li><b>Interrogative</b>: asks a question. <i>Did you finish?</i></li><li><b>Conditional</b>: what would or could happen. <i>I would help if I could.</i></li><li><b>Subjunctive</b>: a wish or something not true. <i>If I <b>were</b> a bird, I would fly.</i></li></ul>'),
-    L('The subjunctive', '<p>For wishes and "if" ideas that are not true, use <b>were</b> for every subject: <i>I wish she <b>were</b> here. If he <b>were</b> taller, he could reach.</i></p><p>It also shows up in demands: <i>The coach asks that every player <b>be</b> on time.</i></p><p class="tip">Keep the mood steady. Do not jump from a command to a statement in one sentence.</p>'),
+    L('Five moods', `<p>A verb's <b>mood</b> shows the writer's attitude.</p><ul><li><b>Indicative</b>: states a fact or asks a question. <i>The bus is late.</i></li><li><b>Imperative</b>: gives a command. <i>Close the door.</i></li><li><b>Interrogative</b>: asks a question. <i>Did you finish?</i></li><li><b>Conditional</b>: what would or could happen. <i>I would help if I could.</i></li><li><b>Subjunctive</b>: a wish or something not true. <i>If I <b>were</b> a bird, I would fly.</i></li></ul>`),
+    L('The subjunctive', `<p>For wishes and "if" ideas that are not true, use <b>were</b> for every subject: <i>I wish she <b>were</b> here. If he <b>were</b> taller, he could reach.</i></p><p>It also shows up in demands: <i>The coach asks that every player <b>be</b> on time.</i></p><p class="tip">Keep the mood steady. Do not jump from a command to a statement in one sentence.</p>`),
   ], [
     { t: 'mc', q: '"Please hand in your homework." Which mood?', c: ['imperative', 'indicative', 'subjunctive', 'conditional'], a: 'imperative', e: 'It gives a command or request, so it is imperative.' },
     { t: 'mc', q: '"If I were the teacher, I would cancel the test." Which mood is "were"?', c: ['subjunctive', 'indicative', 'imperative', 'interrogative'], a: 'subjunctive', e: 'It imagines something that is not true, so it uses the subjunctive were.' },
@@ -1062,8 +1213,8 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'Which sentence shifts mood in a confusing way?', c: ['Open your book, and you should read page 5.', 'Open your book and read page 5.', 'You should open your book and read page 5.', 'Please open your book to page 5.'], a: 'Open your book, and you should read page 5.', e: 'It starts as a command and switches to a suggestion; keep one mood.' },
   ]),
   U('reference', 'words', 'Dictionary, Thesaurus & Glossary', '📕', [
-    L('Where to look', '<ul><li>A <b>dictionary</b> gives a word\'s meanings, how to say it, its part of speech and where it came from.</li><li>A <b>thesaurus</b> lists <b>synonyms</b> (and often antonyms) to help you pick a better word.</li><li>A <b>glossary</b> is a mini dictionary at the back of one book, with only that book\'s special words.</li></ul>'),
-    L('Reading an entry', '<p>Dictionary words are in <b>ABC order</b>. <b>Guide words</b> at the top of a page show the first and last word on it: a word goes on that page if it fits between them.</p><p>Guide words <i>cat</i> and <i>cow</i>: <i>cloud</i> is on the page, <i>dog</i> is not.</p><p>Many words have several numbered meanings. Pick the one that fits your sentence.</p>'),
+    L('Where to look', `<ul><li>A <b>dictionary</b> gives a word's meanings, how to say it, its part of speech and where it came from.</li><li>A <b>thesaurus</b> lists <b>synonyms</b> (and often antonyms) to help you pick a better word.</li><li>A <b>glossary</b> is a mini dictionary at the back of one book, with only that book's special words.</li></ul>`),
+    L('Reading an entry', `<p>Dictionary words are in <b>ABC order</b>. <b>Guide words</b> at the top of a page show the first and last word on it: a word goes on that page if it fits between them.</p><p>Guide words <i>cat</i> and <i>cow</i>: <i>cloud</i> is on the page, <i>dog</i> is not.</p><p>Many words have several numbered meanings. Pick the one that fits your sentence.</p>`),
   ], [
     { t: 'mc', q: 'You want a stronger word than "big." Where should you look?', c: ['a thesaurus', 'a glossary', 'an atlas', 'an index'], a: 'a thesaurus', e: 'A thesaurus lists synonyms like huge, enormous and giant.' },
     { t: 'mc', q: 'Your science book uses the word "photosynthesis." Where in the book can you find its meaning?', c: ['the glossary', 'the title page', 'the table of contents', 'the cover'], a: 'the glossary', e: "A glossary explains the special words used in that book." },
@@ -1075,8 +1226,8 @@ export const ENGLISH_UNITS = [
     { t: 'fill', q: 'Name the tool.', s: 'A list of a book\'s special words and meanings at the back is a ___.', a: ['glossary'], e: 'That is a glossary: it covers only the words in that book.' },
   ]),
   U('genres', 'lit', 'Types of Fiction', '🐉', [
-    L('Made-up stories', '<p><b>Fiction</b> is a story the author invents. It comes in many <b>genres</b> (kinds):</p><ul><li><b>Realistic fiction</b>: could really happen today.</li><li><b>Historical fiction</b>: made-up characters in a real time in the past.</li><li><b>Fantasy</b>: magic or impossible creatures.</li><li><b>Science fiction</b>: future science and technology, like robots or space travel.</li><li><b>Mystery</b>: a puzzle or crime to solve.</li></ul>'),
-    L('More kinds', '<ul><li><b>Fables</b>: short stories, often with talking animals, that end with a lesson (a moral).</li><li><b>Myths</b>: old stories that explain nature or tell of gods and heroes.</li><li><b>Folktales</b>: stories passed down by telling them aloud.</li><li><b>Drama</b>: a story written as a script to be acted, with dialogue and stage directions.</li></ul>'),
+    L('Made-up stories', `<p><b>Fiction</b> is a story the author invents. It comes in many <b>genres</b> (kinds):</p><ul><li><b>Realistic fiction</b>: could really happen today.</li><li><b>Historical fiction</b>: made-up characters in a real time in the past.</li><li><b>Fantasy</b>: magic or impossible creatures.</li><li><b>Science fiction</b>: future science and technology, like robots or space travel.</li><li><b>Mystery</b>: a puzzle or crime to solve.</li></ul>`),
+    L('More kinds', `<ul><li><b>Fables</b>: short stories, often with talking animals, that end with a lesson (a moral).</li><li><b>Myths</b>: old stories that explain nature or tell of gods and heroes.</li><li><b>Folktales</b>: stories passed down by telling them aloud.</li><li><b>Drama</b>: a story written as a script to be acted, with dialogue and stage directions.</li></ul>`),
   ], [
     { t: 'mc', q: 'A story about a girl who makes a new friend at her new school is...', c: ['realistic fiction', 'fantasy', 'science fiction', 'a myth'], a: 'realistic fiction', e: 'It could really happen today, with no magic or future science.' },
     { t: 'mc', q: 'A story where a boy finds a wand and talks to dragons is...', c: ['fantasy', 'historical fiction', 'realistic fiction', 'a mystery'], a: 'fantasy', e: 'Magic and dragons cannot really exist, so it is fantasy.' },
@@ -1088,8 +1239,8 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'Which feature tells you a text is a drama?', c: ['stage directions and character lines', 'chapters and a glossary', 'rhyming stanzas', 'a table of contents'], a: 'stage directions and character lines', e: 'Dramas are scripts: characters speak lines, and directions tell actors what to do.' },
   ]),
   U('summary', 'lit', 'Objective Summaries', '📝', [
-    L('Short and fair', '<p>A <b>summary</b> retells the most important parts of a text in your own words, much shorter than the original.</p><p>An <b>objective</b> summary sticks to what the text says. It leaves out your opinions and small details.</p><p><i>A lost kitten hides in a barn. A farm girl finds her and takes her home.</i> (not: <i>I loved the cute kitten!</i>)</p>'),
-    L('How to write one', '<ol><li>Name the title, author and main idea (or theme).</li><li>Tell the key events or points in order.</li><li>Leave out examples, side details and quotes.</li><li>Do not say what you liked or think.</li></ol><p class="tip">Test: could someone who never read it understand the big picture in a few sentences?</p>'),
+    L('Short and fair', `<p>A <b>summary</b> retells the most important parts of a text in your own words, much shorter than the original.</p><p>An <b>objective</b> summary sticks to what the text says. It leaves out your opinions and small details.</p><p><i>A lost kitten hides in a barn. A farm girl finds her and takes her home.</i> (not: <i>I loved the cute kitten!</i>)</p>`),
+    L('How to write one', `<ol><li>Name the title, author and main idea (or theme).</li><li>Tell the key events or points in order.</li><li>Leave out examples, side details and quotes.</li><li>Do not say what you liked or think.</li></ol><p class="tip">Test: could someone who never read it understand the big picture in a few sentences?</p>`),
   ], [
     { t: 'mc', q: 'An objective summary should...', c: ['tell the main points without opinions', 'tell your favorite parts and why', 'copy the best sentences word for word', 'include every single detail'], a: 'tell the main points without opinions', e: 'Objective means fair and factual: just the big points, no opinions.' },
     { t: 'mc', q: 'Which sentence does NOT belong in an objective summary?', c: ['This was the best book I have ever read.', 'Maya moves to a new town.', 'She joins the robotics team.', 'The team wins the state contest.'], a: 'This was the best book I have ever read.', e: 'It is an opinion, and objective summaries leave opinions out.' },
@@ -1101,8 +1252,8 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'Which is the best one-sentence summary of "The Three Little Pigs"?', c: ['Three pigs build houses, and only the brick house keeps out the hungry wolf.', 'The story is really exciting, and I loved every page of it.', 'There is a wolf who huffs and puffs a lot in the story.', 'The second pig uses sticks, which are brown and thin.'], a: 'Three pigs build houses, and only the brick house keeps out the hungry wolf.', e: 'It covers the main events and outcome with no opinions.' },
   ]),
   U('poetry', 'lit', 'Poetry', '🌙', [
-    L('How poems look', '<p>A poem is built from <b>lines</b>. A group of lines is a <b>stanza</b> (like a paragraph in a story).</p><p>Many poems use <b>rhyme</b> and <b>rhythm</b> (a beat). A <b>rhyme scheme</b> uses letters to show which line endings rhyme: <i>cat, hat, sun, fun</i> is <b>AABB</b>.</p>'),
-    L('Kinds of poems', '<ul><li><b>Haiku</b>: 3 lines of 5, 7 and 5 syllables, often about nature.</li><li><b>Limerick</b>: a funny 5-line poem with the scheme AABBA.</li><li><b>Free verse</b>: no set rhyme or rhythm.</li><li><b>Narrative poem</b>: tells a story.</li><li><b>Sonnet</b>: 14 lines with a set rhyme scheme.</li></ul><p class="tip">Poets also use imagery, similes, metaphors and repeated sounds to create feeling.</p>'),
+    L('How poems look', `<p>A poem is built from <b>lines</b>. A group of lines is a <b>stanza</b> (like a paragraph in a story).</p><p>Many poems use <b>rhyme</b> and <b>rhythm</b> (a beat). A <b>rhyme scheme</b> uses letters to show which line endings rhyme: <i>cat, hat, sun, fun</i> is <b>AABB</b>.</p>`),
+    L('Kinds of poems', `<ul><li><b>Haiku</b>: 3 lines of 5, 7 and 5 syllables, often about nature.</li><li><b>Limerick</b>: a funny 5-line poem with the scheme AABBA.</li><li><b>Free verse</b>: no set rhyme or rhythm.</li><li><b>Narrative poem</b>: tells a story.</li><li><b>Sonnet</b>: 14 lines with a set rhyme scheme.</li></ul><p class="tip">Poets also use imagery, similes, metaphors and repeated sounds to create feeling.</p>`),
   ], [
     { t: 'mc', q: 'A group of lines in a poem is called a...', c: ['stanza', 'paragraph', 'chapter', 'verse number'], a: 'stanza', e: 'Stanzas group lines in a poem, the way paragraphs group sentences.' },
     { t: 'mc', q: 'The line endings are: day, play, night, light. What is the rhyme scheme?', c: ['AABB', 'ABAB', 'ABBA', 'AAAA'], a: 'AABB', e: 'Day/play rhyme (A A), then night/light rhyme (B B): AABB.' },
@@ -1115,8 +1266,8 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'How many lines does a sonnet have?', c: ['14', '3', '5', '8'], a: '14', e: 'A sonnet always has 14 lines.' },
   ]),
   U('nonfiction-types', 'info', 'Types of Nonfiction', '📰', [
-    L('True texts', '<p><b>Nonfiction</b> is about real people, events and facts. Common types:</p><ul><li><b>Biography</b>: someone\'s life story, written by another person.</li><li><b>Autobiography</b> and <b>memoir</b>: written by the person about their own life.</li><li><b>Informational text</b>: teaches about a topic (textbooks, encyclopedias).</li><li><b>News article</b>: reports a recent event.</li></ul>'),
-    L('Texts with a goal', '<ul><li><b>Persuasive text</b>: tries to convince you (ads, opinion columns, speeches).</li><li><b>How-to text</b>: gives steps (recipes, instructions).</li><li><b>Essay</b>: a short piece that explains or argues one idea.</li></ul><p class="tip">Text features like headings, captions, maps and diagrams help you find facts fast.</p>'),
+    L('True texts', `<p><b>Nonfiction</b> is about real people, events and facts. Common types:</p><ul><li><b>Biography</b>: someone's life story, written by another person.</li><li><b>Autobiography</b> and <b>memoir</b>: written by the person about their own life.</li><li><b>Informational text</b>: teaches about a topic (textbooks, encyclopedias).</li><li><b>News article</b>: reports a recent event.</li></ul>`),
+    L('Texts with a goal', `<ul><li><b>Persuasive text</b>: tries to convince you (ads, opinion columns, speeches).</li><li><b>How-to text</b>: gives steps (recipes, instructions).</li><li><b>Essay</b>: a short piece that explains or argues one idea.</li></ul><p class="tip">Text features like headings, captions, maps and diagrams help you find facts fast.</p>`),
   ], [
     { t: 'mc', q: 'A book about Amelia Earhart\'s life, written by a historian, is a...', c: ['biography', 'autobiography', 'fantasy', 'how-to text'], a: 'biography', e: 'Bio means life: another person writing someone\'s life story makes a biography.' },
     { t: 'mc', q: 'A famous athlete writes the story of her own life. This is an...', c: ['autobiography', 'biography', 'informational article', 'fable'], a: 'autobiography', e: 'Auto means self: the person writes about their own life.' },
@@ -1128,8 +1279,8 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'Which is nonfiction?', c: ['a science textbook', 'a fairy tale', 'a fantasy novel', 'a fable'], a: 'a science textbook', e: 'A textbook gives real facts; the others are made-up stories.' },
   ]),
   U('research', 'writing', 'Research Skills', '🔎', [
-    L('Finding good sources', '<p>Research starts with a <b>question</b>. Then look for <b>sources</b>: books, articles, websites, interviews.</p><p>A <b>primary source</b> comes from someone who was there (a diary, a photo, an interview). A <b>secondary source</b> explains it later (a textbook, an encyclopedia).</p><p class="tip">Trust sources that are recent, written by experts, and agree with other good sources. Be careful with sites that sell things or just give opinions.</p>'),
-    L('Use it honestly', '<p><b>Plagiarism</b> is using someone else\'s words or ideas as if they were yours. Avoid it by:</p><ul><li><b>Paraphrasing</b>: saying the idea in your own words.</li><li><b>Quoting</b>: copying exact words inside quotation marks.</li><li><b>Citing</b>: naming the source (author, title, website, date) in your work or a list of sources.</li></ul>'),
+    L('Finding good sources', `<p>Research starts with a <b>question</b>. Then look for <b>sources</b>: books, articles, websites, interviews.</p><p>A <b>primary source</b> comes from someone who was there (a diary, a photo, an interview). A <b>secondary source</b> explains it later (a textbook, an encyclopedia).</p><p class="tip">Trust sources that are recent, written by experts, and agree with other good sources. Be careful with sites that sell things or just give opinions.</p>`),
+    L('Use it honestly', `<p><b>Plagiarism</b> is using someone else's words or ideas as if they were yours. Avoid it by:</p><ul><li><b>Paraphrasing</b>: saying the idea in your own words.</li><li><b>Quoting</b>: copying exact words inside quotation marks.</li><li><b>Citing</b>: naming the source (author, title, website, date) in your work or a list of sources.</li></ul>`),
   ], [
     { t: 'mc', q: 'Which is a primary source about a war?', c: ['a soldier\'s letter written during the war', 'a textbook chapter about the war', 'an encyclopedia entry', 'a movie made 50 years later'], a: 'a soldier\'s letter written during the war', e: 'The letter comes from someone who was there, so it is a primary source.' },
     { t: 'mc', q: 'Which website is most likely to be reliable for facts about whales?', c: ['a science museum website', 'a store selling whale toys', 'an anonymous blog', 'a joke page'], a: 'a science museum website', e: 'Museums use experts and check facts; stores and anonymous blogs may not.' },
@@ -1141,8 +1292,8 @@ export const ENGLISH_UNITS = [
     { t: 'fill', q: 'Name it.', s: 'Naming where your information came from is called ___ the source.', a: ['citing', 'crediting'], e: 'Citing gives credit to the author and lets readers check the facts.' },
   ]),
   U('writing-process', 'writing', 'The Writing Process', '✍️', [
-    L('Five steps', '<ol><li><b>Prewrite</b>: brainstorm ideas and plan (lists, webs, outlines).</li><li><b>Draft</b>: get your ideas down; it does not need to be perfect.</li><li><b>Revise</b>: make the writing better: add details, cut extra parts, move ideas around, choose stronger words.</li><li><b>Edit</b>: fix spelling, capitals, punctuation and grammar.</li><li><b>Publish</b>: share a clean final copy.</li></ol>'),
-    L('Revise or edit?', '<p><b>Revising</b> is about ideas and how the writing sounds. <b>Editing</b> is about correctness.</p><ul><li>Revise: <i>The dog was nice.</i> → <i>The puppy licked my nose.</i></li><li>Edit: <i>the dog runned</i> → <i>The dog ran.</i></li></ul><p class="tip">Read your work aloud. If you stumble, revise that part. Then check each sentence for mistakes.</p>'),
+    L('Five steps', `<ol><li><b>Prewrite</b>: brainstorm ideas and plan (lists, webs, outlines).</li><li><b>Draft</b>: get your ideas down; it does not need to be perfect.</li><li><b>Revise</b>: make the writing better: add details, cut extra parts, move ideas around, choose stronger words.</li><li><b>Edit</b>: fix spelling, capitals, punctuation and grammar.</li><li><b>Publish</b>: share a clean final copy.</li></ol>`),
+    L('Revise or edit?', `<p><b>Revising</b> is about ideas and how the writing sounds. <b>Editing</b> is about correctness.</p><ul><li>Revise: <i>The dog was nice.</i> → <i>The puppy licked my nose.</i></li><li>Edit: <i>the dog runned</i> → <i>The dog ran.</i></li></ul><p class="tip">Read your work aloud. If you stumble, revise that part. Then check each sentence for mistakes.</p>`),
   ], [
     { t: 'mc', q: 'Which step comes first?', c: ['prewriting', 'drafting', 'editing', 'publishing'], a: 'prewriting', e: 'You brainstorm and plan before you write the first draft.' },
     { t: 'mc', q: 'Adding a better example and moving a paragraph is part of...', c: ['revising', 'editing', 'publishing', 'prewriting'], a: 'revising', e: 'Revising improves ideas and order; editing fixes mistakes.' },

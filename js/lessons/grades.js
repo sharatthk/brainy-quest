@@ -6,6 +6,7 @@ export const UNIT_GRADE = {
   abc: 1, rhymes: 1, 'naming-doing': 1, 'one-many': 1, 'first-sentences': 1, opposites: 1,
   'ph-short-long': 1, 'ph-magic-e': 1, 'ph-digraphs': 1, 'ph-blends': 1, 'ph-endings': 2, 'ph-vowel-teams': 2,
   'ph-diphthongs': 2, 'ph-r-vowels': 2, 'ph-soft-cg': 2, 'ph-silent': 3, 'ph-syllables': 3, 'ph-tricky': 4,
+  'pt-ea': 2, 'pt-igh-ough': 3, 'pt-ph-gh': 3, 'pt-le-al': 3, 'pt-tion-sion': 4, 'pt-ture-sure': 4, 'pt-ie-ei': 4, 'pt-eau': 4, 'pt-cious': 5,
   nouns: 2, pronouns: 2, verbs: 2, adjectives: 2, adverbs: 3, connectors: 4,
   'subject-predicate': 3, 'sentence-types': 2, fragments: 4, agreement: 3, tenses: 3,
   phrases: 6, clauses: 6, 'sentence-structure': 5, modifiers: 7, voice: 8, 'pronoun-agreement': 6,

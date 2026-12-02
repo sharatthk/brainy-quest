@@ -16,6 +16,7 @@ import { pick, seeded } from '../shared/util.js';
 import { workedExamples, givenText } from './examples.js';
 import { learnFor } from './learn.js';
 import { learnPic } from './learnviz.js';
+import { guideSays, guideHello, replayable } from '../shared/teach.js';
 import { speak, speechSupported, stopSpeaking } from '../shared/speech.js';
 
 const rec = id => (profile().math.skills[id] ||= emptyRec());
@@ -119,7 +120,7 @@ export function viewLearn({ skill: skillId }) {
   const L = learnFor(s);
   const exs = workedExamples(s, 1, { kind: 'none' }, seeded((Date.now() >>> 0) || 1));
   const cards = [
-    { title: `${s.emoji} The big idea`, body: [h('p', {}, L.idea), learnPic(s.id) ? h('div', { class: 'viz-wrap learn-pic', html: learnPic(s.id) }) : null, L.tip ? h('p', { class: 'tip' }, L.tip) : null], say: `${L.idea} ${L.tip}` },
+    { title: `${s.emoji} The big idea`, body: [guideHello('math', s.title), h('p', {}, L.idea), learnPic(s.id) ? h('div', { class: 'viz-wrap learn-pic', html: learnPic(s.id) }) : null, L.tip ? guideSays('math', L.tip) : null], say: `${L.idea} ${L.tip}` },
     ...(L.steps.length ? [{ title: '🪜 How to do it', body: [h('ol', {}, L.steps.map(st => h('li', {}, st)))], say: L.steps.join(' ') }] : []),
     { title: '👀 Watch me do it', body: [h('div', { class: 'worked' }, exs.map(workedExampleEl))], say: '' },
   ];
@@ -137,6 +138,7 @@ export function viewLearn({ skill: skillId }) {
       h('div', { class: 'row spread' },
         h('button', { class: 'btn alt', disabled: i === 0, onclick: () => { i--; stopSpeaking(); show(); } }, '‹ Back'),
         last ? h('a', { class: 'btn', href: `#/math/play/practice/${s.id}/1` }, `Practice ${starText(1)} ›`) : h('button', { class: 'btn', onclick: () => { i++; stopSpeaking(); show(); } }, 'Next ›')));
+    body.querySelectorAll('.anim').forEach(replayable);
   };
   show();
   return stopSpeaking;

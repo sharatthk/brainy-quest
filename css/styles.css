@@ -404,6 +404,49 @@ section + section, .card + .card { margin-top: 1rem; }
 .learn .worked { margin-top: 0; }
 .lesson-body .tip { background: var(--warn-bg); border-radius: 12px; padding: 0.6rem 0.9rem; margin-top: 0.8rem; }
 .lesson-body .tip::before { content: "💡 "; }
+/* Guide characters (js/shared/teach.js): a face and a speech bubble. Cards slide in. */
+.lesson-body { animation: slidein 0.3s ease-out both; }
+.guide { display: flex; align-items: flex-end; gap: 0.5rem; margin: 0.8rem 0 0.4rem; text-align: left; }
+.guide.hello { margin-top: 0; }
+.guide-face { font-size: 2.3rem; line-height: 1; flex: none; animation: guide-wave 1.4s ease-in-out 0.2s 2 both; transform-origin: 50% 90%; }
+.guide-bubble { position: relative; flex: 1; background: var(--warn-bg); border-radius: 16px 16px 16px 4px; padding: 0.55rem 0.85rem; font-size: 1rem; animation: popin 0.35s ease-out 0.15s both; }
+.guide-bubble::before { content: ""; position: absolute; left: -7px; bottom: 6px; border: 7px solid transparent; border-right-color: var(--warn-bg); border-left: 0; }
+.guide.hello .guide-bubble { background: color-mix(in srgb, var(--brand) 14%, var(--card)); }
+.guide.hello .guide-bubble::before { border-right-color: color-mix(in srgb, var(--brand) 14%, var(--card)); }
+.guide-name { color: var(--ink); }
+@keyframes guide-wave { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-12deg) translateY(-4px); } 40% { transform: rotate(10deg); } 60% { transform: rotate(-6deg) translateY(-2px); } }
+/* Letter teams: each example word pops in, then its team glows and hops. */
+.tiles { display: inline-block; padding: 0.05em 0.35em; margin: 0.1em 0.05em; border-radius: 9px; background: var(--bg2); color: var(--ink); font-weight: 800; letter-spacing: 0.02em; animation: popin 0.3s ease-out calc(var(--k) * 0.12s) both; }
+.tiles .lt-team { display: inline-block; padding: 0 0.12em; border-radius: 6px; background: var(--brand); color: #fff; animation: hop 0.5s ease-in-out calc(0.5s + var(--k) * 0.12s) 2; }
+.sr-group.sr-off .sr-items { opacity: 0.3; }
+.sr-gone { opacity: 0.3; text-decoration: none; }
+.skip-rows.play .sr-gone { animation: sr-fade 0.5s ease-in calc(0.6s + var(--i) * 0.7s) both; }
+@keyframes sr-fade { from { opacity: 1; } to { opacity: 0.25; } }
+.sr-group.sr-off .sr-count { visibility: hidden; }
+/* Rounding: the arrow draws from the number to the closer ten. */
+.round-line.replay { cursor: pointer; }
+.round-line.play .rl-arc { stroke-dasharray: 1; animation: rl-draw 0.9s ease-in-out 0.3s both; }
+.round-line.play .rl-head { transform-box: fill-box; transform-origin: center; animation: popin 0.3s ease-out 1.15s both; }
+@keyframes rl-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+/* Words you can tap to hear (js/shared/teach.js hearable). */
+.lesson-body .hear-word { cursor: pointer; border-radius: 6px; text-decoration: underline dotted color-mix(in srgb, var(--brand) 60%, transparent); text-underline-offset: 3px; }
+.lesson-body .hear-word:hover, .lesson-body .hear-word:focus-visible { background: color-mix(in srgb, var(--brand) 18%, transparent); outline: none; }
+.lesson-body .tiles[role="button"] { cursor: pointer; }
+.lesson-body .tiles[role="button"]:hover, .lesson-body .tiles[role="button"]:focus-visible { box-shadow: 0 0 0 2px var(--brand); outline: none; }
+.lesson-body .heard { display: inline-block; animation: hop 0.45s ease-in-out; }
+/* Skip counting pictures: groups pop in one at a time with the running count. Tap to replay. */
+.skip-rows { display: inline-flex; flex-direction: column; gap: 0.3rem; align-items: flex-start; padding: 0.5rem 0.8rem; border-radius: 14px; background: color-mix(in srgb, var(--brand) 8%, transparent); }
+.skip-rows.across { flex-direction: row; flex-wrap: wrap; align-items: flex-end; justify-content: center; }
+.skip-rows.replay { cursor: pointer; }
+.sr-group { display: flex; align-items: center; gap: 0.5rem; opacity: 0; }
+.skip-rows.across .sr-group { flex-direction: column; gap: 0.1rem; }
+.sr-items { color: var(--brand); letter-spacing: 0.12em; font-size: 1.15rem; }
+.skip-rows.across .sr-items { font-size: 2rem; letter-spacing: 0; }
+.sr-count { min-width: 2.2em; text-align: center; padding: 0.05em 0.4em; border-radius: 999px; background: var(--card); box-shadow: inset 0 0 0 2px var(--line); }
+.sr-sum { align-self: stretch; text-align: center; font-weight: 800; font-size: 1.15rem; opacity: 0; }
+.skip-rows.across .sr-sum { flex-basis: 100%; }
+.skip-rows.play .sr-group, .skip-rows.play .sr-sum { animation: popin 0.4s ease-out calc(0.2s + var(--i) * 0.7s) both; }
+.skip-rows.play .sr-count { animation: bump 0.4s ease-out calc(0.45s + var(--i) * 0.7s) both; }
 .passage { background: var(--bg2); border-radius: 14px; padding: 0.8rem 1rem; margin: 0; text-align: left; font-size: 1.05rem; border-left: 5px solid var(--eng); }
 .code-block, .lesson-body pre { align-self: stretch; max-width: 100%; margin: 0.5rem 0; padding: 0.7rem 0.9rem; overflow-x: auto; background: #1f2740; color: #eef1ff; border-radius: 14px; text-align: left; font: 0.95rem/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre; tab-size: 4; -webkit-overflow-scrolling: touch; }
 .lesson-body code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.9em; background: var(--bg2); padding: 0.05em 0.35em; border-radius: 6px; overflow-wrap: anywhere; }
@@ -524,10 +567,14 @@ td .stars { font-size: 0.95rem; }
 .buddy-gear.slot-eyes { top: 22%; font-size: 0.56em; transform: translateX(-50%); }
 .buddy-gear.slot-side { top: -14%; left: 82%; font-size: 0.42em; transform: translateX(-50%) rotate(18deg); }
 .buddy.st-egg .buddy-gear.slot-eyes { top: 14%; }
+.buddy-gear.slot-neck { top: 86%; font-size: 0.4em; transform: translateX(-50%); }
+.buddy-gear.slot-hand { top: 52%; left: 104%; font-size: 0.44em; transform: translateX(-50%) rotate(-10deg); z-index: 3; }
+.buddy.st-egg .buddy-gear.slot-neck { top: 82%; }
 .buddy-sparkle { position: absolute; top: 0; right: -0.08em; font-size: 0.34em; animation: twinkle 1.4s ease-in-out infinite alternate; z-index: 3; }
 .gear-head { display: flex; gap: 0.9rem; align-items: center; margin-bottom: 0.8rem; }
 .gear-head .buddy { background: var(--bg2); border-radius: 50%; width: 1.5em; height: 1.5em; }
 .gear-head p { margin: 0; }
+.gear-slot-title { margin: 0.9rem 0 0.4rem; color: var(--muted); font-size: 0.95rem; }
 .grow-show { position: relative; }
 .grow-show .stage-badge { font-size: 0.9rem; bottom: -0.6rem; }
 .grow-show { display: grid; place-items: center; margin: 0.4rem 0 0.6rem; }

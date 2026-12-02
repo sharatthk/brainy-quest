@@ -8,12 +8,13 @@ import { runAchievements } from '../shared/rewards.js';
 import { confetti } from '../shared/confetti.js';
 import { render as rerender } from '../router.js';
 import { FREE_AVATARS } from './home.js';
-import { GEAR, gearId, ensureBuddy } from '../shared/buddy.js';
+import { GEAR, SLOTS, gearId, ensureBuddy, isWorn, toggleWear, wearItem, takeAllOff, wornList } from '../shared/buddy.js';
 import { buddyFace } from './buddy.js';
 
 export const AVATARS = [
-  ['🐧', 30], ['🐙', 40], ['🦁', 40], ['🐝', 50], ['🦄', 50], ['🦖', 60], ['🤖', 60],
-  ['👾', 70], ['🐉', 80], ['🦸', 100], ['🧙', 120], ['🚀', 150], ['🐲', 200], ['👑', 300],
+  ['🐧', 30], ['🐞', 30], ['🐙', 40], ['🦁', 40], ['🐢', 40], ['🐝', 50], ['🦄', 50], ['🦉', 50], ['🦔', 50],
+  ['🦖', 60], ['🤖', 60], ['🐬', 60], ['🦦', 60], ['👾', 70], ['🦩', 70], ['🐉', 80], ['🐳', 90],
+  ['🦸', 100], ['🧙', 120], ['🚀', 150], ['🐲', 200], ['👑', 300],
 ];
 export const THEMES = [
   ['sunny', 'Sunny', 0, '#ffb703'], ['ocean', 'Ocean', 100, '#0096c7'], ['forest', 'Forest', 100, '#2d9d4f'],
@@ -48,7 +49,7 @@ export function viewShop() {
     h('div', { class: 'shop-grid' },
       FREE_AVATARS.map(a => item(a, 'Free', p.avatar === a, true, () => { p.avatar = a; save(); rerender(); })),
       AVATARS.map(([a, price]) => item(a, p.owned.includes(`av:${a}`) ? 'Owned' : `${price} 🪙`, p.avatar === a, p.owned.includes(`av:${a}`), () => buy(`av:${a}`, price, x => (x.avatar = a))))));
-  main.append(...gearSection(p));
+  main.append(...gearSection(p).flat(2));
   main.append(h('h3', { class: 'unit-title' }, 'Themes'),
     h('div', { class: 'shop-grid' }, THEMES.map(([id, name, price, color]) => {
       const owned = price === 0 || p.owned.includes(`th:${id}`);
@@ -58,20 +59,27 @@ export function viewShop() {
 
 function gearSection(p) {
   const b = ensureBuddy(p);
-  const wear = g => () => {
-    b.gear = g;
+  const toggle = g => () => {
+    toggleWear(b, g);
     save();
     rerender();
   };
+  const worn = wornList(b);
   return [
     h('h3', { class: 'unit-title' }, 'Hats & gear'),
-    h('div', { class: 'gear-head' }, buddyFace(p, { size: 'md' }), h('p', { class: 'muted small' }, `Dress up ${b.name}! Tap an item you own to wear it. Some items hide in mystery chests.`)),
-    h('div', { class: 'shop-grid' },
-      item('🚫', 'No gear', !b.gear, true, wear(null)),
-      GEAR.map(([g, name, price]) => {
+    h('div', { class: 'gear-head' }, buddyFace(p, { size: 'md' }), h('p', { class: 'muted small' }, `Dress up ${b.name}! Wear one thing in each group at the same time: tap an item you own to put it on or take it off. Some items hide in mystery chests.`)),
+    h('div', { class: 'shop-grid' }, item('🚫', worn.length ? 'Take all off' : 'No gear', !worn.length, true, () => {
+      takeAllOff(b);
+      save();
+      rerender();
+    })),
+    SLOTS.map(([slot, title]) => [
+      h('h4', { class: 'gear-slot-title' }, title),
+      h('div', { class: 'shop-grid' }, GEAR.filter(g => g[3] === slot).map(([g, name, price]) => {
         const owned = p.owned.includes(gearId(g));
-        return item(g, `${name} · ${owned ? 'Owned' : `${price} 🪙`}`, b.gear === g, owned, owned ? wear(g) : () => buy(gearId(g), price, x => (ensureBuddy(x).gear = g)));
+        return item(g, `${name} · ${owned ? 'Owned' : `${price} 🪙`}`, isWorn(b, g), owned, owned ? toggle(g) : () => buy(gearId(g), price, x => wearItem(ensureBuddy(x), g)));
       })),
+    ]),
   ];
 }
 

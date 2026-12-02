@@ -463,3 +463,27 @@ test('a trophy is "near" in its last fifth (at least the last 1)', async () => {
   assert.equal(nearTrophy({ ...base, stats: { answered: 399 } }), null, '399 of 500 is not near');
   assert.equal(nearTrophy({ ...base, stats: { answered: 400 } }).a.id, 'answers-500', '400 of 500 is near');
 });
+
+test('Spelling Patterns: every unit has 10+ questions, and every lit-up letter team is inside its word', () => {
+  const units = ENGLISH_UNITS.filter(u => u.section === 'patterns');
+  assert.ok(units.length >= 9);
+  for (const u of units) {
+    assert.ok(u.questions.length >= 10, `${u.id}: 10+ questions keep Watch first out of the quizzes`);
+    for (const l of u.lessons) {
+      const tiles = [...l.body.matchAll(/<b class="team-word" data-team="([^"]+)" data-sound="([a-z]+)">([^<]+)<\/b>/g)];
+      assert.ok(tiles.length >= 2, `${u.id} "${l.title}": shows lit-up example words, each with its team's sound`);
+      assert.equal(tiles.length, (l.body.match(/team-word/g) || []).length, `${u.id} "${l.title}": every lit-up word names its sound`);
+      for (const [, team, , word] of tiles) assert.ok(word.toLowerCase().includes(team), `${u.id}: "${team}" is in "${word}"`);
+    }
+  }
+});
+
+test('lesson card bodies are template strings, so an apostrophe in the text can never end the string', async () => {
+  const { readFileSync } = await import('node:fs');
+  for (const f of ['english', 'science', 'coding', 'scratch']) {
+    const src = readFileSync(new URL(`../js/${f}/content.js`, import.meta.url), 'utf8');
+    const cards = src.split('\n').filter(l => /^\s*L\(/.test(l));
+    assert.ok(cards.length > 10, f);
+    for (const l of cards) assert.match(l, /^\s*L\(('(\\.|[^'\\])*'|"(\\.|[^"\\])*"), `/, `${f}: use a template string for the card body: ${l.trim().slice(0, 60)}`);
+  }
+});

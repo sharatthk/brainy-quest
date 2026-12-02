@@ -163,6 +163,13 @@ test('star tiers generate exactly the shape each tier promises', () => {
   assert.ok(sample('sub-3d-b2', 3).every(p => countBorrows(p.a, p.b) === 2 && p.answer < 100));
   for (const t of [1, 2, 3]) assert.ok(sample('sub-3d-bz', t).every(p => borrowsAcrossZero(p.a, p.b)), `across zero ★${t}`);
   assert.ok(sample('mul-facts', 1).every(p => /\b(2|5|10)\b/.test(p.prompt)), '2s, 5s and 10s');
+  for (const n of [2, 5, 9, 10, 11]) {
+    const id = `mul-${n}s`, nums = p => p.prompt.replace(/<[^>]+>/g, ' ').match(/\d+/g).map(Number);
+    assert.ok(sample(id, 1).every(p => p.prompt.includes(`>${n} × `) && p.answer % n === 0 && p.answer <= 10 * n), `${id} ★ is the table in order`);
+    assert.ok(sample(id, 2).every(p => nums(p).includes(n) && !p.prompt.includes('qbox')), `${id} ★★ multiplies by ${n}`);
+    if (n === 10) assert.ok(sample(id, 2).every(p => p.answer >= 110), '★★ 2-digit numbers × 10');
+    assert.ok(sample(id, 3).some(p => p.prompt.includes('qbox')) && sample(id, 3).some(p => /Each/.test(p.prompt)), `${id} ★★★ missing numbers and stories`);
+  }
   assert.ok(sample('mul-3x1', 3).every(p => Math.floor(p.a / 10) % 10 === 0 && p.b >= 6), 'zero in the middle');
   assert.ok(sample('div-3x1', 1).every(p => p.r === 0) && sample('div-3x1', 3).every(p => String(p.q).includes('0')));
   assert.ok(sample('div-3x2', 3).every(p => p.b >= 26));
@@ -335,10 +342,16 @@ test('transversal drawing: angle names match the angle values', async () => {
 
 test('every math skill has a Learn it lesson with an idea and steps', async () => {
   const { LEARN } = await import('../js/math/learn.js');
+  const { learnPic } = await import('../js/math/learnviz.js');
   for (const s of SKILLS) {
     const l = LEARN[s.id];
     assert.ok(l && l.idea.length > 30 && l.steps.length >= 1, `${s.id} has a lesson`);
     assert.ok(![l.idea, l.tip, ...l.steps].some(t => /—/.test(t)), `${s.id} lesson has no em dash`);
+    // Short enough for a small attention span, and the big idea card shows a concrete example.
+    const words = t => t.split(/\s+/).filter(Boolean).length;
+    assert.ok(words(l.idea) <= 40, `${s.id}: big idea has ${words(l.idea)} words (keep it to 40)`);
+    assert.ok(words([l.idea, l.tip, ...l.steps].join(' ')) <= 85, `${s.id}: lesson is longer than 85 words`);
+    assert.ok(learnPic(s.id) || /\d|"/.test(`${l.idea} ${l.tip}`), `${s.id}: the big idea card needs an example or a picture`);
   }
   assert.equal(Object.keys(LEARN).length, SKILLS.length, 'no lessons for skills that do not exist');
 });

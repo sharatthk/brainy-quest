@@ -46,10 +46,12 @@ Exit code 1 if any test fails. Old code for comparison: `git -C <repo> archive <
 | spelling | list cards + tier picker links, Practice (right, wrong, type it once, second try), Bee Challenge (earn ★, then lose 3 lives; lose at once on ★★), word hive search + modal, import / delete list |
 | shop_trophies_parent | buy buddy + theme, not-enough-coins toast, persistence, Space theme, trophies, grown-ups gate, settings, backup download |
 | persistence_routes | no-player redirect, coins / attempts survive reload, unknown and invalid routes fall back |
-| buddy_gear_chest | buddy on home (stage, bar, name, mood), rename, session buddy bubbles, grow to Baby modal, gear shop (buy / wear / No gear), Space theme bubbles + chest |
+| buddy_gear_chest | buddy on home (stage, bar, name, mood), rename, session buddy bubbles, grow to Baby modal, gear shop (buy / wear two items together / tap to take off / No gear), Space theme bubbles + chest |
 | new_math | Big Numbers, Algebra and percents of big numbers: every skill at ★/★★/★★★, a miss per skill waits for Got it, `5M`-style answers |
 | quests_stickers | 3 daily quests on home, finishing all of them in one session, quest and sticker rows on results, sticker book (72 slots), Stickers card |
 | lesson_subjects | Science Lab and Code Club: home cards, subject home, lesson cards, a Warm-up quiz to a star, indented code blocks in Python quizzes |
 | walk_through | two misses on Percent of a number, then the walk-through: answer box hidden until the steps are done, each typed step revealed after 2 wrong tries, "Now you try", right answer |
 | smoke | every main screen (home, math map and sessions, speed, lessons and quizzes, spelling, shop, trophies, stickers, grown-ups) loads with no errors or sideways scroll; `--smoke` runs only this |
 | middle_math | Middle school math units on the map, every skill in js/math/middle.js at ★/★★/★★★ with a miss each, typed negative answers |
+| word_sounds | Word Sounds and Spelling Patterns sections, card 1 of every unit (screenshot, nothing sticking out of the card), a lesson to its Watch first card, guide greeting and tip bubble, lit-up letter teams, tap a word to hear it, a Warm-up of every phonics and pattern unit, the Times 5s, fraction-of and rounding Learn it pictures (counts by 5s, replays on tap) |
+| finger_math | Finger Math link, 7 tutorial cards, reading the hands, five and ten friends, Flash Sums (numbers flash and disappear; a miss shows the running total) |
