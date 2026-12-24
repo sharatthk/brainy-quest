@@ -8,6 +8,7 @@
 // Also run by tests/css.test.mjs (so by `node --test` and tools/release-check.sh).
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 // Classes that are meant to work both ways, each with the reason.
 export const ALLOWED = {
@@ -44,7 +45,7 @@ export function classClashes(css) {
 // Example: hook: 'set for screen readers only'. Empty: every class set in JS is styled or looked up today.
 export const UNSTYLED_OK = {};
 
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const filesIn = (dir, ext) => readdirSync(dir).flatMap(f => {
   const p = join(dir, f);
   return statSync(p).isDirectory() ? filesIn(p, ext) : p.endsWith(ext) ? [p] : [];
@@ -77,7 +78,7 @@ export function appFiles() {
   return { css: read(join(ROOT, 'css/styles.css')), sources, lookups };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (fileURLToPath(import.meta.url) === process.argv[1]) {
   const clashes = classClashes(readFileSync(new URL('../css/styles.css', import.meta.url), 'utf8'));
   let bad = 0;
   for (const [c, { alone, variantOf }] of Object.entries(clashes)) {
