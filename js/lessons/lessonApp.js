@@ -26,9 +26,10 @@ function blocksEl(lines) {
   return el;
 }
 
+// What Read aloud says: the words on the card, without pictures, the guide, or letters that fade away (make + ing → making).
 function spokenText(el) {
   const c = el.cloneNode(true);
-  c.querySelectorAll('svg, .lesson-pic, .guide.hello, .guide-name').forEach(x => x.remove());
+  c.querySelectorAll('svg, .lesson-pic, .guide.hello, .guide-name, .wc-drop').forEach(x => x.remove());
   return c.textContent.replace(/\s+/g, ' ').trim();
 }
 

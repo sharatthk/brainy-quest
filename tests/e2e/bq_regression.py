@@ -1772,6 +1772,19 @@ def t_word_sounds(f):
         f.page.locator('.wc').first.click()
         f.check(f.page.evaluate('window.__said')[-1] == 'making' and 'play' in f.page.locator('.wc').first.get_attribute('class'), 'tapping "making" does not replay and say it')
         f.shot('drop-e-card')
+        # Read aloud says the finished words, not the letters that fade away ("makeing", "babyies").
+        for unit, words, bad in (('pt-drop-e', ['making', 'hoped', 'rider'], 'makeing|hopeed|rideer'), ('pt-y-to-i', ['babies'], 'babyies|cryied|happyiness'), ('pt-plurals', ['cities'], 'cityies')):
+            f.goto(f'/english/unit/{unit}', wait='.wc')
+            f.page.evaluate("() => { window.__said = []; speechSynthesis.speak = u => window.__said.push(u.text); }")
+            said, forward = '', f.page.locator('.lesson .row .btn', has_text='›')
+            while f.page.get_by_role('button', name='Read aloud').count():
+                f.page.get_by_role('button', name='Read aloud').click()
+                said = ' '.join(f.page.evaluate('window.__said'))
+                if not forward.count():
+                    break
+                forward.click()
+            f.check(all(w in said for w in words) and not re.search(bad, said), f'{unit}: Read aloud says {said!r}')
+            f.check(f.page.locator('.wc-drop:not([aria-hidden])').count() == 0, f'{unit}: a dropped letter is read by screen readers')
     # Card 1 of every phonics and pattern unit: a screenshot to look at, no sideways scroll, every word inside the card.
     for unit in WORD_SOUNDS + PATTERNS:
         f.goto(f'/english/unit/{unit}', wait='.lesson .guide.hello')

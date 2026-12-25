@@ -317,7 +317,7 @@ export const SCIENCE_UNITS = [
     { t: 'mc', q: 'Where are most nutrients absorbed into the blood?', c: ['small intestine', 'stomach', 'large intestine', 'esophagus'], a: 'small intestine', e: 'The small intestine is long and lined with tiny folds that soak up nutrients.' },
     { t: 'mc', q: 'What is the main job of the large intestine?', c: ['to absorb water', 'to chew food', 'to pump blood', 'to make saliva'], a: 'to absorb water', e: 'It takes water back before waste leaves the body.' },
     { t: 'mc', q: 'Where does digestion begin?', c: ['the mouth', 'the stomach', 'the small intestine', 'the liver'], a: 'the mouth', e: 'Teeth chew food and saliva starts to break it down.' },
-    { t: 'mc', q: 'Which gas do you breathe out more of?', c: ['carbon dioxide', 'oxygen', 'helium', 'hydrogen'], a: 'carbon dioxide', e: 'Your cells make carbon dioxide as waste, and your lungs breathe it out.' },
+    { t: 'mc', q: 'The air you breathe out has more of one gas than the air you breathe in. Which gas?', c: ['carbon dioxide', 'oxygen', 'helium', 'hydrogen'], a: 'carbon dioxide', e: 'Your cells make carbon dioxide as waste, and your lungs breathe it out.' },
     { t: 'mc', q: 'What are the tiny air sacs in the lungs called?', c: ['alveoli', 'arteries', 'villi', 'neurons'], a: 'alveoli', e: 'Oxygen moves from the alveoli into the blood.' },
     { t: 'mc', q: 'Which blood vessels carry blood away from the heart?', c: ['arteries', 'veins', 'nerves', 'tendons'], a: 'arteries', e: 'Arteries carry blood away. Veins bring it back.' },
     { t: 'mc', q: 'How many chambers does the human heart have?', c: ['4', '2', '3', '6'], a: '4', e: 'Two atria on top and two ventricles below.' },
