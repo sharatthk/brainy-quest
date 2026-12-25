@@ -4,7 +4,7 @@ import { screen, stars } from './common.js';
 import { profile, save, getState, exportData, importData, deleteProfile } from '../store.js';
 import { SKILLS, UNITS, skillById, gapSkills } from '../math/skills.js';
 import { weekSummary } from '../shared/activity.js';
-import { dayKey } from '../shared/util.js';
+import { dayKey, addDays } from '../shared/util.js';
 import { GRADES, gradeName, playerGrade, gradeOf } from '../math/grades.js';
 import { unitGrade, unitGaps } from '../lessons/grades.js';
 import { gradeStatus } from '../shared/gradeReport.js';
@@ -68,7 +68,7 @@ export function viewParent() {
     }),
     // "Make it in Scratch" projects ticked off in the last 7 days.
     ...SUBJECTS.filter(subj => subj.sections.some(s => s.challenge)).map(subj => {
-      const made = book(p, subj).made || {}, weekAgo = dayKey(new Date(Date.now() - 6 * 864e5));
+      const made = book(p, subj).made || {}, weekAgo = dayKey(addDays(Date.now(), -6));
       const recent = subj.sections.filter(s => s.challenge && made[s.id] && made[s.id] >= weekAgo);
       const links = book(p, subj).madeLinks || {};
       return recent.length ? h('p', { class: 'lesson-gaps' }, h('b', {}, `🛠️ Made in ${subj.title.split(' ')[0]}: `),

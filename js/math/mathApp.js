@@ -12,7 +12,7 @@ import { runWalk } from './walk.js';
 import { award, recordAnswer, finishSession, starUp } from '../shared/rewards.js';
 import { sfx } from '../shared/sound.js';
 import { render as rerender } from '../router.js';
-import { pick, seeded } from '../shared/util.js';
+import { pick, seeded, calendarDaysBetween } from '../shared/util.js';
 import { workedExamples, givenText } from './examples.js';
 import { learnFor, TRICKS } from './learn.js';
 import { learnPic } from './learnviz.js';
@@ -157,7 +157,7 @@ function mixPicker(p) {
     const r = p.math.skills[s.id];
     if (!r || !r.attempts) return 4; // new frontier skill
     const acc = recentAccuracy(r) ?? 0.5;
-    const days = (Date.now() - r.last) / 864e5;
+    const days = calendarDaysBetween(r.last, Date.now());
     return 1 + (3 - (r.stars || 0)) * 1.5 + (1 - acc) * 4 + Math.min(days, 7) * 0.3;
   });
   return () => {
