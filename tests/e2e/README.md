@@ -36,6 +36,7 @@ Exit code 1 if any test fails. Old code for comparison: `git -C <repo> archive <
 
 | name | covers |
 | --- | --- |
+| report_local_day | Chicago evening after UTC midnight: flag a word and check the persisted local report date |
 | profiles | first visit, empty-name guard, create player, home, add a 2nd player, switch, reload |
 | math_map | units, no locked tiles, ✨ Next badge, every skill's sheet has 3 enabled tiers, each opens its practice tier |
 | math_practice_tiers | ★ 10/10 earns star, persists on map after reload, ★★ passes at 9/10, ★★★ with 3 first-try misses fails ("Get 8 of 10"), wrong-answer feedback (answer, steps, Got it waits, not covered) |
