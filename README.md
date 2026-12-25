@@ -86,7 +86,7 @@ Everyone is welcome, beginners too. Start with [CONTRIBUTING.md](CONTRIBUTING.md
 - `js/spelling/words.js`: starter lists. `js/spelling/logic.js`: matching, diff and import parsing
 - `js/sync/`: optional Firebase cloud sync (`merge.js` is the pure, tested merge logic; when two devices both changed a player, the one with more progress wins and the This week logs are added together)
 - `js/shared/`: mastery and spaced repetition, rewards, achievements, speech, sound, confetti
-- `js/shared/quests.js`, `js/shared/stickers.js`: daily quests and the sticker book (pure, unit tested); `js/views/progressCards.js` renders the home quests card, the results card and the sticker book
+- `js/shared/quests.js`, `js/shared/stickers.js`: daily quests and the sticker book (pure, unit tested); `js/views/progressCards.js` renders the home quests card and the results card, `js/views/stickers.js` the sticker book
 - `tools/content-review.mjs`: content checks (the `content-review` skill), including `tools/coverage.json`, the topic checklist each skill and unit maps to; `tools/release-check.sh`: unit tests, content review and the browser suite with one summary
 - `js/shared/activity.js`: the per-day activity log (answers, XP, stars) and the grown-ups' This week summary
 - `js/lessons/grades.js`: the grade of every lesson unit and the "Next up" rule; `js/shared/gradeReport.js`: on grade / ahead / catching up per subject for the Grown-ups corner
