@@ -74,6 +74,27 @@ Everyone is welcome, beginners too. Start with [CONTRIBUTING.md](CONTRIBUTING.md
 
 ## Code map
 
+How the big parts fit together:
+
+```mermaid
+flowchart TD
+  Kid([Kid taps]) --> Router
+  subgraph Browser[In the browser]
+    Main[main.js] --> Router[router.js]
+    Router --> Screens[Screens: views, mathApp, lessonApp, spellingApp]
+    Screens --> Content[Lessons and questions]
+    Screens --> Rules[Game rules: rewards, mastery, quests]
+    Screens --> Helpers[Helpers: ui, sound, speech]
+    Screens --> Store[store.js]
+    Rules --> Store
+    Store --> LS[(localStorage)]
+    SW[sw.js] --> Cache[(Offline copy)]
+  end
+  Store <-. optional, off by default .-> Sync[sync.js]
+  Sync <-. optional, off by default .-> Cloud[(Firebase)]
+  GitHub[main branch] --> Pages[GitHub Pages] --> SW
+```
+
 - `js/math/skills.js`: skill tree, generators, worked solutions, misconception detection (pure, unit tested)
 - `js/math/column.js`, `js/math/guided.js`: column workspace and coach mode
 - `js/math/middle.js`, `js/math/middle2.js`: middle school skills and their star tiers (pure, unit tested); `js/math/geoviz.js`: geometry drawings (figures, line pairs, quadrilaterals, transversals)
