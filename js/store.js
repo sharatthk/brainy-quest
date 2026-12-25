@@ -6,6 +6,8 @@ import { mergeState, patchInPlace } from './shared/mergeState.js';
 const KEY = 'brainyquest.v1';
 const listeners = new Set();
 const outsideListeners = new Set();
+const saveProblemListeners = new Set();
+let saveFailed = false;
 let lastRaw = null; // the saved copy this tab last read or wrote
 let state = load();
 
@@ -84,11 +86,20 @@ function absorb() {
   return content() !== before;
 }
 
+// False when the browser cannot save (storage full or blocked). The game goes on; the listeners hear about it once.
 function write() {
   const raw = JSON.stringify(state);
-  localStorage.setItem(KEY, raw);
-  lastRaw = raw;
+  const failedBefore = saveFailed;
+  try {
+    localStorage.setItem(KEY, raw);
+    lastRaw = raw;
+    saveFailed = false;
+  } catch {
+    saveFailed = true;
+  }
   listeners.forEach(f => f());
+  if (saveFailed && !failedBefore) saveProblemListeners.forEach(f => f());
+  return !saveFailed;
 }
 
 export function save() {
@@ -103,6 +114,7 @@ export function refreshFromStorage() {
   outsideListeners.forEach(f => f());
 }
 export const onOutsideChange = fn => outsideListeners.add(fn);
+export const onSaveProblem = fn => saveProblemListeners.add(fn);
 
 export const getState = () => state;
 export const onChange = fn => listeners.add(fn);
@@ -130,12 +142,23 @@ export function deleteProfile(id) {
 
 export const exportData = () => JSON.stringify(state, null, 2);
 
-export function importData(json) {
-  const s = JSON.parse(json);
-  if (!s || !Array.isArray(s.profiles)) throw new Error('This file is not a Brainy Quest backup.');
-  s.profiles.forEach(migrate);
-  s.lists ||= [];
-  s.defs ||= {};
-  state = s;
-  write(); // a restore replaces everything, so nothing is merged in
+// Check a backup file without changing anything. Returns its state, or throws a message for the parent.
+export function readBackup(json) {
+  let s = null;
+  try {
+    s = parse(json);
+  } catch { /* not JSON, or players that are not objects */ }
+  if (!s || !s.profiles.every(p => p.id && p.name)) throw new Error('This file is not a Brainy Quest backup.');
+  if (!s.profiles.length) throw new Error('This backup has no players in it, so nothing was changed.');
+  return s;
+}
+
+// Put a checked backup in place of everything here: nothing is merged in.
+export function restoreBackup(backup) {
+  const before = state;
+  state = backup;
+  if (write()) return;
+  state = before;
+  listeners.forEach(f => f());
+  throw new Error('This browser cannot save right now, so nothing was restored.');
 }

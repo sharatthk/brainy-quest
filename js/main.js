@@ -1,6 +1,7 @@
 import { viewStickers } from './views/stickers.js';
 import { route, render, go, refreshMenu } from './router.js';
-import { profile, onChange, onOutsideChange, refreshFromStorage } from './store.js';
+import { profile, onChange, onOutsideChange, onSaveProblem, refreshFromStorage } from './store.js';
+import { toast } from './ui.js';
 import { currentStreak } from './shared/rewards.js';
 import { viewHome, viewProfiles } from './views/home.js';
 import { viewShop, viewTrophies } from './views/shop.js';
@@ -78,6 +79,7 @@ function syncChrome() {
   lastCoins = p?.coins ?? null;
 }
 onChange(syncChrome);
+onSaveProblem(() => toast('Your progress is not being saved. Please tell a grown-up.', '⚠️', 8000));
 syncChrome();
 render();
 

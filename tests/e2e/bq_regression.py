@@ -1343,6 +1343,54 @@ def t_two_tabs(f):
     b.close()
 
 
+def t_save_and_restore(f):
+    """A browser that cannot save never freezes a quiz, a gap that closes never freezes Practice the gaps, and
+    Restore backup checks the file and asks first."""
+    new_player(f, 'Ada')
+    # Storage full: the quiz carries on, and the player is told once.
+    f.goto('/english/quiz/nouns/1', wait='.stage .q-card')
+    f.page.evaluate("() => { window.__set = Storage.prototype.setItem; Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); }; }")
+    eng_answer(f, right=True, unit='nouns')
+    try:
+        f.page.locator('.toast', has_text='not being saved').wait_for(timeout=3000)
+        f.shot('not-saved', full=False)
+    except Exception:
+        f.bug('no message when progress cannot be saved')
+    play_eng(f, 'nouns', warmup=True)
+    f.check(f.page.locator('.results').count() == 1, 'the quiz did not reach its results when saving failed')
+    f.page.evaluate('() => { Storage.prototype.setItem = window.__set; }')
+    # The only gap (below 70% lately, no grade set) closes after a few right answers: the session still ends.
+    pr = cur_profile(f)
+    gap = {'attempts': 6, 'correct': 4, 'recent': [1, 1, 0, 1, 0, 1], 'stars': 1, 'last': 0, 'errors': {}}
+    set_profile_fields(f, math={**pr['math'], 'skills': {'basic-add': gap}}, settings={**pr['settings'], 'grade': 0})
+    f.goto('/math/gaps', wait='.stage .q-card')
+    play_math_session(f)
+    f.check('10 / 10 correct' in results_text(f), 'Practice the gaps did not reach its results after the gap closed')
+    # Restore backup: a bad file is refused, Cancel changes nothing, yes replaces everyone.
+    f.goto('/parent')
+    m = re.search(r'solve: (\d+) × (\d+)', f.text())
+    f.page.get_by_label('answer').fill(str(int(m[1]) * int(m[2])))
+    f.page.get_by_role('button', name='Enter').click()
+    f.page.evaluate("() => { window.__asked = []; window.confirm = q => { window.__asked.push(q); return window.__yes; }; window.__yes = false; }")
+    names = lambda: [p['name'] for p in state(f)['profiles']]
+    restore = lambda body: f.page.get_by_label('Restore backup file').set_input_files({'name': 'b.json', 'mimeType': 'application/json', 'buffer': body.encode()})
+    good = json.dumps({'profiles': [{'id': 'z', 'name': 'Zoe', 'avatar': '🐼', 'xp': 0}], 'currentId': 'z'})
+    for body, msg in (('{"profiles":[]}', 'no players'), ('hello', 'not a Brainy Quest backup')):
+        restore(body)
+        f.page.locator('.toast', has_text=msg).wait_for(timeout=3000)
+    f.check(f.page.evaluate('window.__asked.length') == 0 and names() == ['Ada'], f'a bad backup changed the players: {names()}')
+    restore(good)
+    f.page.wait_for_function('window.__asked.length === 1', timeout=3000)
+    q = f.page.evaluate('window.__asked[0]')
+    f.check('Zoe' in q and 'Ada' in q, f'the question does not name the players: {q!r}')
+    f.page.wait_for_timeout(200)
+    f.check(names() == ['Ada'], 'Cancel still restored the backup')
+    f.page.evaluate('window.__yes = true')
+    restore(good)
+    f.page.locator('.toast', has_text='Backup restored').wait_for(timeout=3000)
+    f.check(names() == ['Zoe'], f'players after a restore: {names()}')
+
+
 def t_persistence_routes(f):
     f.goto('/math', wait=None)
     f.page.wait_for_function("location.hash === '#/profiles'")
@@ -2253,6 +2301,7 @@ TESTS = [
     ('shop_trophies_parent', t_shop_trophies_parent),
     ('persistence_routes', t_persistence_routes),
     ('two_tabs', t_two_tabs),
+    ('save_and_restore', t_save_and_restore),
     ('buddy_gear_chest', t_buddy_gear_chest),
     ('new_math', t_new_math),
     ('quests_stickers', t_quests_stickers),
@@ -2268,7 +2317,7 @@ TESTS = [
 
 
 # Which flows cover which files, for --changed. First match wins; a file matching nothing runs everything.
-MATH = ['math_map', 'math_practice_tiers', 'math_non_column', 'math_coach_mix_gym', 'speed', 'new_math', 'middle_math', 'walk_through', 'book_topics', 'learn_and_families']
+MATH = ['math_map', 'math_practice_tiers', 'math_non_column', 'math_coach_mix_gym', 'speed', 'new_math', 'middle_math', 'walk_through', 'book_topics', 'learn_and_families', 'save_and_restore']
 LESSONS = ['english', 'sharp_eye', 'lesson_subjects', 'book_topics', 'word_sounds']
 AFFECTS = [
     (r'^(README\.md|IMPROVEMENTS\.md|CLAUDE\.md|\.claude/|tools/|tests/[^/]+\.test\.mjs$|tests/e2e/(README\.md|shots/))', []),
@@ -2285,7 +2334,7 @@ AFFECTS = [
     (r'^js/shared/teach\.js$', MATH + LESSONS),
     (r'^js/shared/(quests|stickers)\.js$', ['quests_stickers']),
     (r'^js/(shared/(buddy|chest)|views/(buddy|chest))\.js$', ['buddy_gear_chest']),
-    (r'^js/views/(shop|parent|syncCard)\.js$', ['shop_trophies_parent']),
+    (r'^js/views/(shop|parent|syncCard)\.js$', ['shop_trophies_parent', 'save_and_restore']),
     (r'^js/shared/(achievements|rewards)\.js$', ['shop_trophies_parent', 'quests_stickers']),
     (r'^js/shared/(activity|gradeReport)\.js$', ['shop_trophies_parent']),
     (r'^js/views/(home|progressCards|stickers)\.js$', ['profiles', 'quests_stickers']),

@@ -1,7 +1,7 @@
 // Grown-ups corner: progress report, trouble spots, settings, backup.
 import { h, toast, onEnter } from '../ui.js';
 import { screen, stars } from './common.js';
-import { profile, save, getState, exportData, importData, deleteProfile } from '../store.js';
+import { profile, save, getState, exportData, readBackup, restoreBackup, deleteProfile } from '../store.js';
 import { SKILLS, UNITS, skillById, gapSkills } from '../math/skills.js';
 import { weekSummary } from '../shared/activity.js';
 import { dayKey } from '../shared/util.js';
@@ -179,12 +179,18 @@ export function viewParent() {
   // Data
   const file = h('input', { type: 'file', accept: 'application/json,.json', 'aria-label': 'Restore backup file' });
   file.addEventListener('change', async () => {
+    if (!file.files.length) return;
     try {
-      importData(await file.files[0].text());
+      const backup = readBackup(await file.files[0].text());
+      const names = s => s.profiles.map(x => `${x.name} (level ${levelOf(x.xp)})`).join(', ');
+      if (!confirm(`Restore this backup?\n\nIn the backup: ${names(backup)}\nOn this device now: ${names(getState())}\n\nThe backup replaces everything on this device. This cannot be undone.`)) return;
+      restoreBackup(backup);
       toast('Backup restored', '✅');
       rerender();
     } catch (e) {
       toast(e.message, '⚠️', 4000);
+    } finally {
+      file.value = ''; // so the same file can be picked again
     }
   });
   const sync = syncCard();

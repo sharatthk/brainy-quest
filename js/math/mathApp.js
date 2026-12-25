@@ -179,14 +179,15 @@ export function viewPlay({ mode, skill: skillId, tier: tierParam }) {
     location.hash = '/math';
     return;
   }
+  const gaps = mode === 'gaps' ? gapSkills(p).slice(0, 6) : []; // fixed for the session: a gap may close while playing
   const cfg = {
     practice: { length: 10, title: `${skill?.title} ${starText(tier)}`, pickSkill: () => skill },
     coach: { length: 3, title: `Coach: ${skill?.title}`, pickSkill: () => skill, guided: true },
     mix: { length: 12, title: 'Daily Mix', pickSkill: mixPicker(p) },
-    gaps: { length: 10, title: 'Practice the gaps', pickSkill: () => pick(gapSkills(p).slice(0, 6)) },
+    gaps: { length: 10, title: 'Practice the gaps', pickSkill: () => pick(gaps) },
     gym: { length: 8, title: 'Carry & Borrow Gym', pickSkill: () => pick(GYM.filter(s => isReached(s, p)).length >= 2 ? GYM.filter(s => isReached(s, p)) : [skillById('add-2d-c'), skillById('sub-2d-b')]) },
   }[mode];
-  if (!cfg || (mode === 'gaps' && !gapSkills(p).length)) {
+  if (!cfg || (mode === 'gaps' && !gaps.length)) {
     location.hash = '/math';
     return;
   }
