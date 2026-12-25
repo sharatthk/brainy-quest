@@ -6,11 +6,10 @@ import { firebaseConfig } from './firebase-config.js';
 import { plan, preferProfile, combineProfile } from './merge.js';
 import { pendingReports, markShared } from './reports.js';
 import { getState, onChange, save, migrate } from '../store.js';
-import { render } from '../router.js';
+import { refreshMenu } from '../router.js';
 import { toast } from '../ui.js';
 
 const CDN = 'https://www.gstatic.com/firebasejs/12.6.0';
-const MENU_ROUTES = ['/', '/profiles', '/math', '/english', '/spelling', '/shop', '/trophies', '/parent'];
 const MAX_DOC = 900_000; // Firestore documents are limited to 1 MiB.
 const KINDS = {
   profiles: { items: () => getState().profiles, prefer: preferProfile, combine: combineProfile },
@@ -229,7 +228,5 @@ function finishPull(first) {
   if (!st.profiles.some(p => p.id === st.currentId)) st.currentId = st.profiles[0]?.id || null;
   save();
   if (first) toast('Progress synced from the cloud', '☁️');
-  // Refresh menu screens only; never interrupt a quiz or a half-typed form.
-  const path = location.hash.slice(1) || '/';
-  if (MENU_ROUTES.includes(path)) render();
+  refreshMenu(); // menu screens only: never interrupt a quiz or a half-typed form
 }

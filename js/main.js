@@ -1,6 +1,6 @@
 import { viewStickers } from './views/stickers.js';
-import { route, render } from './router.js';
-import { profile, onChange } from './store.js';
+import { route, render, go, refreshMenu } from './router.js';
+import { profile, onChange, onOutsideChange, refreshFromStorage } from './store.js';
 import { currentStreak } from './shared/rewards.js';
 import { viewHome, viewProfiles } from './views/home.js';
 import { viewShop, viewTrophies } from './views/shop.js';
@@ -22,9 +22,10 @@ const needProfile = fn => params => {
   return fn(params);
 };
 
-route('/', needProfile(viewHome));
-route('/profiles', viewProfiles);
-route('/math', needProfile(viewMap));
+// { menu: true }: may be drawn again when progress arrives from another tab or device.
+route('/', needProfile(viewHome), { menu: true });
+route('/profiles', viewProfiles, { menu: true });
+route('/math', needProfile(viewMap), { menu: true });
 route('/math/mix', needProfile(() => viewPlay({ mode: 'mix' })));
 route('/math/gym', needProfile(() => viewPlay({ mode: 'gym' })));
 route('/math/gaps', needProfile(() => viewPlay({ mode: 'gaps' })));
@@ -33,7 +34,7 @@ route('/math/families', needProfile(viewFamilies));
 route('/math/families/:n', needProfile(viewFamilies));
 route('/math/play/:mode/:skill', needProfile(viewPlay));
 route('/math/play/:mode/:skill/:tier', needProfile(viewPlay));
-route('/math/finger', needProfile(viewFingerHome));
+route('/math/finger', needProfile(viewFingerHome), { menu: true });
 route('/math/finger/learn', needProfile(viewFingerLearn));
 route('/math/finger/play/:level', needProfile(viewFingerPlay));
 route('/math/speed', needProfile(viewSpeedPicker));
@@ -41,13 +42,13 @@ route('/math/speed/:topic/:secs', needProfile(viewSpeedPlay));
 route('/math/speed/:topic/:secs/:tier', needProfile(viewSpeedPlay));
 for (const subj of SUBJECTS) {
   const v = lessonViews(subj), b = `/${subj.id}`;
-  route(b, needProfile(v.viewHome));
+  route(b, needProfile(v.viewHome), { menu: true });
   route(`${b}/unit/:id`, needProfile(v.viewLesson));
   route(`${b}/quiz/:id`, needProfile(v.viewQuiz));
   route(`${b}/quiz/:id/:tier`, needProfile(v.viewQuiz));
   route(`${b}/review`, needProfile(v.viewReview));
 }
-route('/spelling', needProfile(viewSpellingHome));
+route('/spelling', needProfile(viewSpellingHome), { menu: true });
 route('/spelling/practice/:list', needProfile(viewPractice));
 route('/spelling/practice/:list/:tier', needProfile(viewPractice));
 route('/spelling/challenge/:list', needProfile(viewChallenge));
@@ -56,10 +57,10 @@ route('/spelling/words/:list', needProfile(viewWords));
 route('/spelling/words/:list/hive', needProfile(params => viewWords({ ...params, tab: 'hive' })));
 route('/spelling/import', needProfile(viewImport));
 route('/spelling/meanings/:list/:start', needProfile(viewMeaningQuiz));
-route('/shop', needProfile(viewShop));
-route('/trophies', needProfile(viewTrophies));
-route('/stickers', needProfile(viewStickers));
-route('/parent', needProfile(viewParent));
+route('/shop', needProfile(viewShop), { menu: true });
+route('/trophies', needProfile(viewTrophies), { menu: true });
+route('/stickers', needProfile(viewStickers), { menu: true });
+route('/parent', needProfile(viewParent), { menu: true });
 
 let lastCoins = null;
 function syncChrome() {
@@ -79,6 +80,18 @@ function syncChrome() {
 onChange(syncChrome);
 syncChrome();
 render();
+
+// Two open tabs: take in what the other one saves. If it removed this tab's player, leave their screen.
+let playerId = profile()?.id;
+onChange(() => { playerId = profile()?.id; });
+onOutsideChange(refreshMenu);
+window.addEventListener('storage', e => {
+  if (e.key !== 'brainyquest.v1') return;
+  const was = playerId;
+  refreshFromStorage();
+  if (was && profile()?.id !== was) go('/profiles');
+});
+window.addEventListener('pageshow', e => e.persisted && refreshFromStorage());
 initSync();
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

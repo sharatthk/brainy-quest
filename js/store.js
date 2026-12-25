@@ -1,9 +1,12 @@
 // Persistent state in localStorage. Profiles hold per-kid progress; word lists are shared.
 import { uid } from './shared/util.js';
 import { ensureBuddy } from './shared/buddy.js';
+import { mergeState, patchInPlace } from './shared/mergeState.js';
 
 const KEY = 'brainyquest.v1';
 const listeners = new Set();
+const outsideListeners = new Set();
+let lastRaw = null; // the saved copy this tab last read or wrote
 let state = load();
 
 function defaults() {
@@ -41,21 +44,65 @@ export function migrate(p) {
 
 function load() {
   try {
-    const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && Array.isArray(s.profiles)) {
-      s.profiles.forEach(migrate);
-      s.lists ||= [];
-      s.defs ||= {};
+    const raw = localStorage.getItem(KEY);
+    const s = parse(raw);
+    if (s) {
+      lastRaw = raw;
       return s;
     }
   } catch { /* fall through to fresh state */ }
+  return emptyState();
+}
+
+function emptyState() {
   return { version: 1, profiles: [], currentId: null, lists: [], defs: {} };
 }
 
-export function save() {
-  localStorage.setItem(KEY, JSON.stringify(state));
+// Saved text -> state, or null when it is not ours.
+function parse(raw) {
+  const s = JSON.parse(raw);
+  if (!s || !Array.isArray(s.profiles)) return null;
+  s.profiles.forEach(migrate);
+  s.lists ||= [];
+  s.defs ||= {};
+  return s;
+}
+
+// Bring in what another tab saved since this one last looked. True when players or word lists changed here.
+function absorb() {
+  let theirs, raw;
+  try {
+    raw = localStorage.getItem(KEY);
+    if (raw === null || raw === lastRaw) return false;
+    theirs = parse(raw);
+  } catch { /* unreadable: keep our copy */ }
+  if (!theirs) return false;
+  const content = () => JSON.stringify([state.profiles, state.lists, state.defs]);
+  const before = content();
+  patchInPlace(state, mergeState(lastRaw === null ? emptyState() : JSON.parse(lastRaw), state, theirs));
+  lastRaw = raw;
+  return content() !== before;
+}
+
+function write() {
+  const raw = JSON.stringify(state);
+  localStorage.setItem(KEY, raw);
+  lastRaw = raw;
   listeners.forEach(f => f());
 }
+
+export function save() {
+  absorb();
+  write();
+}
+
+// Another tab saved, or this tab woke up after a long sleep: take in the new progress and tell the screens.
+export function refreshFromStorage() {
+  if (!absorb()) return;
+  listeners.forEach(f => f());
+  outsideListeners.forEach(f => f());
+}
+export const onOutsideChange = fn => outsideListeners.add(fn);
 
 export const getState = () => state;
 export const onChange = fn => listeners.add(fn);
@@ -90,5 +137,5 @@ export function importData(json) {
   s.lists ||= [];
   s.defs ||= {};
   state = s;
-  save();
+  write(); // a restore replaces everything, so nothing is merged in
 }
