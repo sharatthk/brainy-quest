@@ -2246,7 +2246,7 @@ AFFECTS = [
     (r'^js/views/(shop|parent|syncCard)\.js$', ['shop_trophies_parent']),
     (r'^js/shared/(achievements|rewards)\.js$', ['shop_trophies_parent', 'quests_stickers']),
     (r'^js/shared/(activity|gradeReport)\.js$', ['shop_trophies_parent']),
-    (r'^js/views/(home|progressCards)\.js$', ['profiles', 'quests_stickers']),
+    (r'^js/views/(home|progressCards|stickers)\.js$', ['profiles', 'quests_stickers']),
     (r'^js/math/grades\.js$', ['profiles']),
     (r'^js/sync/', ['persistence_routes']),
     (r'^tests/e2e/oracle\.js$', MATH + LESSONS),

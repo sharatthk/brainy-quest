@@ -1,4 +1,4 @@
-import { viewStickers } from './views/progressCards.js';
+import { viewStickers } from './views/stickers.js';
 import { route, render } from './router.js';
 import { profile, onChange } from './store.js';
 import { currentStreak } from './shared/rewards.js';

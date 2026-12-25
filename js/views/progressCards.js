@@ -1,6 +1,5 @@
-// Daily quests and sticker book: the home quests card, the results-screen card, and the sticker book screen.
+// Daily quest and sticker cards: the home quests card, the trophy nudge and the results-screen card.
 import { h } from '../ui.js';
-import { screen } from './common.js';
 import { profile, save } from '../store.js';
 import { award, questUpdate } from '../shared/rewards.js';
 import { ensureQuests, questById, questText, ALL_DONE_BONUS } from '../shared/quests.js';
@@ -11,7 +10,6 @@ import { sfx } from '../shared/sound.js';
 
 const bar = pct => h('div', { class: 'qbar' }, h('div', { class: 'qbar-fill', style: { width: `${Math.round(pct * 100)}%` } }));
 
-// Home: today's three quests with progress.
 // Home: the trophy closest to unlocking, as a daily nudge ("🎯 2 more lessons for Sharp Eye").
 export function trophyNudge(p) {
   const n = nextTrophy(p);
@@ -23,6 +21,7 @@ export function trophyNudge(p) {
     h('span', { class: 'quest-reward' }, `${n.have}/${n.goal} · ${n.a.coins} 🪙`));
 }
 
+// Home: today's three quests with progress.
 export function questsCard(p) {
   const qs = ensureQuests(p, dayKey());
   save();
@@ -67,26 +66,4 @@ export function afterSessionCard() {
     pages.map(pg => h('div', { class: 'after-row page-done' }, h('span', {}, pg.emoji), h('b', {}, `${pg.title} page complete!`), h('small', {}, `+${PAGE_REWARD} 🪙`))),
     cheerNear ? h('a', { class: 'after-row near-trophy', href: '#/trophies' }, h('span', {}, near.a.emoji),
       h('b', {}, `Almost there! ${near.goal - near.have} more ${near.a.unit[near.goal - near.have === 1 ? 0 : 1]} for ${near.a.title}`), h('small', {}, `${near.have}/${near.goal}`)) : null);
-}
-
-// The sticker book: one page per theme; missing stickers show as a mystery slot.
-export function viewStickers() {
-  const p = profile();
-  stickersForStars(p, Math.random); // stars earned before stickers existed
-  completePages(p).forEach(() => award({ coins: PAGE_REWARD }));
-  save();
-  const s = ensureStickers(p);
-  const total = PAGES.reduce((n, pg) => n + pg.stickers.length, 0);
-  const main = screen({ title: 'Sticker Book', back: '#/' });
-  main.append(
-    h('div', { class: 'quest-head' }, h('div', {}, h('h2', {}, `📒 ${s.owned.length} of ${total} stickers`),
-      h('p', { class: 'muted' }, `Every star you earn gives you a new sticker. Fill a page for +${PAGE_REWARD} 🪙!`))),
-    ...PAGES.map(pg => {
-      const have = pg.stickers.filter(x => s.owned.includes(x)).length;
-      return h('section', { class: `card sticker-page ${have === pg.stickers.length ? 'full' : ''}` },
-        h('div', { class: 'sticker-head' }, h('h3', {}, `${pg.emoji} ${pg.title}`), h('small', { class: 'muted' }, have === pg.stickers.length ? 'Complete! ✅' : `${have}/${pg.stickers.length}`)),
-        h('div', { class: 'sticker-grid' }, pg.stickers.map(x => s.owned.includes(x)
-          ? h('span', { class: 'sticker' }, x)
-          : h('span', { class: 'sticker missing', 'aria-label': 'not found yet' }, '?'))));
-    }));
 }
