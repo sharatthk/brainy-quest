@@ -1302,6 +1302,47 @@ def t_shop_trophies_parent(f):
     f.check(data['profiles'][0]['name'] == 'Max', 'backup does not contain the player')
 
 
+def t_two_tabs(f):
+    """Two open tabs of one browser keep each other's progress, and a quiz is never interrupted."""
+    new_player(f, 'Ada')
+    b = f.ctx.new_page()
+    b.on('pageerror', lambda e: f.errors.append(f'second tab: {e}'))
+    b.goto(f.base + '#/math/play/practice/basic-count/1')
+    b.wait_for_selector('.stage .q-card')
+    question = b.locator('.stage .q-card').inner_text()
+    pill = lambda pg: pg.locator('#coin-count').inner_text()
+    # Tab A earns 500 coins while tab B is in a quiz.
+    f.page.evaluate("async () => { const s = await import('./js/store.js'); s.profile().coins += 500; s.save(); }")
+    try:
+        b.wait_for_function("document.getElementById('coin-count').textContent === '500'", timeout=3000)
+    except Exception:
+        f.bug(f'the quiz tab shows {pill(b)} coins, not the 500 earned in the other tab')
+    f.check(b.locator('.stage .q-card').inner_text() == question, 'the quiz changed when another tab saved')
+    b.evaluate("async () => { const s = await import('./js/store.js'); s.profile().coins += 3; s.save(); }")
+    f.check(cur_profile(f)['coins'] == 503, f"coins after both tabs saved: {cur_profile(f)['coins']} (expected 503)")
+    f.page.wait_for_function("document.getElementById('coin-count').textContent === '503'", timeout=3000)
+    # Both tabs on a menu, with different players: they settle instead of saving back and forth forever.
+    f.page.evaluate("async () => { const s = await import('./js/store.js'); s.createProfile('Bo', '🐼'); location.hash = '/profiles'; }")
+    f.page.wait_for_selector('.profile-btn')
+    b.goto(f.base + '#/')
+    b.wait_for_selector('.hero')
+    f.check('Ada' in b.locator('.hero').inner_text(), 'the second tab changed player')
+    f.goto('/')
+    f.wait_text('Hi, Bo!', '.hero')
+    for pg in (f.page, b):
+        pg.evaluate("window.__saves = 0; window.addEventListener('storage', () => window.__saves++)")
+    f.page.wait_for_timeout(1200)
+    n = f.page.evaluate('window.__saves') + b.evaluate('window.__saves')
+    f.check(n <= 4, f'the tabs keep saving back and forth ({n} saves in 1.2 s)')
+    # Removing a player in one tab takes the other tab off that player's screen.
+    b.goto(f.base + '#/math')
+    b.wait_for_selector('main.screen')
+    f.page.evaluate("async () => { const s = await import('./js/store.js'); s.deleteProfile(s.getState().profiles.find(p => p.name === 'Ada').id); }")
+    b.wait_for_function("location.hash === '#/profiles'", timeout=3000)
+    f.check([p['name'] for p in state(f)['profiles']] == ['Bo'], 'the removed player came back')
+    b.close()
+
+
 def t_persistence_routes(f):
     f.goto('/math', wait=None)
     f.page.wait_for_function("location.hash === '#/profiles'")
@@ -2211,6 +2252,7 @@ TESTS = [
     ('spelling', t_spelling),
     ('shop_trophies_parent', t_shop_trophies_parent),
     ('persistence_routes', t_persistence_routes),
+    ('two_tabs', t_two_tabs),
     ('buddy_gear_chest', t_buddy_gear_chest),
     ('new_math', t_new_math),
     ('quests_stickers', t_quests_stickers),
@@ -2248,7 +2290,8 @@ AFFECTS = [
     (r'^js/shared/(activity|gradeReport)\.js$', ['shop_trophies_parent']),
     (r'^js/views/(home|progressCards|stickers)\.js$', ['profiles', 'quests_stickers']),
     (r'^js/math/grades\.js$', ['profiles']),
-    (r'^js/sync/', ['persistence_routes']),
+    (r'^js/shared/mergeState\.js$', ['two_tabs']),
+    (r'^js/sync/', ['persistence_routes', 'two_tabs']),
     (r'^tests/e2e/oracle\.js$', MATH + LESSONS),
 ]
 
