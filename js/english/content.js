@@ -40,7 +40,7 @@ export const WC = (base, suf, word) => {
   const drop = base.slice(i), rest = word.slice(i);
   if (!rest.endsWith(suf)) throw new Error(`WC: ${word} does not end in ${suf}`);
   const add = rest.slice(0, rest.length - suf.length);
-  return `<span class="wc-row">${base} + ${suf} → <span class="wc anim" data-word="${word}">${base.slice(0, i)}${drop ? `<s class="wc-drop">${drop}</s>` : ''}${add ? `<b class="wc-add">${add}</b>` : ''}<span class="wc-suf">${suf}</span></span></span>`;
+  return `<span class="wc-row">${base} + ${suf} → <span class="wc anim" data-word="${word}">${base.slice(0, i)}${drop ? `<s class="wc-drop" aria-hidden="true">${drop}</s>` : ''}${add ? `<b class="wc-add">${add}</b>` : ''}<span class="wc-suf">${suf}</span></span></span>`;
 };
 
 export const ENGLISH_UNITS = [
@@ -679,7 +679,7 @@ export const ENGLISH_UNITS = [
     L('Describing words', `<p>An <b>adjective</b> describes a noun. It tells <b>what kind</b>, <b>which one</b>, or <b>how many</b>.</p><p><i>a <b>tiny brown</b> mouse, <b>three</b> puppies, <b>that</b> house</i></p><p>The articles <b>a, an, the</b> are adjectives too. Use <b>an</b> before a vowel sound: <i>an apple, an hour</i>.</p><p class="tip">Trick: an adjective answers "What kind?", "How many?" or "Which one?"</p>`),
     L('Comparing', `<p>Compare <b>two</b> things: add <b>-er</b> or use <b>more</b>: <i>taller, more beautiful</i>.</p><p>Compare <b>three or more</b>: add <b>-est</b> or use <b>most</b>: <i>tallest, most beautiful</i>.</p><p>Irregular: good → better → best, bad → worse → worst.</p><p>Short word ending consonant-vowel-consonant? Double it: big → bigger → biggest.</p>`),
   ], [
-    { t: 'tap', q: 'Tap the adjectives.', s: 'A tiny brown mouse hid in the old barn.', a: ['tiny', 'brown', 'old'], e: 'Tiny and brown describe the mouse; old describes the barn.' },
+    { t: 'tap', q: 'Tap the 3 adjectives that tell what kind.', s: 'A tiny brown mouse hid in the old barn.', a: ['tiny', 'brown', 'old'], e: 'Tiny and brown tell what kind of mouse. Old tells what kind of barn. A and the are adjectives too, but they do not tell what kind.' },
     { t: 'mc', q: 'Which word is an adjective?', c: ['fluffy', 'run', 'slowly', 'cloud'], a: 'fluffy', e: 'Fluffy describes what kind.' },
     { t: 'mc', q: 'This box is ___ than that one.', c: ['heavy', 'heavier', 'heaviest', 'more heavy'], a: 'heavier', e: 'Comparing two things adds -er: heavy becomes heavier.' },
     { t: 'mc', q: 'That was the ___ movie ever!', c: ['good', 'better', 'best', 'goodest'], a: 'best', e: 'Best compares more than two things: good, better, best. Ever means of all movies.' },

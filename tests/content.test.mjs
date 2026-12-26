@@ -492,11 +492,11 @@ test('lesson card bodies are template strings, so an apostrophe in the text can 
 
 test('WC shows each word + ending, and the finished word reads right', async () => {
   const { WC } = await import('../js/english/content.js');
-  const read = html => html.replace(/^.*?→ /, '').replace(/<s class="wc-drop">[^<]*<\/s>/g, '').replace(/<[^>]+>/g, '');
+  const read = html => html.replace(/^.*?→ /, '').replace(/<s class="wc-drop" aria-hidden="true">[^<]*<\/s>/g, '').replace(/<[^>]+>/g, '');
   for (const [b, x, w] of [['make', 'ing', 'making'], ['hope', 'ed', 'hoped'], ['hop', 'ing', 'hopping'], ['baby', 'es', 'babies'], ['knife', 's', 'knives'], ['help', 'ful', 'helpful']]) {
     assert.equal(read(WC(b, x, w)), w, `${b} + ${x}`);
   }
-  assert.match(WC('hope', 'ed', 'hoped'), /<s class="wc-drop">e<\/s>/, 'hope + ed drops the e');
+  assert.match(WC('hope', 'ed', 'hoped'), /<s class="wc-drop" aria-hidden="true">e<\/s>/, 'hope + ed drops the e');
   assert.match(WC('hop', 'ing', 'hopping'), /<b class="wc-add">p<\/b>/, 'hop + ing adds a p');
   assert.throws(() => WC('cat', 'ing', 'cats'));
 });
