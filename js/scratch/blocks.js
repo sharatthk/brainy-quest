@@ -97,7 +97,6 @@ export function script(lines, label = '') {
 }
 
 // Plain words for read-aloud and checks: brackets and :: markers removed.
-export const scriptText = lines => lines.map(l => l.trim().replace(/^\w+ /, '').replace(/\s*::\s*\w+/g, '').replace(/ v\]/g, ']').replace(/[()[\]<>]/g, '')).join('. ');
 
 // A shared Scratch project link, cleaned to https://scratch.mit.edu/projects/<number>/, or null for anything else
 // (the editor or fullscreen URL is cleaned too; other sites or scripts give null). Used for "Make it in Scratch" so grown-ups can open the project.
