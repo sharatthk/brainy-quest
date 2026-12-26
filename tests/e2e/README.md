@@ -47,6 +47,7 @@ Exit code 1 if any test fails. Old code for comparison: `git -C <repo> archive <
 | shop_trophies_parent | buy buddy + theme, not-enough-coins toast, persistence, Space theme, trophies, grown-ups gate, settings, backup download |
 | persistence_routes | no-player redirect, coins / attempts survive reload, unknown and invalid routes fall back |
 | two_tabs | two open tabs keep each other's progress, a quiz is not interrupted, tabs with different players settle, a removed player's tab leaves |
+| save_and_restore | a full or blocked browser storage never freezes a quiz, Practice the gaps ends after its only gap closes, Restore backup refuses bad files and asks first |
 | buddy_gear_chest | buddy on home (stage, bar, name, mood), rename, session buddy bubbles, grow to Baby modal, gear shop (buy / wear two items together / tap to take off / save and wear an outfit / No gear), Space theme bubbles + chest |
 | new_math | Big Numbers, Algebra and percents of big numbers: every skill at ★/★★/★★★, a miss per skill waits for Got it, `5M`-style answers |
 | quests_stickers | 3 daily quests on home, finishing all of them in one session, quest and sticker rows on results, sticker book (72 slots), Stickers card, Dress up quest (link to the shop, done after wearing 2 things) |

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mergeState, patchInPlace } from '../js/shared/mergeState.js';
+import { readBackup } from '../js/store.js';
 
 const copy = x => structuredClone(x);
 const start = () => ({
@@ -68,4 +69,13 @@ test('new progress is copied into the objects an open screen already holds', () 
   assert.equal(p.coins, 7);
   assert.equal(p.math.skills.add, skill);
   assert.deepEqual(skill, { stars: 2 });
+});
+
+test('a backup is checked before anything is replaced', () => {
+  const good = readBackup(JSON.stringify({ profiles: [{ id: 'a', name: 'Ada', xp: 40 }] }));
+  assert.deepEqual([good.profiles[0].name, good.profiles[0].coins, good.lists], ['Ada', 0, []]);
+  assert.throws(() => readBackup('{"profiles":[]}'), /no players/);
+  for (const bad of ['', 'hello', 'null', '[]', '{}', '{"profiles":"x"}', '{"profiles":[null]}', '{"profiles":[{}]}']) {
+    assert.throws(() => readBackup(bad), /not a Brainy Quest backup/, bad);
+  }
 });
