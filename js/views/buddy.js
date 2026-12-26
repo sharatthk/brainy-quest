@@ -109,7 +109,7 @@ export function celebrateGrowth(anchor, delay = 1400) {
       h('h2', {}, `${b.name} grew into a ${st.name}!`),
       h('p', { class: 'muted' }, now === STAGES.length - 1 ? 'The very top! You are both legends. 🌟' : 'Keep learning to help your buddy grow even more.'),
       h('div', { class: 'stack' }, h('button', { class: 'btn big', onclick: () => close() }, 'Hooray! 🎉')));
-  }, 1400);
+  }, delay);
   return true;
 }
 
