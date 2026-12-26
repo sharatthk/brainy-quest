@@ -8,7 +8,7 @@ import { newCard, grade, isDue, cardStatus, currentTier } from '../shared/master
 import { award, recordAnswer, finishSession, starUp } from '../shared/rewards.js';
 import { sfx } from '../shared/sound.js';
 import { speak, speechSupported, stopSpeaking } from '../shared/speech.js';
-import { shuffle, uid } from '../shared/util.js';
+import { shuffle, uid, dayKey } from '../shared/util.js';
 import { render as rerender } from '../router.js';
 
 const SESSION = 10;
@@ -102,7 +102,7 @@ export const reportedWords = (p = profile()) => Object.values(p.spelling.reports
 function toggleReport(list, w) {
   const all = (profile().spelling.reports ||= {}), k = reportKey(list.id, w.w);
   if (all[k]) delete all[k];
-  else all[k] = { list: list.id, listName: list.name, w: w.w, day: new Date().toISOString().slice(0, 10) };
+  else all[k] = { list: list.id, listName: list.name, w: w.w, day: dayKey() };
   save();
   return !!all[k];
 } // missed words added to the front of a regular meaning quiz
