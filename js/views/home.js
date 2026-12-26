@@ -1,5 +1,5 @@
 // Hub screen and player profiles.
-import { h, onEnter } from '../ui.js';
+import { h, onEnter, shake } from '../ui.js';
 import { screen } from './common.js';
 import { profile, getState, createProfile, switchProfile } from '../store.js';
 import { GRADES, gradeName } from '../math/grades.js';
@@ -83,8 +83,7 @@ export function viewProfiles() {
   const create = () => {
     if (!name.value.trim()) {
       name.focus();
-      name.classList.add('shake');
-      setTimeout(() => name.classList.remove('shake'), 400);
+      shake(name);
       return;
     }
     createProfile(name.value.trim(), avatar, grade);

@@ -1,5 +1,5 @@
 // Grown-ups corner: progress report, trouble spots, settings, backup.
-import { h, toast, onEnter } from '../ui.js';
+import { h, toast, onEnter, shake } from '../ui.js';
 import { screen, stars } from './common.js';
 import { profile, save, getState, exportData, readBackup, restoreBackup, deleteProfile } from '../store.js';
 import { SKILLS, UNITS, skillById, gapSkills } from '../math/skills.js';
@@ -232,8 +232,7 @@ function gate() {
       unlockedUntil = Date.now() + 10 * 60e3;
       rerender();
     } else {
-      inp.classList.add('shake');
-      setTimeout(() => inp.classList.remove('shake'), 400);
+      shake(inp);
     }
   };
   onEnter(inp, check);
