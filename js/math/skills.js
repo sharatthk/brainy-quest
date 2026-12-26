@@ -6,7 +6,7 @@ import { MIDDLE_UNITS, MIDDLE_SKILLS } from './middle.js';
 import { MIDDLE2_SKILLS } from './middle2.js';
 import { EARLY_UNITS, EARLY_SKILLS } from './early.js';
 import { gradeOf, playerGrade, belowGrade } from './grades.js';
-import { recentAccuracy } from '../shared/mastery.js';
+import { recentAccuracy, needsPractice } from '../shared/mastery.js';
 
 export const COL = ['ones', 'tens', 'hundreds', 'thousands', 'ten-thousands', 'hundred-thousands'];
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -1215,6 +1215,6 @@ export function gapSkills(p) {
   const tried = SKILLS.filter(s => recs[s.id]?.attempts);
   const gaps = g
     ? tried.filter(s => gradeOf(s) < g && (recs[s.id].stars || 0) < 2)
-    : tried.filter(s => recs[s.id].attempts >= 5 && (recentAccuracy(recs[s.id]) ?? 1) < 0.7);
+    : tried.filter(s => needsPractice(recs[s.id]));
   return gaps.sort((a, b) => recs[b.id].attempts - recs[a.id].attempts);
 }

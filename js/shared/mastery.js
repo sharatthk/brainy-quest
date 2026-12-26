@@ -57,3 +57,6 @@ export function cardStatus(card) {
   if (!card || !card.seen) return 'new';
   return card.box >= MASTERED_BOX ? 'mastered' : 'learning';
 }
+
+// Minimum evidence and recent accuracy used by both gap and parent reports.
+export const needsPractice = rec => !!rec && rec.attempts >= 5 && (recentAccuracy(rec) ?? 1) < 0.7;
