@@ -1208,6 +1208,19 @@ def t_spelling(f):
     f.check(state(f)['lists'] == [], 'deleted list still stored')
 
 
+def t_theme_color(f):
+    new_player(f, 'Max')
+    set_profile_fields(f, coins=600)
+    f.goto('/shop')
+    for theme in ['Ocean', 'Forest', 'Candy', 'Space', 'Sunny']:
+        f.page.locator('.shop-item', has_text=theme).click()
+        f.check(f.page.evaluate('document.documentElement.dataset.theme') == theme.lower(), f'{theme} not applied')
+        token = '--bg' if theme == 'Space' else '--brand2'
+        color = f.page.evaluate("key => getComputedStyle(document.documentElement).getPropertyValue(key).trim()", token)
+        f.check(color and f.page.locator('meta[name="theme-color"]').get_attribute('content') == color,
+                f'browser bar did not follow {theme}')
+
+
 def t_shop_trophies_parent(f):
     new_player(f, 'Max')
     set_profile_fields(f, coins=500)  # setup shortcut: give coins through localStorage (documented in README)
@@ -2250,6 +2263,7 @@ TESTS = [
     ('english', t_english),
     ('sharp_eye', t_sharp_eye),
     ('spelling', t_spelling),
+    ('theme_color', t_theme_color),
     ('shop_trophies_parent', t_shop_trophies_parent),
     ('persistence_routes', t_persistence_routes),
     ('two_tabs', t_two_tabs),
@@ -2285,7 +2299,7 @@ AFFECTS = [
     (r'^js/shared/teach\.js$', MATH + LESSONS),
     (r'^js/shared/(quests|stickers)\.js$', ['quests_stickers']),
     (r'^js/(shared/(buddy|chest)|views/(buddy|chest))\.js$', ['buddy_gear_chest']),
-    (r'^js/views/(shop|parent|syncCard)\.js$', ['shop_trophies_parent']),
+    (r'^js/views/(shop|parent|syncCard)\.js$', ['shop_trophies_parent', 'theme_color']),
     (r'^js/shared/(achievements|rewards)\.js$', ['shop_trophies_parent', 'quests_stickers']),
     (r'^js/shared/(activity|gradeReport)\.js$', ['shop_trophies_parent']),
     (r'^js/views/(home|progressCards|stickers)\.js$', ['profiles', 'quests_stickers']),

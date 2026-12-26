@@ -7,6 +7,7 @@
   --line: rgba(43, 33, 64, 0.12);
   --brand: #e87500;
   --brand2: #ffb703;
+  --browser-bar: var(--brand2);
   --brand-ink: #ffffff;
   --brand-text: color-mix(in srgb, var(--brand) 75%, var(--ink)); /* brand-colored text: stays readable on cards in every theme */
   --good: #22a861;
@@ -27,6 +28,7 @@
 [data-theme="forest"] { --bg: #eefbea; --bg2: #ccefc3; --brand: #2a9548; --brand2: #80ed99; }
 [data-theme="candy"] { --bg: #fff0f7; --bg2: #ffd3e9; --brand: #e93d93; --brand2: #ff99c8; }
 [data-theme="space"] {
+  --browser-bar: var(--bg);
   --bg: #15122c; --bg2: #2a2456; --card: #221d47; --ink: #f3f0ff; --muted: #b9b1e3; --line: rgba(255, 255, 255, 0.14);
   --brand: #8f6bff; --brand2: #5ee6ff; --eng: #b38bff; --good-bg: #173d2c; --bad-bg: #4a1d24; --warn-bg: #4a3d14;
   --shadow: 0 4px 0 rgba(0, 0, 0, 0.35), 0 10px 24px rgba(0, 0, 0, 0.3);

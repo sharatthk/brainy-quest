@@ -63,9 +63,16 @@ route('/stickers', needProfile(viewStickers), { menu: true });
 route('/parent', needProfile(viewParent), { menu: true });
 
 let lastCoins = null;
+let lastTheme = null;
 function syncChrome() {
   const p = profile();
-  document.documentElement.dataset.theme = p?.theme || 'sunny';
+  const theme = p?.theme || 'sunny';
+  if (theme !== lastTheme) {
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--browser-bar').trim();
+    lastTheme = theme;
+  }
   const el = document.getElementById('coin-count');
   if (el && p && lastCoins !== p.coins) {
     el.textContent = p.coins;
