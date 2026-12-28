@@ -60,19 +60,29 @@ export function starUp(subject, id, from, to) {
   save();
 }
 
-export function recordAnswer(ok, combo) {
+export function recordAnswer(ok, combo, reward = {}) {
   const p = profile();
   p.stats.answered++;
   if (ok) p.stats.correct++;
   p.stats.bestCombo = Math.max(p.stats.bestCombo, combo);
   logDay(p, dayKey(), { answered: 1, correct: ok ? 1 : 0 });
-  save();
-  if (ok) questUpdate({ type: 'combo', combo });
+  // Include the quest payout in the same synchronous write as the answer.
+  const bonus = ok ? applyQuest({ type: 'combo', combo }).coins : 0;
+  const coins = (reward.coins || 0) + bonus;
+  if (coins || reward.xp) award({ coins, xp: reward.xp });
+  else save();
 }
 
 // Feed an event to today's quests and pay for any that got done. Finishing all three adds
 // a bonus and a sticker (kept in stickers.pending until a results screen shows it).
 export function questUpdate(event) {
+  const { done, allDone, coins } = applyQuest(event);
+  if (coins) award({ coins });
+  else save();
+  return { done, allDone };
+}
+
+function applyQuest(event) {
   const p = profile();
   const { done, allDone } = questEvent(p, dayKey(), event);
   if (allDone) {
@@ -80,9 +90,7 @@ export function questUpdate(event) {
     s.pending = [...(s.pending || []), ...giveStickers(p, 1, Math.random)];
   }
   const coins = done.reduce((sum, q) => sum + q.coins, 0) + (allDone ? ALL_DONE_BONUS : 0);
-  save();
-  if (coins) award({ coins });
-  return { done, allDone };
+  return { done, allDone, coins };
 }
 
 function touchStreak(p) {
