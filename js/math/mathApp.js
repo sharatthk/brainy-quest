@@ -9,7 +9,7 @@ import { buildQuestion, isEmptyAnswer } from './question.js';
 import { genAt, tiersOf, tierLabel } from './tiers.js';
 import { runGuided } from './guided.js';
 import { runWalk } from './walk.js';
-import { award, recordAnswer, finishSession, starUp } from '../shared/rewards.js';
+import { recordAnswer, finishSession, starUp } from '../shared/rewards.js';
 import { sfx } from '../shared/sound.js';
 import { render as rerender } from '../router.js';
 import { pick, seeded } from '../shared/util.js';
@@ -311,7 +311,6 @@ export function viewPlay({ mode, skill: skillId, tier: tierParam }) {
     answered++;
     const r = rec(item.skill.id);
     if (!wasGuided) record(r, ok, diag?.tag);
-    save();
     if (ok) {
       correct++;
       if (!item.retry) firstTry++;
@@ -319,10 +318,11 @@ export function viewPlay({ mode, skill: skillId, tier: tierParam }) {
       const c = 1 + (combo % 5 === 0 ? 2 : 0);
       coins += c;
       xp += 2;
-      award({ coins: c, xp: 2 });
+      recordAnswer(true, combo, { coins: c, xp: 2 });
       cheer(anchor, c, combo);
     } else {
       combo = 0;
+      recordAnswer(false, combo);
       sfx.wrong();
       if (requeues < 3) {
         requeues++;
@@ -334,7 +334,6 @@ export function viewPlay({ mode, skill: skillId, tier: tierParam }) {
         queue.push(retry);
       }
     }
-    recordAnswer(ok, combo);
     f.setCombo(combo);
     f.react(ok, combo);
     f.setProgress(answered, planned);
