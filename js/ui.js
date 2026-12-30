@@ -73,3 +73,16 @@ export function pop(anchor, text) {
   document.body.append(el);
   setTimeout(() => el.remove(), 1100);
 }
+
+// Restart feedback on repeated attempts; an older timeout must not end a newer shake.
+const shakeTimers = new WeakMap();
+export function shake(element) {
+  clearTimeout(shakeTimers.get(element));
+  element.classList.remove('shake');
+  void element.offsetWidth;
+  element.classList.add('shake');
+  shakeTimers.set(element, setTimeout(() => {
+    element.classList.remove('shake');
+    shakeTimers.delete(element);
+  }, 400));
+}

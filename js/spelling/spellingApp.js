@@ -1,5 +1,5 @@
 // Spelling Bee: spaced-repetition practice, Bee Challenge (3 lives), word hive, list import.
-import { h, modal, toast, onEnter, advanceDelay } from '../ui.js';
+import { h, modal, toast, onEnter, advanceDelay, shake } from '../ui.js';
 import { screen, sessionFrame, resultsView, cheer, praise, stars, starText, TIER_NAMES } from '../views/common.js';
 import { profile, save, getState } from '../store.js';
 import { BUILTIN_LISTS, meaningsReady, loadMeanings, loadedMeaning } from './words.js';
@@ -312,8 +312,7 @@ export function viewPractice({ list: listId, tier: tierParam }) {
               sfx.click();
               go();
             } else {
-              fix.classList.add('shake');
-              setTimeout(() => fix.classList.remove('shake'), 400);
+              shake(fix);
             }
           });
           fb.replaceChildren(h('div', { class: 'fb bad' },

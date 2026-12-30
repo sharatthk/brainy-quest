@@ -1,5 +1,5 @@
 // Buddy pet views: the face (with stage and gear), the home panel, session reactions and growing up.
-import { h, modal, toast, onEnter } from '../ui.js';
+import { h, modal, toast, onEnter, shake } from '../ui.js';
 import { profile, save } from '../store.js';
 import { STAGES, ensureBuddy, buddyFood, stageFor, stageProgress, mood, reaction, gearSlot, wornList, wearItem } from '../shared/buddy.js';
 import { dayKey } from '../shared/util.js';
@@ -49,8 +49,7 @@ function renameBuddy(after) {
   const done = () => {
     const name = input.value.trim();
     if (!name) {
-      input.classList.add('shake');
-      setTimeout(() => input.classList.remove('shake'), 400);
+      shake(input);
       return input.focus();
     }
     b.name = name;
