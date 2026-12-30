@@ -46,6 +46,7 @@ Exit code 1 if any test fails. Old code for comparison: `git -C <repo> archive <
 | spelling | list cards + tier picker links, Practice (right, wrong, type it once, second try), Bee Challenge (earn ★, then lose 3 lives; lose at once on ★★), word hive search + modal, import / delete list |
 | shop_trophies_parent | buy buddy + theme, not-enough-coins toast, persistence, Space theme, trophies, grown-ups gate, settings, backup download |
 | persistence_routes | no-player redirect, coins / attempts survive reload, unknown and invalid routes fall back |
+| offline | first visit in a fresh browser with the service worker on, then no network: the app opens, makes a player and starts a quiz; back online a changed page shows at once |
 | two_tabs | two open tabs keep each other's progress, a quiz is not interrupted, tabs with different players settle, a removed player's tab leaves |
 | save_and_restore | a full or blocked browser storage never freezes a quiz, Practice the gaps ends after its only gap closes, Restore backup refuses bad files and asks first |
 | buddy_gear_chest | buddy on home (stage, bar, name, mood), rename, session buddy bubbles, grow to Baby modal, gear shop (buy / wear two items together / tap to take off / save and wear an outfit / No gear), Space theme bubbles + chest |

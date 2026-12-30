@@ -8,7 +8,7 @@ Usage (see README.md):
   /usr/bin/python3 bq_regression.py --viewport phone --only math_practice_tiers,spelling
   /usr/bin/python3 bq_regression.py --parallel            # one process per viewport
 """
-import argparse, json, mimetypes, pathlib, re, subprocess, sys, time, traceback
+import argparse, functools, http.server, json, mimetypes, pathlib, re, subprocess, sys, threading, time, traceback
 from playwright.sync_api import sync_playwright, expect
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -1391,6 +1391,73 @@ def t_save_and_restore(f):
     f.check(names() == ['Zoe'], f'players after a restore: {names()}')
 
 
+def t_offline(f):
+    """First visit in a fresh browser, then no network: the app opens and plays. Back online, a changed page shows up at once.
+    Needs the service worker, which the other flows block, so it has its own browser context and its own small server."""
+    root = pathlib.Path(f.args.dir or HERE.parents[1]).resolve()
+    site = {'title': 'Brainy Quest', 'up': True}
+
+    class Handler(http.server.SimpleHTTPRequestHandler):
+        def do_GET(self):
+            if not site['up']:
+                return self.connection.close()
+            if self.path.split('?')[0] in ('/', '/index.html'):
+                body = (root / 'index.html').read_text().replace('<title>Brainy Quest</title>', f"<title>{site['title']}</title>").encode()
+                self.send_response(200)
+                self.send_header('content-type', 'text/html')
+                self.send_header('content-length', str(len(body)))
+                self.end_headers()
+                return self.wfile.write(body)
+            super().do_GET()
+
+        def log_message(self, *a):
+            pass
+
+    class Server(http.server.ThreadingHTTPServer):
+        daemon_threads = True
+
+        def handle_error(self, *a):  # a connection closed on purpose while "offline"
+            pass
+
+    srv = Server(('127.0.0.1', 0), functools.partial(Handler, directory=str(root)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    ctx = f.ctx.browser.new_context(service_workers='allow', **VIEWPORTS[f.vp])
+    try:
+        page, errors = ctx.new_page(), []
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        base = f'http://localhost:{srv.server_address[1]}/'
+        page.goto(base)
+        page.wait_for_selector('main.screen')
+        page.evaluate('navigator.serviceWorker.ready.then(() => 1)')
+        page.wait_for_function('navigator.serviceWorker.controller !== null', timeout=10000)
+        site['up'] = False
+        for path, want in (('', 'main.screen'), ('#/profiles', '.avatar-pick')):
+            page.goto(base + path)
+            page.reload()
+            page.wait_for_selector(want, timeout=8000)
+        page.get_by_placeholder('Your name').fill('Offline')
+        page.locator('.avatar-pick button').first.click()
+        page.get_by_role('button', name="Let's go").click()
+        page.wait_for_selector('.hero')
+        for path, want in (('#/math/play/practice/basic-add/1', '.stage .q-card'), ('#/english/unit/abc', '.lesson'), ('#/spelling/words/starter-0', 'main.screen')):
+            page.goto(base + path)
+            page.reload()
+            page.wait_for_selector(want, timeout=8000)
+        font = page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--brand').trim()")
+        f.check(font, 'the styles are missing offline')
+        f.shots.mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=str(f.shots / f'{f.name}-offline.png'))
+        site.update(up=True, title='New version')
+        page.goto(base)
+        page.reload()
+        page.wait_for_selector('main.screen')
+        f.check(page.title() == 'New version', f'a new version does not show on a refresh: {page.title()}')
+        f.check(not errors, f'errors: {errors}')
+    finally:
+        ctx.close()
+        srv.shutdown()
+
+
 def t_persistence_routes(f):
     f.goto('/math', wait=None)
     f.page.wait_for_function("location.hash === '#/profiles'")
@@ -2313,6 +2380,7 @@ TESTS = [
     ('spelling', t_spelling),
     ('shop_trophies_parent', t_shop_trophies_parent),
     ('persistence_routes', t_persistence_routes),
+    ('offline', t_offline),
     ('two_tabs', t_two_tabs),
     ('save_and_restore', t_save_and_restore),
     ('buddy_gear_chest', t_buddy_gear_chest),
@@ -2353,6 +2421,7 @@ AFFECTS = [
     (r'^js/views/(home|progressCards|stickers)\.js$', ['profiles', 'quests_stickers']),
     (r'^js/math/grades\.js$', ['profiles']),
     (r'^js/shared/mergeState\.js$', ['two_tabs']),
+    (r'^sw\.js$', ['offline', 'smoke']),
     (r'^js/sync/', ['persistence_routes', 'two_tabs']),
     (r'^tests/e2e/oracle\.js$', MATH + LESSONS),
 ]
