@@ -507,3 +507,13 @@ test('every lesson unit has at least one tip or trick for the guide to say', asy
     assert.ok(u.lessons.some(l => /class="tip"/.test(l.body)), `${subj.id}/${u.id} has no tip`);
   }
 });
+
+test('units kids meet first have 12 questions, and the units where Quiz and Expert are the same only get fewer', async () => {
+  const { SUBJECTS } = await import('../js/lessons/subjects.js');
+  const units = SUBJECTS.flatMap(s => s.units);
+  for (const [subject, section] of [['english', 'basics'], ['scratch', 'start']]) {
+    for (const u of SUBJECTS.find(s => s.id === subject).units.filter(x => x.section === section)) assert.ok(u.questions.length >= 12, `${u.id}: ${u.questions.length} questions`);
+  }
+  const same = units.filter(u => u.questions.length <= LESSON_TIERS[1].count).map(u => u.id);
+  assert.ok(same.length <= 49, `${same.length} units ask the same questions in Quiz and Expert (was 49): give new units at least 12`);
+});

@@ -58,6 +58,9 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'Which word comes first: "ball" or "bed"?', c: ['ball', 'bed'], a: 'ball', e: 'Both start with b, so look at the second letter: a comes before e.' },
     { t: 'fill', q: 'Write the missing vowel.', s: 'The vowels are a, e, i, o and ___.', a: ['u'], e: 'The five vowels are a, e, i, o, u.' },
     { t: 'tap', q: 'Tap the word that starts with a vowel.', s: 'My cat ate the fish.', a: ['ate'], e: 'Ate starts with a, a vowel.' },
+    { t: 'mc', q: 'Which letter comes right before "h"?', c: ['f', 'g', 'i', 'j'], a: 'g', e: 'Say the alphabet: f, g, h. The letter right before h is g.' },
+    { t: 'mc', q: 'How many vowels are in the word "rabbit"?', c: ['1', '2', '3', '4'], a: '2', e: 'R-a-b-b-i-t: the vowels are a and i, so there are 2.' },
+    { t: 'tap', q: 'Tap the word that comes first in ABC order.', s: 'We saw lions and bears.', a: ['and'], e: 'And starts with a, the first letter of the alphabet.' },
   ]),
   U('rhymes', 'basics', 'Rhyming Words', '🎵', [
     L('What is a rhyme?', `<p>Words <b>rhyme</b> when they end with the same sound.</p><ul><li>c<b>at</b>, h<b>at</b>, b<b>at</b></li><li>s<b>un</b>, f<b>un</b>, r<b>un</b></li></ul><p class="tip">Say the words out loud and listen to the end.</p>`),
@@ -72,6 +75,9 @@ export const ENGLISH_UNITS = [
     { t: 'mc', q: 'Which word rhymes with "night"?', c: ['kite', 'nice', 'knit', 'note'], a: 'kite', e: 'Night and kite end with the same sound, even though they are spelled differently.' },
     { t: 'fill', q: 'Finish the rhyme.', s: 'The cat sat on the ___.', a: ['mat', 'hat', 'bat', 'rat'], e: 'Mat rhymes with cat and sat.' },
     { t: 'tap', q: 'Tap the word that rhymes with "fox".', s: 'The toy is in a box.', a: ['box'], e: 'Fox and box both end with "ox".' },
+    { t: 'mc', q: 'Which word rhymes with "tree"?', c: ['tray', 'try', 'bee', 'trip'], a: 'bee', e: 'Tree and bee both end with the long "ee" sound.' },
+    { t: 'mc', q: 'Which pair does NOT rhyme?', c: ['ring / sing', 'ball / tall', 'book / boot', 'hop / top'], a: 'book / boot', e: 'Book ends with a k sound and boot ends with a t sound, so they do not rhyme.' },
+    { t: 'fill', q: 'Finish the rhyme.', s: 'I see a bug under the ___.', a: ['rug', 'mug', 'jug'], e: 'Rug rhymes with bug: both end with "ug".' },
   ]),
   U('naming-doing', 'basics', 'Naming & Doing Words', '🐶', [
     L('Naming words', `<p><b>Naming words</b> (nouns) name a person, an animal, a place or a thing.</p><p><i>mom, dog, park, ball</i></p>`),
@@ -86,6 +92,9 @@ export const ENGLISH_UNITS = [
     { t: 'tap', q: 'Tap the two naming words.', s: 'The boy kicks the ball.', a: ['boy', 'ball'], e: 'Boy is a person and ball is a thing.' },
     { t: 'mc', q: 'In "Mom cooks dinner," what is the doing word?', c: ['Mom', 'cooks', 'dinner'], a: 'cooks', e: 'The doing word is the action. Cooking is what Mom does, so cooks is the doing word.' },
     { t: 'fill', q: 'Write a doing word.', s: 'Fish can ___ in the water.', a: ['swim'], e: 'A doing word is an action. Swimming is what fish do in water: Fish can swim.' },
+    { t: 'mc', q: 'Which word names a person?', c: ['sleep', 'teacher', 'green', 'under'], a: 'teacher', e: 'A naming word can name a person. A teacher is a person.' },
+    { t: 'tap', q: 'Tap the doing word.', s: 'We climb the tall tree.', a: ['climb'], e: 'Climb tells what we do. Tree is a naming word.' },
+    { t: 'mc', q: 'Which word finishes the sentence? "The baby ___."', c: ['chair', 'cries', 'blue', 'milk'], a: 'cries', e: 'The sentence needs a doing word. Cries tells what the baby does.' },
   ]),
   U('one-many', 'basics', 'One or More?', '🍎', [
     L('Adding -s', `<p>When there is <b>more than one</b>, we usually add <b>-s</b>.</p><p><i>one cat → two cats</i><br><i>one book → three books</i></p>`),
@@ -100,6 +109,9 @@ export const ENGLISH_UNITS = [
     { t: 'fill', q: 'Write the word for more than one.', s: 'One fox, two ___.', a: ['foxes'], e: 'Fox ends in x, so add -es.' },
     { t: 'tap', q: 'Tap the word that means more than one.', s: 'I see three birds.', a: ['birds'], e: 'Birds ends in -s: more than one bird.' },
     { t: 'mc', q: 'One bench, two ___', c: ['benchs', 'benches', 'bench', 'benchies'], a: 'benches', e: 'Bench ends in ch, so add -es.' },
+    { t: 'mc', q: 'One brush, four ___', c: ['brushs', 'brush', 'brushes', 'brushies'], a: 'brushes', e: 'Brush ends in sh, so add -es: brushes.' },
+    { t: 'mc', q: 'Which word needs -es, not just -s?', c: ['apple', 'lunch', 'bird', 'shoe'], a: 'lunch', e: 'Lunch ends in ch, so it becomes lunches. The others just add -s.' },
+    { t: 'fill', q: 'Write the word for more than one.', s: 'One class, two ___.', a: ['classes'], e: 'Class ends in s, so add -es: classes.' },
   ]),
   U('first-sentences', 'basics', 'My First Sentences', '✍️', [
     L('What is a sentence?', `<p>A <b>sentence</b> tells a whole idea.</p><p><i>The cat is sleeping.</i> ✅<br><i>the cat</i> ❌ (what about the cat?)</p>`),
@@ -114,6 +126,9 @@ export const ENGLISH_UNITS = [
     { t: 'fill', q: 'Write the missing end mark.', s: 'The sun is hot___', a: ['.', '!'], e: 'It tells something, so it ends with a period (or ! if it is exciting).' },
     { t: 'mc', q: 'Which sentence shows strong feeling?', c: ['I see a bug.', 'Is that a bug?', 'Wow, a giant bug!', 'the bug'], a: 'Wow, a giant bug!', e: 'An exclamation mark shows strong feeling.' },
     { t: 'mc', q: 'What does every sentence start with?', c: ['a capital letter', 'a lowercase letter', 'a period or a comma', 'a number or a dash'], a: 'a capital letter', e: 'Sentences always start with a capital letter.' },
+    { t: 'mc', q: 'Which one is NOT a whole sentence?', c: ['Birds can fly.', 'My little brother', 'I like soup.', 'Sam is happy.'], a: 'My little brother', e: 'What about my little brother? The words name someone but do not tell a whole idea.' },
+    { t: 'mc', q: 'Which question is written correctly?', c: ['can you swim?', 'Can you swim?', 'Can you swim.', 'can you swim'], a: 'Can you swim?', e: 'It starts with a capital letter and ends with a question mark.' },
+    { t: 'fill', q: 'Write the missing end mark.', s: 'Where are you going___', a: ['?'], e: 'The sentence asks something, so it ends with a question mark.' },
   ]),
   U('opposites', 'basics', 'Opposites', '↔️', [
     L('What are opposites?', `<p><b>Opposites</b> are words that mean very different things.</p><ul><li>big ↔ small</li><li>hot ↔ cold</li><li>up ↔ down</li><li>happy ↔ sad</li></ul>`),
@@ -128,6 +143,9 @@ export const ENGLISH_UNITS = [
     { t: 'fill', q: 'Write the opposite.', s: 'The elephant is big. The mouse is ___.', a: ['small', 'little', 'tiny'], e: 'Small is the opposite of big.' },
     { t: 'fill', q: 'Write the opposite.', s: 'Ice is cold. Fire is ___.', a: ['hot'], e: 'Hot is the opposite of cold.' },
     { t: 'tap', q: 'Tap the opposite of "dry".', s: 'My socks are wet from the rain.', a: ['wet'], e: 'Wet and dry are opposites.' },
+    { t: 'mc', q: 'What is the opposite of "full"?', c: ['heavy', 'empty', 'round', 'big'], a: 'empty', e: 'A full cup has a lot in it. An empty cup has nothing in it.' },
+    { t: 'mc', q: 'Which pair are NOT opposites?', c: ['loud / quiet', 'near / far', 'small / tiny', 'in / out'], a: 'small / tiny', e: 'Small and tiny mean almost the same thing, so they are not opposites.' },
+    { t: 'tap', q: 'Tap the opposite of "old".', s: 'She rides a new bike fast.', a: ['new'], e: 'New and old are opposites. Fast is the opposite of slow.' },
   ]),
 
   // ---------------- Word Sounds (phonics: how letters make sounds) ----------------

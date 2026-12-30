@@ -897,7 +897,7 @@ def t_english(f):
     n = play_eng(f, unit)
     t = results_text(f)
     f.shot('expert-results')
-    f.check(n == 9 and '★★★ earned' in t, f'Expert results ({n} q): {t!r}')
+    f.check(n == 12 and '★★★ earned' in t, f'Expert results ({n} q): {t!r}')
     # Deliberately miss 3 of 8 in another unit's Quiz.
     f.goto('/english/quiz/rhymes/2', wait='.stage .q-card')
     play_eng(f, 'rhymes', wrong=(0, 2, 4))

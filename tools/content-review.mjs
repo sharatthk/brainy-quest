@@ -22,6 +22,7 @@ import { answerText } from '../js/math/skills.js';
 import { seeded } from '../js/shared/util.js';
 import { stepBlank, givenNumbers } from '../js/math/walk.js';
 import { SUBJECTS } from '../js/lessons/subjects.js';
+import { LESSON_TIERS } from '../js/lessons/tiers.js';
 import { BUILTIN_LISTS, loadMeanings } from '../js/spelling/words.js';
 
 const args = process.argv.slice(2);
@@ -155,6 +156,9 @@ function python(code) {
 
 function reviewLessons() {
   let shortE = 0, weak = 0;
+  // Too few questions: the Quiz asks all of them, so Expert is the same quiz with a stricter pass mark.
+  const quizSize = LESSON_TIERS[1].count, small = SUBJECTS.flatMap(s => s.units).filter(u => (!onlyUnits || onlyUnits.includes(u.id)) && u.questions.length <= quizSize);
+  if (small.length) console.log(`INFO  ${small.length} units have ${quizSize} questions or fewer, so Quiz and Expert ask the same ones (aim for 12): ${small.map(u => `${u.id} ${u.questions.length}`).join(', ')}.`);
   for (const subj of SUBJECTS) {
     for (const u of subj.units) {
       if (onlyUnits && !onlyUnits.includes(u.id)) continue;
