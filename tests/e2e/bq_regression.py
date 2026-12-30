@@ -2301,7 +2301,24 @@ def t_lesson_subjects(f):
     f.check(f.page.locator('.week a[href="https://scratch.mit.edu/projects/123456/"]').count() == 1, 'This week does not link to the shared project')
 
 
+def t_report_local_day(f):
+    """An actual report click uses the child's local day after UTC midnight."""
+    new_player(f, 'Ada')
+    cdp = f.page.context.new_cdp_session(f.page)
+    cdp.send('Emulation.setTimezoneOverride', {'timezoneId': 'America/Chicago'})
+    f.page.clock.set_fixed_time('2026-07-02T02:00:00Z')
+    f.goto('/spelling/words/starter-0')
+    flag = f.page.get_by_role('button', name=re.compile('Report a problem with')).first
+    flag.wait_for()
+    flag.click()
+    reports = list(cur_profile(f)['spelling']['reports'].values())
+    f.check(len(reports) == 1, 'one reported word should be persisted')
+    f.check(reports[0]['day'] == '2026-07-01', 'report day must be the Chicago evening, not next UTC day')
+    f.shot('local-report')
+
+
 TESTS = [
+    ('report_local_day', t_report_local_day),
     ('profiles', t_profiles),
     ('math_map', t_math_map),
     ('math_practice_tiers', t_math_practice_tiers),
