@@ -10,17 +10,8 @@ import { questEvent, ALL_DONE_BONUS } from './quests.js';
 import { ensureStickers, giveStickers } from './stickers.js';
 import { logDay, logStar } from './activity.js';
 
-export const xpForLevel = n => 25 * n * (n - 1);
-export function levelOf(xp) {
-  let n = 1;
-  while (xp >= xpForLevel(n + 1)) n++;
-  return n;
-}
-export function levelProgress(xp) {
-  const level = levelOf(xp);
-  const a = xpForLevel(level), b = xpForLevel(level + 1);
-  return { level, into: xp - a, need: b - a };
-}
+import { levelOf } from './levels.js';
+export { xpForLevel, levelOf, levelProgress } from './levels.js';
 
 export function currentStreak(p) {
   const t = dayKey();

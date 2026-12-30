@@ -10,11 +10,7 @@ const spellMastered = p => Object.values(p.spelling.cards).filter(c => c.box >= 
 const spellRight = p => Object.values(p.spelling.cards).reduce((s, c) => s + c.right, 0);
 // Speed Challenge records, optionally only for one timer length (keys look like "add-60").
 const speedRuns = (p, secs) => Object.entries(p.math.speed || {}).filter(([k]) => !secs || k.endsWith(`-${secs}`)).map(([, r]) => r);
-const levelOf = xp => {
-  let n = 1;
-  while (xp >= 25 * (n + 1) * n) n++;
-  return n;
-};
+import { levelOf } from './levels.js';
 
 const A = (id, emoji, title, desc, test, coins = 20) => ({ id, emoji, title, desc, test, coins });
 // A trophy for reaching a count: also reports progress ([have, goal]) for the trophy case and the Watch first card.
