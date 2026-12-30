@@ -47,3 +47,14 @@ export function seeded(seed = 1) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+
+// Calendar arithmetic retains the local clock through daylight-saving changes.
+export function addDays(value, days) {
+  const date = new Date(value);
+  date.setDate(date.getDate() + days);
+  return date;
+}
+export function calendarDaysBetween(earlier, later) {
+  const ordinal = value => { const d = new Date(value); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5; };
+  return ordinal(later) - ordinal(earlier);
+}

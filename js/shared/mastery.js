@@ -29,7 +29,7 @@ export function recentAccuracy(rec) {
 }
 
 // ---- Spaced repetition ----
-const DAY = 864e5;
+import { addDays } from './util.js';
 export const INTERVALS = [0, 1, 3, 7, 21, 60]; // days per box
 export const MASTERED_BOX = 3;
 
@@ -47,7 +47,7 @@ export function grade(card, ok, { hinted = false, now = Date.now() } = {}) {
     card.wrong++;
     card.box = 0;
   }
-  card.due = card.box === 0 ? now : now + INTERVALS[card.box] * DAY;
+  card.due = card.box === 0 ? now : +addDays(now, INTERVALS[card.box]);
   return card;
 }
 
