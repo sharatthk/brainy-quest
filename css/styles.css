@@ -454,6 +454,13 @@ section + section, .card + .card { margin-top: 1rem; }
 .lesson-body .tiles[role="button"] { cursor: pointer; }
 .lesson-body .tiles[role="button"]:hover, .lesson-body .tiles[role="button"]:focus-visible { box-shadow: 0 0 0 2px var(--brand); outline: none; }
 .lesson-body .heard { display: inline-block; animation: hop 0.45s ease-in-out; }
+/* Mirror doubles: step through the picture. New dots pop in. */
+.mirror { text-align: center; }
+.mirror-say { min-height: 2.8em; margin: 0.4rem 0; font-weight: 700; }
+.mirror-row { display: flex; align-items: center; justify-content: center; gap: 0.8rem; }
+.mirror-count { min-width: 6.5rem; font-weight: 700; color: var(--muted); }
+.mirror-row .btn[aria-disabled="true"] { opacity: 0.4; cursor: default; }
+.mirror-new { animation: fade 0.4s; }
 /* Skip counting pictures: groups pop in one at a time with the running count. Tap to replay. */
 .skip-rows { display: inline-flex; flex-direction: column; gap: 0.3rem; align-items: flex-start; padding: 0.5rem 0.8rem; border-radius: 14px; background: color-mix(in srgb, var(--brand) 8%, transparent); }
 .skip-rows.across { flex-direction: row; flex-wrap: wrap; align-items: flex-end; justify-content: center; }
