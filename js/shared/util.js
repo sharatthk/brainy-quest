@@ -30,12 +30,6 @@ export function prevDayKey(key) {
   return dayKey(dt);
 }
 
-export const fmtNum = n => Number(n).toLocaleString('en-US');
-
-export function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
-
 // Small seedable RNG for tests.
 export function seeded(seed = 1) {
   let s = seed >>> 0;
