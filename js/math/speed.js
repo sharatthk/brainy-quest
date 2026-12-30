@@ -11,7 +11,7 @@ import { confetti } from '../shared/confetti.js';
 import { pick } from '../shared/util.js';
 import { go } from '../router.js';
 import { multiplier, pointsFor, coinsFor } from './scoring.js';
-import { genAt } from './tiers.js';
+import { freshProblems } from './tiers.js';
 import { chestCard } from '../views/chest.js';
 import { afterSessionCard } from '../views/progressCards.js';
 import { celebrateGrowth } from '../views/buddy.js';
@@ -107,6 +107,7 @@ export function viewSpeedPlay({ topic, secs, tier = '2' }) {
   }
   choice = { topic, secs, tier };
 
+  const nextProblem = freshProblems();
   let alive = true, ended = false, timerId = 0, onKey = null, pausedLeft = null; // pausedLeft: ms left while a miss is on screen
   let score = 0, correct = 0, answered = 0, streak = 0, bestStreak = 0, endAt = 0;
 
@@ -173,7 +174,7 @@ export function viewSpeedPlay({ topic, secs, tier = '2' }) {
   function nextQuestion() {
     if (!alive || ended) return;
     const skill = pick(pool);
-    const pr = genAt(skill, tier);
+    const pr = nextProblem(skill, tier);
     const shownAt = performance.now();
     const card = h('div', { class: 'q-card card speed-card' }, h('div', { class: 'q-tag' }, `${skill.emoji} ${skill.title}`,
       h('span', { class: 'tier-chip' }, starText(tier))));

@@ -6,7 +6,7 @@ import { SKILLS, UNITS, skillById, isReached, suggestedSkill, gapSkills, diagnos
 import { GRADES, gradeName, playerGrade, belowGrade } from './grades.js';
 import { emptyRec, record, recentAccuracy, currentTier, passed, needToPass } from '../shared/mastery.js';
 import { buildQuestion, isEmptyAnswer } from './question.js';
-import { genAt, tiersOf, tierLabel } from './tiers.js';
+import { freshProblems, tiersOf, tierLabel } from './tiers.js';
 import { runGuided } from './guided.js';
 import { runWalk } from './walk.js';
 import { recordAnswer, finishSession, starUp } from '../shared/rewards.js';
@@ -199,9 +199,10 @@ export function viewPlay({ mode, skill: skillId, tier: tierParam }) {
   const queue = [];
   let onKey = null;
 
+  const nextProblem = freshProblems(); // no sum twice until the others in the tier were asked
   // Each problem comes from a star tier: the session's tier, or (Mix, Gym, Coach) the tier the player is working on.
   const makeItem = (s, guided = false, t = tier ?? currentTier(rec(s.id).stars), retry = false) =>
-    ({ skill: s, tier: t, problem: genAt(s, t, Math.random, { weak: weakTables(profile().math.skills) }), guided, retry });
+    ({ skill: s, tier: t, problem: nextProblem(s, t, Math.random, { weak: weakTables(profile().math.skills) }), guided, retry });
 
   function next() {
     onKey = null;

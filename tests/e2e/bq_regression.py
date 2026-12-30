@@ -535,6 +535,20 @@ def t_math_practice_tiers(f):
     f.shot('results-3star-miss')
     f.check('Get 8 of 10 right on the first try to earn ★★★. You got 7.' in t, f'failed ★★★ message wrong: {t!r}')
     f.check(cur_profile(f)['math']['skills'][sid]['stars'] == 2, 'stars changed after a failed ★★★ run')
+    # Doubles to 5 + 5 has five sums for ten questions: each comes once before any comes back, also after a miss.
+    f.goto('/math/play/practice/dbl-facts/1', wait='.stage .q-card')
+    asked = []
+    for i in range(11):
+        f.page.wait_for_selector('.stage .q-card')
+        asked.append(f.page.locator('.stage .q-card .stack-sum').last.inner_text().split())
+        f.mark()
+        math_answer(f, right=i != 2, skill='dbl-facts', tier=1)
+        if i == 2:
+            f.page.locator('.stage .q-card').last.get_by_role('button', name='Got it ›').click()
+        f.wait_next()
+    f.check(f.done(), 'Doubles with one miss did not end after 11 questions')
+    sums = [' '.join(a) for a in asked]
+    f.check(all(s not in sums[max(0, i - 4):i] for i, s in enumerate(sums)), f'a double came back too early: {sums}')
 
 
 NON_COLUMN = ['basic-count', 'basic-add', 'basic-sub', 'basic-skip', 'basic-bonds', 'num-place', 'num-round', 'word-add-sub', 'mul-facts',
