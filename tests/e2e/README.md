@@ -38,7 +38,7 @@ Exit code 1 if any test fails. Old code for comparison: `git -C <repo> archive <
 | --- | --- |
 | profiles | first visit, empty-name guard, create player, home, add a 2nd player, switch, reload |
 | math_map | units, no locked tiles, ✨ Next badge, every skill's sheet has 3 enabled tiers, each opens its practice tier |
-| math_practice_tiers | ★ 10/10 earns star, persists on map after reload, ★★ passes at 9/10, ★★★ with 3 first-try misses fails ("Get 8 of 10"), wrong-answer feedback (answer, steps, Got it waits, not covered) |
+| math_practice_tiers | ★ 10/10 earns star, persists on map after reload, ★★ passes at 9/10, ★★★ with 3 first-try misses fails ("Get 8 of 10"), wrong-answer feedback (answer, steps, Got it waits, not covered), Doubles never repeats a sum early |
 | math_non_column | 19 typed/choice/division/fraction skills x 3 tiers, answered by the oracle; wrong-answer text; Enter-on-wrong probe |
 | math_coach_mix_gym | Coach mode (incl. a wrong column answer), Daily Mix (12), Gym (8, starts coached); chest present only with 5+ answers |
 | speed | picker (topic / difficulty / timer), countdown, auto-advance, paused clock on a miss (4 s), resume, full 60 s round, record + leaderboard, chest, Enter-on-wrong probe |

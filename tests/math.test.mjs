@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SKILLS, UNITS, skillById, checkAnswer, diagnose, guidedPlan, countCarries, countBorrows, borrowsAcrossZero, makeAdd, makeSub, makeMul, addSolution, subSolution, dls, TABLES, weakTables, genMulFacts } from '../js/math/skills.js';
 import { seeded } from '../js/shared/util.js';
-import { TIERS, genAt } from '../js/math/tiers.js';
+import { TIERS, genAt, freshProblems, sumKey } from '../js/math/tiers.js';
 import { currentTier, passed, needToPass } from '../js/shared/mastery.js';
 
 const rng = seeded(42);
@@ -425,4 +425,41 @@ test('math tricks: each belongs to a skill with steps (shown on its "How to do i
     assert.ok(t.split(/\s+/).length <= 25, `${id}: trick under 25 words`);
     assert.ok(!t.includes('—'), id);
   }
+});
+
+test('a session never asks the same sum twice in a row, and a small tier uses every sum before one comes back', () => {
+  // Doubles to 5 + 5 has five sums, small near doubles five (3 + 4 and 4 + 3 are one sum), the 2 times table nine.
+  for (const [id, sums] of [['dbl-facts', 5], ['dbl-near', 5], ['mul-2s', 9]]) {
+    for (let seed = 1; seed <= 40; seed++) {
+      const next = freshProblems(), rng = seeded(seed), s = skillById(id);
+      const keys = Array.from({ length: 20 }, () => sumKey(s, next(s, 1, rng)));
+      for (let i = 0; i < keys.length; i++) {
+        const before = keys.slice(Math.max(0, i - sums + 1), i);
+        assert.ok(!before.includes(keys[i]), `${id}, seed ${seed}: question ${i + 1} came back after ${before.length - before.lastIndexOf(keys[i])}`);
+      }
+    }
+  }
+});
+
+test('no tier repeats a sum in a row, and a tier with one sum still gives a problem', () => {
+  const rng = seeded(5);
+  for (const s of SKILLS) for (const t of [1, 2, 3]) {
+    const next = freshProblems();
+    let last = '';
+    for (let i = 0; i < 12; i++) {
+      const key = sumKey(s, next(s, t, rng));
+      assert.notEqual(key, last, `${s.id} tier ${t}, question ${i + 1}`);
+      last = key;
+    }
+  }
+  const one = freshProblems(), always = () => 0; // this rng can only make one sum
+  const s = skillById('dbl-facts');
+  assert.equal(sumKey(s, one(s, 1, always)), sumKey(s, one(s, 1, always)));
+});
+
+test('the same sum written the other way round counts as the same, a different sum does not', () => {
+  const s = skillById('basic-add'), sum = (a, b, op, answer) => sumKey(s, { kind: 'input', nums: [a, b], op, answer });
+  assert.equal(sum(3, 4, '+', 7), sum(4, 3, '+', 7));
+  assert.notEqual(sum(3, 4, '+', 7), sum(2, 5, '+', 7));
+  assert.notEqual(sum(9, 4, '−', 5), sum(9, 5, '−', 4));
 });

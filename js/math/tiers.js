@@ -3,7 +3,7 @@
 import {
   SKILLS, makeAdd, makeSub, makeMul, makeDivision, countCarries, countBorrows, borrowsAcrossZero, until, nd, pair,
   mulSolution, divSolution, genPctBig, genBigRead, genBigAddSub, genBigMulDiv, genBigPct, genMissing, genOneStep, genTwoStep, genExpr, genRule, genCount, genFact, genBond, genSkip, genPlace, genRound, genMulFacts, genTable, TABLES, genDivFacts, genFracId, genFracEquiv, genFracCompare,
-  genFracAdd, genFracOf, genDecPlace, genDecAdd, genPctIntro, genPctOf, genWordAddSub, genWordMulDiv,
+  answerText, genFracAdd, genFracOf, genDecPlace, genDecAdd, genPctIntro, genPctOf, genWordAddSub, genWordMulDiv,
 } from './skills.js';
 import { randInt, pick } from '../shared/util.js';
 import { MIDDLE_TIERS } from './middle.js';
@@ -254,6 +254,31 @@ export const genAt = (skill, tier, rng = Math.random, ctx = {}) => {
   if (!p.steps?.some(st => st.includes('[['))) return p;
   return { ...p, walkSteps: p.steps, steps: p.steps.map(st => st.replace(/\[\[(.+?)\]\]/g, '$1')) };
 };
+
+// The same sum, however it is written: 3 + 4 and 4 + 3 count as one, so a kid does not meet both in a row.
+export function sumKey(skill, pr) {
+  const nums = pr.nums || (pr.a != null && pr.b != null ? [pr.a, pr.b] : null);
+  const sum = nums && pr.op ? [pr.op, /[+×]/.test(pr.op) ? [...nums].sort((x, y) => x - y) : nums] : [pr.prompt, pr.a, pr.b, pr.visual, pr.choices && [...pr.choices].sort()];
+  return JSON.stringify([skill.id, sum, answerText(pr)]);
+}
+
+// Problems for one session, like genAt but without repeats: a new sum while there is one, then the one seen longest ago.
+// Small tiers have fewer sums than questions (Doubles to 5 + 5 has five), so it stops looking after `tries` draws.
+export function freshProblems(tries = 200) {
+  const seen = new Map(); // sum -> turn it was last asked
+  let turn = 0;
+  return (skill, tier, rng = Math.random, ctx = {}) => {
+    let best = null;
+    for (let i = 0; i < tries; i++) {
+      const problem = genAt(skill, tier, rng, ctx), key = sumKey(skill, problem), last = seen.get(key) || 0;
+      if (!best || last < best.last) best = { problem, key, last };
+      if (!last) break;
+    }
+    seen.set(best.key, ++turn);
+    return best.problem;
+  };
+}
+
 export const tierLabel = (skill, tier) => TIERS[skill.id][tier - 1].label;
 
 // Every skill must have exactly three tiers (checked at load so a new skill can't be forgotten).
