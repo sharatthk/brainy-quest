@@ -51,6 +51,9 @@ export const SCRATCH_UNITS = [
     { t: 'order', q: 'Build a script that says Hello! when the green flag is clicked, then says Bye!', a: ['events when green flag clicked', 'looks say [Hello!] for (2) seconds', 'looks say [Bye!] for (2) seconds'], e: 'The hat block goes on top, then blocks run from top to bottom.' },
     { t: 'fill', q: 'Finish the sentence.', s: 'The pictures on the stage are called ___.', a: ['backdrops', 'backdrop'], e: 'The stage shows backdrops; sprites have costumes.' },
     { t: 'mc', q: 'Why does every block category have its own color?', c: ['So you can find blocks quickly', 'To make the project run faster', 'Colors change what the block does', 'Only blue blocks work'], a: 'So you can find blocks quickly', e: 'Motion is blue, Looks is purple and so on, so the color shows where a block lives.' },
+    { t: 'mc', q: 'What is the stage?', c: ['The area where sprites move', 'The list of all the blocks', 'The tab where you add sounds', 'One picture of a sprite'], a: 'The area where sprites move', e: 'Sprites move and act on the stage, at the top right of the editor.' },
+    { t: 'mc', q: 'What does the red stop sign do?', c: ['Stops the project', 'Deletes the project', 'Makes every sprite red', 'Goes back one step'], a: 'Stops the project', e: 'The green flag starts a project and the red stop sign stops it.' },
+    { t: 'mc', q: 'What does this sprite say first?', blocks: ['events when green flag clicked', 'looks say [One] for (1) seconds', 'looks say [Two] for (1) seconds'], c: ['One', 'Two', 'Both together', 'Nothing'], a: 'One', e: 'Blocks run from top to bottom, so it says One and then Two.' },
   ]),
 
   U('sc-sprites', 'start', 'Sprites, Costumes & Backdrops', '🎨', [
@@ -65,6 +68,11 @@ export const SCRATCH_UNITS = [
     { t: 'mc', q: 'Which of these is NOT a way to add a sprite?', c: ['Type its name in the code area', 'Paint your own', 'Pick from the library', 'Upload a picture'], a: 'Type its name in the code area', e: 'Sprites come from the library, painting, uploading or a surprise pick.' },
     { t: 'mc', q: 'You click the dog sprite in the sprite pane. Whose scripts do you see?', c: ['The dog’s', 'Every sprite’s', 'Only the stage’s', 'Nobody’s'], a: 'The dog’s', e: 'The code area shows the scripts of the sprite you selected.' },
     { t: 'fill', q: 'Finish the sentence.', s: 'You draw a new costume in the ___ editor.', a: ['paint'], e: 'The paint editor in the Costumes tab lets you draw.' },
+    { t: 'mc', q: 'Which tab do you open to draw a new picture for a sprite?', c: ['Costumes', 'Code', 'Sounds', 'None of them'], a: 'Costumes', e: 'The Costumes tab opens the paint editor, where you can draw.' },
+    { t: 'mc', q: 'Your story happens on a beach. What do you change?', c: ['The backdrop', 'The costume', 'The sound', 'The script'], a: 'The backdrop', e: 'The backdrop is the picture on the stage, so pick a beach backdrop.' },
+    { t: 'mc', q: 'How many costumes can one sprite have?', c: ['Many', 'Only one', 'Exactly two', 'None'], a: 'Many', e: 'A sprite can have many costumes, like a cat with legs in different places.' },
+    { t: 'mc', q: 'Which tab do you open to snap blocks together?', c: ['Code', 'Costumes', 'Sounds', 'None of them'], a: 'Code', e: 'The Code tab has the blocks and the scripts you build with them.' },
+    { t: 'fill', q: 'Finish the sentence.', s: 'Costumes that change quickly make an ___, like a flip book.', a: ['animation'], e: 'Switching quickly from picture to picture makes an animation.' },
   ]),
 
   U('sc-stage', 'start', 'The Stage and x, y', '📍', [
@@ -79,6 +87,10 @@ export const SCRATCH_UNITS = [
     { t: 'mc', q: 'Which spot is near the top left corner?', c: ['x: -200, y: 150', 'x: 200, y: 150', 'x: -200, y: -150', 'x: 200, y: -150'], a: 'x: -200, y: 150', e: 'Negative x is left and positive y is up.' },
     { t: 'mc', q: 'How wide is the Scratch stage?', c: ['480 steps', '360 steps', '240 steps', '100 steps'], a: '480 steps', e: 'From -240 to 240 is 480 steps wide; it is 360 steps tall.' },
     { t: 'fill', q: 'Finish the sentence.', s: 'The number that goes up and down is called ___.', a: ['y'], e: 'x is left and right; y is up and down.' },
+    { t: 'mc', q: 'What is the x of the left edge of the stage?', c: ['-240', '-180', '0', '240'], a: '-240', e: 'x goes from -240 on the left to 240 on the right.' },
+    { t: 'mc', q: 'Which sprite is the highest up?', c: ['The one at y: 100', 'The one at y: 20', 'The one at y: 0', 'The one at y: -150'], a: 'The one at y: 100', e: 'Bigger y means higher up, and 100 is the biggest y here.' },
+    { t: 'mc', q: 'A sprite is at x: 150, y: 0. Where is it?', c: ['Right of the middle', 'Left of the middle', 'Above the middle', 'Below the middle'], a: 'Right of the middle', e: 'x is 150, so it is to the right. y is 0, so it is not higher or lower.' },
+    { t: 'fill', q: 'Finish the sentence.', s: 'The very middle of the stage is x: 0, y: ___.', a: ['0', 'zero'], e: 'In the very middle, x and y are both 0.' },
   ]),
 
   // ---------------- Motion ----------------
