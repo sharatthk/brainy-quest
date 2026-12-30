@@ -10,7 +10,7 @@ import { unitGrade, unitGaps } from '../lessons/grades.js';
 import { gradeStatus } from '../shared/gradeReport.js';
 import { SUBJECTS } from '../lessons/subjects.js';
 import { book } from '../lessons/lessonApp.js';
-import { recentAccuracy, cardStatus } from '../shared/mastery.js';
+import { recentAccuracy, cardStatus, needsPractice } from '../shared/mastery.js';
 import { englishVoices, speak, speechSupported } from '../shared/speech.js';
 import { levelOf, currentStreak } from '../shared/rewards.js';
 import { allLists, trickyMeanings, reportedWords } from '../spelling/spellingApp.js';
@@ -122,7 +122,7 @@ export function viewParent() {
   // Trouble spots
   const errors = {};
   for (const r of Object.values(p.math.skills)) for (const [k, v] of Object.entries(r.errors || {})) errors[k] = (errors[k] || 0) + v;
-  const weakSkills = SKILLS.map(s => ({ s, r: p.math.skills[s.id] })).filter(x => x.r?.attempts >= 5 && recentAccuracy(x.r) < 0.7);
+  const weakSkills = SKILLS.map(s => ({ s, r: p.math.skills[s.id] })).filter(x => needsPractice(x.r));
   const cards = p.spelling.cards;
   const toughWords = Object.entries(cards).filter(([, c]) => c.wrong > 0).sort((a, b) => b[1].wrong - a[1].wrong).slice(0, 12);
   main.append(h('section', { class: 'card' },
