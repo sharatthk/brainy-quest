@@ -15,7 +15,7 @@ import { render as rerender } from '../router.js';
 import { pick, seeded } from '../shared/util.js';
 import { workedExamples, givenText } from './examples.js';
 import { learnFor, TRICKS } from './learn.js';
-import { learnPic } from './learnviz.js';
+import { learnPic, mirrorDouble, MIRROR_STEPS } from './learnviz.js';
 import { guideSays, guideHello, replayable } from '../shared/teach.js';
 import { speak, speechSupported, stopSpeaking } from '../shared/speech.js';
 
@@ -106,6 +106,47 @@ function workedExampleEl(ex, i) {
     h('ol', { class: 'ex-steps' }, ex.steps.map(st => h('li', {}, st))));
 }
 
+// The mirror picture for Doubles: ‹ and › (or the arrow keys) move through its steps, and a button changes the number.
+// Returns { el, key }, where key handles a keydown while the picture is on screen.
+function mirrorStepper() {
+  let n = 6, step = 0;
+  const pic = h('div', { class: 'viz-wrap learn-pic' });
+  const say = h('p', { class: 'mirror-say', 'aria-live': 'polite' });
+  const count = h('span', { class: 'mirror-count' });
+  const back = h('button', { class: 'btn alt', 'aria-label': 'Step back', onclick: () => move(-1) }, '←');
+  const on = h('button', { class: 'btn alt', 'aria-label': 'Step forward', onclick: () => move(1) }, '→');
+  const draw = () => {
+    const m = mirrorDouble(n, step);
+    pic.innerHTML = m.svg;
+    say.textContent = m.say;
+    count.textContent = `Step ${step + 1} of ${MIRROR_STEPS}`;
+    // Not `disabled`: the button a kid just pressed would lose keyboard focus at the first and last step.
+    back.setAttribute('aria-disabled', step === 0);
+    on.setAttribute('aria-disabled', step === MIRROR_STEPS - 1);
+  };
+  const move = by => {
+    const to = Math.min(MIRROR_STEPS - 1, Math.max(0, step + by));
+    if (to === step) return;
+    step = to;
+    draw();
+  };
+  const another = () => {
+    n = pick(Array.from({ length: 10 }, (_, i) => i + 1).filter(x => x !== n));
+    step = 0;
+    draw();
+  };
+  draw();
+  const el = h('div', { class: 'mirror' }, pic, say,
+    h('div', { class: 'mirror-row' }, back, count, on),
+    h('button', { class: 'link-btn', onclick: another }, '🎲 Another number'));
+  const key = e => {
+    if (!el.isConnected || document.querySelector('.modal-back') || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowLeft') move(-1);
+    if (e.key === 'ArrowRight') move(1);
+  };
+  return { el, key };
+}
+
 // ---------------- Learn it: the idea, how to do it, two worked examples ----------------
 
 export function viewLearn({ skill: skillId }) {
@@ -119,8 +160,9 @@ export function viewLearn({ skill: skillId }) {
   save();
   const L = learnFor(s), trick = TRICKS[s.id] || '';
   const exs = workedExamples(s, 1, { kind: 'none' }, seeded((Date.now() >>> 0) || 1));
+  const mirror = ['dbl-facts', 'dbl-near'].includes(s.id) ? mirrorStepper() : null;
   const cards = [
-    { title: `${s.emoji} The big idea`, body: [guideHello('math', s.title), h('p', {}, L.idea), learnPic(s.id) ? h('div', { class: 'viz-wrap learn-pic', html: learnPic(s.id) }) : null, L.tip ? guideSays('math', L.tip) : null], say: `${L.idea} ${L.tip}` },
+    { title: `${s.emoji} The big idea`, body: [guideHello('math', s.title), h('p', {}, L.idea), mirror ? mirror.el : learnPic(s.id) ? h('div', { class: 'viz-wrap learn-pic', html: learnPic(s.id) }) : null, L.tip ? guideSays('math', L.tip) : null], say: `${L.idea} ${L.tip}` },
     ...(L.steps.length ? [{ title: '🪜 How to do it', body: [h('ol', {}, L.steps.map(st => h('li', {}, st))), trick ? guideSays('math', ['🪄 ', /trick:/i.test(trick) ? null : h('b', {}, 'Trick: '), trick], 'trick') : null], say: `${L.steps.join(' ')} ${trick}` }] : []),
     { title: '👀 Watch me do it', body: [h('div', { class: 'worked' }, exs.map(workedExampleEl))], say: '' },
   ];
@@ -141,7 +183,11 @@ export function viewLearn({ skill: skillId }) {
     body.querySelectorAll('.anim').forEach(replayable);
   };
   show();
-  return stopSpeaking;
+  if (mirror) document.addEventListener('keydown', mirror.key);
+  return () => {
+    stopSpeaking();
+    if (mirror) document.removeEventListener('keydown', mirror.key);
+  };
 }
 
 // ---------------- Sessions ----------------

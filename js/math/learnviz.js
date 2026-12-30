@@ -31,16 +31,41 @@ export function roundingLine(lo = 40, hi = 50, n = 47) {
   return svg(320, 128, `${n} is closer to ${to}`, b).replace('class="viz"', 'class="viz anim round-line"');
 }
 
-// n dots split into two equal groups (a half), or two equal rows (a double).
-export function twoGroups(each = 4, label = 'half') {
+// n dots split into two equal groups (a half).
+export function twoGroups(each = 4) {
   let b = '';
   for (let g = 0; g < 2; g++) {
     const x0 = 20 + g * 150;
     b += `<rect x="${x0}" y="10" width="130" height="64" rx="14" style="fill:color-mix(in srgb, var(--brand) 12%, transparent);stroke:var(--line);stroke-width:2"/>`;
     for (let i = 0; i < each; i++) b += dot(x0 + 20 + (i % 4) * 30, 30 + Math.floor(i / 4) * 24);
-    b += text(x0 + 65, 92, label === 'half' ? `half: ${each}` : `${each}`, 13);
+    b += text(x0 + 65, 92, `half: ${each}`, 13);
   }
   return svg(320, 100, `${2 * each} split into two groups of ${each}`, b);
+}
+
+// Mirror doubles, one step at a time: { svg, say } for n (1 to 10) at step 0 to 3. Dots stand in rows of 5 left of a mirror,
+// the mirror shows as many, then the sum appears, then one extra dot makes the near double. The sum is in neither the
+// picture's label nor the words before step 2.
+export const MIRROR_STEPS = 4;
+export function mirrorDouble(n, step) {
+  const GAP = 26, MID = 170, rows = Math.ceil((n + 1) / 5), foot = rows * GAP + 38;
+  const at = i => [MID - 26 - (i % 5) * GAP, 24 + Math.floor(i / 5) * GAP]; // from the mirror outwards, so both sides match
+  const across = ([x, y]) => [2 * MID - x, y];
+  const spots = Array.from({ length: n }, (_, i) => at(i));
+  let b = `<line x1="${MID}" y1="6" x2="${MID}" y2="${foot - 28}" stroke-dasharray="6 5" style="stroke:var(--muted);stroke-width:3"/>`;
+  b += spots.map(([x, y]) => dot(x, y)).join('');
+  if (step >= 1) b += `<g class="${step === 1 ? 'mirror-new' : ''}">${spots.map(p => dot(...across(p), 9, 'color-mix(in srgb, var(--brand) 60%, var(--card))')).join('')}</g>`;
+  if (step >= 3) b += `<g class="mirror-new">${dot(...across(at(n)), 9, 'var(--good)')}</g>`;
+  const sum = step === 2 ? `${n} + ${n} = ${2 * n}` : step >= 3 ? `${n} + ${n + 1} = ${2 * n + 1}` : '';
+  if (sum) b += text(MID, foot, sum, 24, 800);
+  const dots = n === 1 ? '1 dot' : `${n} dots`;
+  const [label, say] = [
+    [`${dots} on the left of a mirror`, `Here ${n === 1 ? 'is' : 'are'} ${dots}. What will the mirror show?`],
+    [`${dots} on the left of a mirror and ${n} on the right`, `The mirror shows ${n} more. How many dots are there now?`],
+    [`${dots} on each side of a mirror: ${n} + ${n} = ${2 * n}`, `${n} + ${n} = ${2 * n}. A double is always even, because every dot has a partner.`],
+    [`${dots} on the left of a mirror and ${n + 1} on the right: ${n} + ${n + 1} = ${2 * n + 1}`, `One extra dot has no partner: ${n} + ${n + 1} = ${2 * n + 1}. That is a near double.`],
+  ][step];
+  return { svg: svg(2 * MID, foot + 10, label, b), say };
 }
 
 // Two fraction bars that show the same amount (equivalent fractions).
@@ -86,9 +111,7 @@ const PICS = {
   'mul-facts': () => skipRows(4, 3, '🍎'),
   'num-place': () => placeValueChart(4302),
   'num-round': () => roundingLine(40, 50, 47),
-  'dbl-facts': () => twoGroups(6, 'double'),
-  'dbl-near': () => twoGroups(6, 'double'),
-  'dbl-halves': () => twoGroups(4, 'half'),
+  'dbl-halves': () => twoGroups(4),
   'basic-bonds': () => familyHouse(10, 7, 3),
   'fam-add': () => familyHouse(5, 4, 1),
   'fam-mul': () => familyHouse(12, 3, 4, '× ÷'),
